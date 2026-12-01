@@ -262,7 +262,6 @@ export function ServicesPage() {
                 <TableHead className="w-[160px]">Code</TableHead>
                 <TableHead>Service Name & Description</TableHead>
                 <TableHead className="w-[140px] text-right">Price (LKR)</TableHead>
-                <TableHead className="w-[120px] text-center">Tax</TableHead>
                 <TableHead className="w-[120px] text-center">Status</TableHead>
                 <TableHead className="w-[140px] text-right">Actions</TableHead>
               </TableRow>
@@ -270,13 +269,13 @@ export function ServicesPage() {
             <TableBody>
               {loading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={5} className="h-32 text-center text-sm text-muted-foreground">
                     Loading billing services…
                   </TableCell>
                 </TableRow>
               ) : filtered.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-sm text-muted-foreground">
+                  <TableCell colSpan={5} className="h-32 text-center text-sm text-muted-foreground">
                     {search ? 'No matching services found.' : 'No services registered yet. Click "Add Service" to start.'}
                   </TableCell>
                 </TableRow>
@@ -298,11 +297,6 @@ export function ServicesPage() {
                     </TableCell>
                     <TableCell className="text-right font-semibold text-foreground">
                       LKR {Number(service.price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {service.tax_classification}
-                      </span>
                     </TableCell>
                     <TableCell className="text-center">
                       <div className="flex items-center justify-center gap-2">

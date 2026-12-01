@@ -13,13 +13,6 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
@@ -66,7 +59,6 @@ export function ServiceFormDialog({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('0.00');
-  const [taxClassification, setTaxClassification] = useState<'UNCLASSIFIED' | 'TAXABLE' | 'EXEMPT'>('EXEMPT');
   const [active, setActive] = useState(true);
 
   const [submitting, setSubmitting] = useState(false);
@@ -79,14 +71,12 @@ export function ServiceFormDialog({
         setName(service.name);
         setDescription(service.description ?? '');
         setPrice(service.price);
-        setTaxClassification(service.tax_classification);
         setActive(service.active);
       } else {
         setCode('');
         setName('');
         setDescription('');
         setPrice('0.00');
-        setTaxClassification('EXEMPT');
         setActive(true);
       }
       setError(null);
@@ -140,7 +130,6 @@ export function ServiceFormDialog({
             name: trimmedName,
             description: trimmedDesc || null,
             price: Number(trimmedPrice).toFixed(2),
-            taxClassification,
             active,
           },
         });
@@ -153,7 +142,8 @@ export function ServiceFormDialog({
             name: trimmedName,
             description: trimmedDesc || null,
             price: Number(trimmedPrice).toFixed(2),
-            taxClassification,
+            // Tax classification is hidden for now; new services keep the previous form default.
+            taxClassification: 'EXEMPT',
           },
         });
         onSuccess(res.id);
@@ -282,42 +272,23 @@ export function ServiceFormDialog({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 pt-1">
-            <div className="space-y-1.5">
-              <Label htmlFor="service-tax">Tax Classification</Label>
-              <Select
-                value={taxClassification}
-                onValueChange={(val) => setTaxClassification(val as typeof taxClassification)}
-              >
-                <SelectTrigger id="service-tax">
-                  <SelectValue placeholder="Select tax status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="EXEMPT">EXEMPT (Medical Standard)</SelectItem>
-                  <SelectItem value="TAXABLE">TAXABLE (Subject to VAT)</SelectItem>
-                  <SelectItem value="UNCLASSIFIED">UNCLASSIFIED</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {isEdit && (
-              <div className="space-y-1.5 flex flex-col justify-center">
-                <Label htmlFor="service-active" className="cursor-pointer">
-                  Active Status
-                </Label>
-                <div className="flex items-center gap-3 pt-1">
-                  <Switch
-                    id="service-active"
-                    checked={active}
-                    onCheckedChange={setActive}
-                  />
-                  <span className="text-xs text-muted-foreground">
-                    {active ? 'Available for cashier billing' : 'Deactivated / Hidden from invoices'}
-                  </span>
-                </div>
+          {isEdit && (
+            <div className="space-y-1.5 flex flex-col justify-center pt-1">
+              <Label htmlFor="service-active" className="cursor-pointer">
+                Active Status
+              </Label>
+              <div className="flex items-center gap-3 pt-1">
+                <Switch
+                  id="service-active"
+                  checked={active}
+                  onCheckedChange={setActive}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {active ? 'Available for cashier billing' : 'Deactivated / Hidden from invoices'}
+                </span>
               </div>
-            )}
-          </div>
+            </div>
+          )}
 
           <DialogFooter className="gap-2 pt-2">
             <Button

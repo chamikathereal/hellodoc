@@ -110,7 +110,11 @@ export function InvoiceDetailPage() {
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p>Status: {invoice.status} · Settlement: {invoice.settlement}</p>
-          <p>Subtotal LKR {invoice.subtotal} · Discount LKR {invoice.discountTotal} · Tax LKR {invoice.taxTotal}</p>
+          <p>
+            Subtotal LKR {invoice.subtotal} · Discount LKR {invoice.discountTotal}
+            {/* Tax is hidden for now, but an older invoice that includes tax must still show it. */}
+            {Number(invoice.taxTotal) > 0 ? ` · Tax LKR ${invoice.taxTotal}` : ''}
+          </p>
           <p>Total LKR {invoice.invoiceTotal} · Paid LKR {invoice.paid} · Balance LKR {invoice.balance}</p>
           {invoice.excessToReconcile !== '0.00' ? (
             <p className="text-amber-800">Excess received LKR {invoice.excessToReconcile}. Review a refund. Payments were not rewritten.</p>

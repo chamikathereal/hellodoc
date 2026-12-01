@@ -44,6 +44,12 @@ import type {
   VoidInvoiceDto,
 } from './dto/billing.dto.js';
 
+/**
+ * Tax is switched off for now: new invoices and re-saved drafts carry no tax, whatever the service's
+ * tax classification. Stored classifications and issued invoices are kept as they are.
+ */
+const TAX_CALCULATION_ENABLED: boolean = false;
+
 type MoneyRow = {
   paid: string;
   refunded: string;
@@ -1279,6 +1285,7 @@ export class BillingService {
         | undefined;
       if (!svc || !svc.active) fail('INVOICE_NOT_FOUND', 'Service is not available', 'missing');
       const applyTax =
+        TAX_CALCULATION_ENABLED &&
         settings.tax_registered &&
         svc.tax_classification === 'TAXABLE' &&
         settings.vat_rate != null;
