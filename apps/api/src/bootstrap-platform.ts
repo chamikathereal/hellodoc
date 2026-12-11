@@ -135,39 +135,49 @@ export async function bootstrapPlatform(prisma: PrismaPlatformService): Promise<
       console.log(`[Bootstrap] Seeded ${DEFAULT_RELATIONSHIPS.length} relationships`);
     }
 
-    // 5. Seed default SMSLenz Gateway configuration if unconfigured or missing credentials
+    // 5. Seed default SMSLenz Gateway configuration from environment if unconfigured
     try {
-      const existingGateway = await prisma.platformSmsGateway.findUnique({
-        where: { id: 'default' },
-      });
-      if (!existingGateway || !existingGateway.userId || !existingGateway.apiKeyCiphertext) {
-        const defaultApiKey = 'b706c1f8-0231-4d15-bb1a-d4616f3e3ef6';
-        const sealed = sealSecret(defaultApiKey);
-        await prisma.platformSmsGateway.upsert({
+      const envUserId = process.env.SMSLENZ_USER_ID?.trim();
+      const envApiKey = process.env.SMSLENZ_API_KEY?.trim();
+      if (envUserId && envApiKey) {
+        const existingGateway = await prisma.platformSmsGateway.findUnique({
           where: { id: 'default' },
-          update: {
-            enabled: true,
-            baseUrl: 'https://smslenz.lk',
-            userId: '1862',
-            senderId: 'DARTCODES',
-            connectionTimeoutMs: 30000,
-            readTimeoutMs: 30000,
-            apiKeyCiphertext: sealed.ciphertext,
-            apiKeyNonce: sealed.nonce,
-          },
-          create: {
-            id: 'default',
-            enabled: true,
-            baseUrl: 'https://smslenz.lk',
-            userId: '1862',
-            senderId: 'DARTCODES',
-            connectionTimeoutMs: 30000,
-            readTimeoutMs: 30000,
-            apiKeyCiphertext: sealed.ciphertext,
-            apiKeyNonce: sealed.nonce,
-          },
         });
-        console.log('[Bootstrap] Seeded default SMSLenz gateway configuration (User ID: 1862, Sender ID: DARTCODES)');
+        if (!existingGateway || !existingGateway.userId || !existingGateway.apiKeyCiphertext) {
+          const baseUrl = process.env.SMSLENZ_BASE_URL?.trim() || 'https://smslenz.lk';
+          const senderId = process.env.SMSLENZ_SENDER_ID?.trim() || 'DARTCODES';
+          const connectionTimeoutMs = Number(process.env.SMSLENZ_CONNECTION_TIMEOUT_MS) || 30000;
+          const readTimeoutMs = Number(process.env.SMSLENZ_READ_TIMEOUT_MS) || 30000;
+          const sealed = sealSecret(envApiKey);
+
+          await prisma.platformSmsGateway.upsert({
+            where: { id: 'default' },
+            update: {
+              enabled: true,
+              baseUrl,
+              userId: envUserId,
+              senderId,
+              connectionTimeoutMs,
+              readTimeoutMs,
+              apiKeyCiphertext: sealed.ciphertext,
+              apiKeyNonce: sealed.nonce,
+            },
+            create: {
+              id: 'default',
+              enabled: true,
+              baseUrl,
+              userId: envUserId,
+              senderId,
+              connectionTimeoutMs,
+              readTimeoutMs,
+              apiKeyCiphertext: sealed.ciphertext,
+              apiKeyNonce: sealed.nonce,
+            },
+          });
+          console.log(
+            `[Bootstrap] Seeded SMSLenz gateway configuration from env (User ID: ${envUserId}, Sender ID: ${senderId})`,
+          );
+        }
       }
     } catch (gatewayErr) {
       console.warn('[Bootstrap] Note: Could not auto-seed SMS gateway credentials:', gatewayErr instanceof Error ? gatewayErr.message : gatewayErr);
