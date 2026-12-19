@@ -18,3 +18,6 @@ apps/web/e2e/.auth/
 .playwright-browsers/
 .pg-restore-cluster/
 config.bat
+
+# Environment secrets & malware drop folders
+.tmp/
