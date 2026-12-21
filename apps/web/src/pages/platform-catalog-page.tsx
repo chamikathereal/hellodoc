@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { GraduationCap, PauseCircle, Stethoscope, Users } from 'lucide-react';
+import { Activity, GraduationCap, PauseCircle, Stethoscope, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -48,7 +48,7 @@ export function PlatformCatalogPage({
   title,
   singular,
 }: {
-  kind: 'specializations' | 'qualifications' | 'relationships' | 'pause-reasons';
+  kind: 'specializations' | 'qualifications' | 'relationships' | 'pause-reasons' | 'conditions';
   title: string;
   singular: string;
 }) {
@@ -161,7 +161,9 @@ export function PlatformCatalogPage({
         ? GraduationCap
         : kind === 'pause-reasons'
           ? PauseCircle
-          : Users;
+          : kind === 'conditions'
+            ? Activity
+            : Users;
 
   const hasFilters = Boolean(query.q) || query.status !== 'ALL';
 
@@ -175,7 +177,9 @@ export function PlatformCatalogPage({
       <div>
         <h1 className="text-2xl font-semibold text-foreground">{title}</h1>
         <p className="text-sm text-muted-foreground">
-          Global catalog used by all clinics when adding doctors. Deactivate instead of deleting.
+          {kind === 'conditions'
+            ? 'Global OPD disease & condition catalog used by doctors during consultation assessment. Deactivate instead of deleting.'
+            : 'Global catalog used by all clinics when adding doctors. Deactivate instead of deleting.'}
         </p>
       </div>
 
@@ -410,6 +414,16 @@ export function PlatformPauseReasonsPage() {
       kind="pause-reasons"
       title="Pause Reasons"
       singular="Pause Reason"
+    />
+  );
+}
+
+export function PlatformConditionsPage() {
+  return (
+    <PlatformCatalogPage
+      kind="conditions"
+      title="Medical Conditions"
+      singular="Medical Condition"
     />
   );
 }

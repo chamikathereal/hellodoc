@@ -69,6 +69,7 @@ export function StockItemBatchesDialog({
       return (
         batch.batchNumber.toLowerCase().includes(q) ||
         (batch.grnNumber ?? 'opening').toLowerCase().includes(q) ||
+        (batch.manufactureDate ?? '').toLowerCase().includes(q) ||
         (batch.expiryDate ?? '').toLowerCase().includes(q)
       );
     });
@@ -162,6 +163,7 @@ export function StockItemBatchesDialog({
                 <TableHeader>
                   <TableRow>
                     <TableHead>Batch No</TableHead>
+                    <TableHead>Mfg Date</TableHead>
                     <TableHead>Expiry Date</TableHead>
                     <TableHead>GRN</TableHead>
                     <TableHead className="text-right">Initial</TableHead>
@@ -175,7 +177,7 @@ export function StockItemBatchesDialog({
                 <TableBody>
                   {filteredBatches.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={9} className="h-20 text-center text-muted-foreground">
+                      <TableCell colSpan={10} className="h-20 text-center text-muted-foreground">
                         {data.items.length === 0
                           ? 'No batches recorded for this item yet.'
                           : 'No batches match your search or status filter.'}
@@ -186,6 +188,9 @@ export function StockItemBatchesDialog({
                       <TableRow key={batch.id}>
                         <TableCell className="font-mono text-xs font-medium">
                           {batch.batchNumber}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">
+                          {batch.manufactureDate ?? '—'}
                         </TableCell>
                         <TableCell className="font-mono text-xs">
                           {batch.expiryDate ?? 'No Expiry'}

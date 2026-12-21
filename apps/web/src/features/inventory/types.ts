@@ -99,6 +99,7 @@ export type StockBatch = {
   grnId: string | null;
   grnNumber: string | null;
   batchNumber: string;
+  manufactureDate: string | null;
   expiryDate: string | null;
   initialQty: number;
   remainingQty: number;
@@ -208,6 +209,7 @@ export type GrnItemDetail = {
   sellingPrice: string;
   lineTotal: string;
   batchNumber?: string | null;
+  manufactureDate?: string | null;
   expiryDate?: string | null;
 };
 
@@ -221,6 +223,7 @@ export type StockLedgerEntry = {
   stockItemId: string;
   batchId?: string | null;
   batchNumber?: string | null;
+  manufactureDate?: string | null;
   expiryDate?: string | null;
   itemName: string;
   brandName: string;

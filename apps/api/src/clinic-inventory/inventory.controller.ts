@@ -160,14 +160,14 @@ export class InventoryController {
     return this.inventory.deleteBrand(ctx, id);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager', 'clinic_cashier', 'clinic_doctor')
   @Get('stock-items')
   @Header('Cache-Control', 'no-store')
   async listStockItems(
     @CurrentSession() session: AuthenticatedSession,
     @Query() query: ListInventoryQueryDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolvePatientDirectory(session);
     return this.inventory.listStockItems(ctx, query);
   }
 

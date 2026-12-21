@@ -255,6 +255,13 @@ export class CreateGrnItemDto {
   @IsOptional()
   @Transform(emptyToUndefined)
   @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'Manufacture date must be in YYYY-MM-DD format',
+  })
+  manufactureDate?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
     message: 'Expiry date must be in YYYY-MM-DD format',
   })
   expiryDate?: string;

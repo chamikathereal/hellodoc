@@ -71,6 +71,7 @@ type StockBatchRow = {
   grn_id?: string | null;
   grn_number?: string | null;
   batch_number: string;
+  manufacture_date: string | null;
   expiry_date: string | null;
   initial_qty: string;
   remaining_qty: string;
@@ -86,14 +87,14 @@ function cleanOptional(value?: string | null): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function parseIsoDateOnly(value: string): string {
+function parseIsoDateOnly(value: string, label = 'Date'): string {
   const trimmed = value.trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    throw new BadRequestException('Expiry date must be in YYYY-MM-DD format');
+    throw new BadRequestException(`${label} must be in YYYY-MM-DD format`);
   }
   const parsed = new Date(`${trimmed}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== trimmed) {
-    throw new BadRequestException('Expiry date is not a valid calendar date');
+    throw new BadRequestException(`${label} is not a valid calendar date`);
   }
   return trimmed;
 }
@@ -764,6 +765,7 @@ export class InventoryService {
         selling_price: string;
         line_total: string;
         batch_number: string | null;
+        manufacture_date: string | null;
         expiry_date: string | null;
       }>(
         `SELECT gi.id,
@@ -776,6 +778,7 @@ export class InventoryService {
                 gi.selling_price,
                 gi.line_total,
                 gi.batch_number,
+                gi.manufacture_date::text AS manufacture_date,
                 gi.expiry_date::text AS expiry_date
          FROM ${ctx.quotedSchema}.grn_items gi
          JOIN ${ctx.quotedSchema}.stock_items si ON si.id = gi.stock_item_id
@@ -807,6 +810,7 @@ export class InventoryService {
           sellingPrice: Number(row.selling_price).toFixed(2),
           lineTotal: Number(row.line_total).toFixed(2),
           batchNumber: row.batch_number,
+          manufactureDate: row.manufacture_date,
           expiryDate: row.expiry_date,
         })),
       };
@@ -888,16 +892,29 @@ export class InventoryService {
           }
 
           const rawBatch = cleanOptional(line.batchNumber);
+          const rawManufacture = cleanOptional(line.manufactureDate);
           const rawExpiry = cleanOptional(line.expiryDate);
-          const expiryDate = rawExpiry ? parseIsoDateOnly(rawExpiry) : null;
+          const manufactureDate = rawManufacture
+            ? parseIsoDateOnly(rawManufacture, 'Manufacture date')
+            : null;
+          const expiryDate = rawExpiry ? parseIsoDateOnly(rawExpiry, 'Expiry date') : null;
 
           if (stockItem.category === 'MEDICINE') {
             if (!rawBatch) {
               throw new BadRequestException(`Batch number is required for ${stockItem.name}`);
             }
+            if (!manufactureDate) {
+              throw new BadRequestException(`Manufacture date is required for ${stockItem.name}`);
+            }
             if (!expiryDate) {
               throw new BadRequestException(`Expiry date is required for ${stockItem.name}`);
             }
+          }
+
+          if (manufactureDate && expiryDate && expiryDate <= manufactureDate) {
+            throw new BadRequestException(
+              `Expiry date must be after manufacture date for ${stockItem.name}`,
+            );
           }
 
           const batchNumber = rawBatch ?? grnNumber;
@@ -907,8 +924,8 @@ export class InventoryService {
 
           await client.query(
             `INSERT INTO ${ctx.quotedSchema}.grn_items
-               (id, grn_id, stock_item_id, quantity, buying_price, selling_price, line_total, batch_number, expiry_date)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date)`,
+               (id, grn_id, stock_item_id, quantity, buying_price, selling_price, line_total, batch_number, manufacture_date, expiry_date)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date, $10::date)`,
             [
               grnItemId,
               grnId,
@@ -918,19 +935,21 @@ export class InventoryService {
               line.sellingPrice.toFixed(2),
               line.lineTotal.toFixed(2),
               batchNumber,
+              manufactureDate,
               expiryDate,
             ],
           );
 
           await client.query(
             `INSERT INTO ${ctx.quotedSchema}.stock_batches
-               (id, stock_item_id, grn_item_id, batch_number, expiry_date, initial_qty, remaining_qty, buying_price, selling_price)
-             VALUES ($1, $2, $3, $4, $5::date, $6, $7, $8, $9)`,
+               (id, stock_item_id, grn_item_id, batch_number, manufacture_date, expiry_date, initial_qty, remaining_qty, buying_price, selling_price)
+             VALUES ($1, $2, $3, $4, $5::date, $6::date, $7, $8, $9, $10)`,
             [
               batchId,
               line.stockItemId,
               grnItemId,
               batchNumber,
+              manufactureDate,
               expiryDate,
               line.quantity,
               line.quantity,
@@ -1106,6 +1125,7 @@ export class InventoryService {
                 gi.grn_id,
                 g.grn_number,
                 sb.batch_number,
+                sb.manufacture_date::text AS manufacture_date,
                 sb.expiry_date::text AS expiry_date,
                 sb.initial_qty,
                 sb.remaining_qty,
@@ -1141,6 +1161,7 @@ export class InventoryService {
           grnId: row.grn_id ?? null,
           grnNumber: row.grn_number ?? null,
           batchNumber: row.batch_number,
+          manufactureDate: row.manufacture_date,
           expiryDate: row.expiry_date,
           initialQty: Number(row.initial_qty),
           remainingQty: Number(row.remaining_qty),
@@ -1207,6 +1228,7 @@ export class InventoryService {
                 si.category,
                 si.measurement_type,
                 sb.batch_number,
+                sb.manufacture_date::text AS manufacture_date,
                 sb.expiry_date::text AS expiry_date,
                 sb.remaining_qty,
                 sb.buying_price,

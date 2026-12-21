@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Tag } from 'lucide-react';
+import { ArrowRight, Check, Loader2, Pencil, Tag, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api, ApiError } from '@/lib/api';
+import { notify } from '@/lib/notify';
 
 type Settings = {
   displayName: string;
@@ -23,10 +24,12 @@ type Service = { id: string; code: string; name: string; price: string; active: 
 
 export function BillingSettingsPage() {
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [draft, setDraft] = useState<Settings | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [services, setServices] = useState<Service[]>([]);
   const [email, setEmail] = useState('');
   const [inviting, setInviting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function reload() {
@@ -35,6 +38,7 @@ export function BillingSettingsPage() {
       api<{ items: Service[] }>('/clinic/billing/services'),
     ]);
     setSettings(nextSettings);
+    setDraft(nextSettings);
     setServices(nextServices.items);
   }
 
@@ -42,47 +46,132 @@ export function BillingSettingsPage() {
     void reload().catch((err: unknown) => setError(err instanceof ApiError ? err.message : 'Unable to load billing'));
   }, []);
 
-  if (!settings) return <p className="text-sm text-muted-foreground">{error ?? 'Loading billing settings…'}</p>;
+  if (!settings || !draft) {
+    if (error) {
+      return <p className="text-sm text-destructive">{error}</p>;
+    }
+    return (
+      <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin text-primary" />
+        <span>Loading billing settings…</span>
+      </div>
+    );
+  }
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const saved = await api<Settings>('/clinic/billing/settings', {
+        method: 'PATCH',
+        toast: false,
+        json: {
+          displayName: draft.displayName,
+          address: draft.address,
+          contact: draft.contact,
+          receiptFooter: draft.receiptFooter,
+        },
+      });
+      setSettings(saved);
+      setDraft(saved);
+      setIsEditing(false);
+      notify.success('Billing settings saved');
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : 'Settings were not saved';
+      setError(msg);
+      notify.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setDraft(settings);
+    setIsEditing(false);
+    setError(null);
+  };
 
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="shadow-none">
-        <CardHeader><h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">Billing settings</h1></CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">
+            Billing settings
+          </h1>
+          {!isEditing && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setDraft(settings);
+                setIsEditing(true);
+              }}
+            >
+              <Pencil className="mr-1.5 size-3.5" />
+              Edit
+            </Button>
+          )}
+        </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-muted-foreground">{settings.accountantNote}</p>
-          <Label>Display name</Label>
-          <Input value={settings.displayName} onChange={(e) => setSettings({ ...settings, displayName: e.target.value })} />
-          <Label>Address</Label>
-          <Input value={settings.address} onChange={(e) => setSettings({ ...settings, address: e.target.value })} />
-          <Label>Contact</Label>
-          <Input value={settings.contact} onChange={(e) => setSettings({ ...settings, contact: e.target.value })} />
-          <Label>Receipt footer</Label>
-          <Input value={settings.receiptFooter} onChange={(e) => setSettings({ ...settings, receiptFooter: e.target.value })} />
-          <p className="text-sm text-muted-foreground">Document mode: {settings.documentMode}. Currency: LKR. Tax registration: {settings.taxRegistered ? 'yes' : 'no'}.</p>
-          <Button
-            type="button"
-            onClick={async () => {
-              setError(null);
-              try {
-                const saved = await api<Settings>('/clinic/billing/settings', {
-                  method: 'PATCH',
-                  json: {
-                    displayName: settings.displayName,
-                    address: settings.address,
-                    contact: settings.contact,
-                    receiptFooter: settings.receiptFooter,
-                  },
-                });
-                setSettings(saved);
-                setMessage('Settings saved. Issued invoices keep their original snapshot.');
-              } catch (err) {
-                setError(err instanceof ApiError ? err.message : 'Settings were not saved');
-              }
-            }}
-          >
-            Save settings
-          </Button>
-          {message ? <p className="text-sm text-primary">{message}</p> : null}
+          <div className="space-y-1.5">
+            <Label>Display name</Label>
+            <Input
+              disabled={!isEditing || saving}
+              value={draft.displayName}
+              onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Address</Label>
+            <Input
+              disabled={!isEditing || saving}
+              value={draft.address}
+              onChange={(e) => setDraft({ ...draft, address: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Contact</Label>
+            <Input
+              disabled={!isEditing || saving}
+              value={draft.contact}
+              onChange={(e) => setDraft({ ...draft, contact: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Receipt footer</Label>
+            <Input
+              disabled={!isEditing || saving}
+              value={draft.receiptFooter}
+              onChange={(e) => setDraft({ ...draft, receiptFooter: e.target.value })}
+            />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Document mode: {settings.documentMode}. Currency: LKR. Tax registration:{' '}
+            {settings.taxRegistered ? 'yes' : 'no'}.
+          </p>
+          {isEditing && (
+            <div className="flex items-center gap-2 pt-1">
+              <Button type="button" disabled={saving} onClick={() => void handleSave()}>
+                {saving ? (
+                  <Loader2 className="mr-1.5 size-4 animate-spin" />
+                ) : (
+                  <Check className="mr-1.5 size-4" />
+                )}
+                {saving ? 'Saving...' : 'Save settings'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={saving}
+                onClick={handleCancelEdit}
+              >
+                <X className="mr-1.5 size-4" />
+                Cancel
+              </Button>
+            </div>
+          )}
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
         </CardContent>
       </Card>
@@ -128,17 +217,19 @@ export function BillingSettingsPage() {
               disabled={inviting || !email.trim()}
               onClick={async () => {
                 setError(null);
-                setMessage(null);
                 setInviting(true);
                 try {
                   const result = await api<{ sent: boolean; email: string }>('/clinic/staff/cashier-invitations', {
                     method: 'POST',
+                    toast: false,
                     json: { email },
                   });
                   setEmail('');
-                  setMessage(`Invitation email sent to ${result.email}`);
+                  notify.success(`Invitation email sent to ${result.email}`);
                 } catch (err) {
-                  setError(err instanceof ApiError ? err.message : 'Invitation was not sent');
+                  const msg = err instanceof ApiError ? err.message : 'Invitation was not sent';
+                  setError(msg);
+                  notify.error(msg);
                 } finally {
                   setInviting(false);
                 }

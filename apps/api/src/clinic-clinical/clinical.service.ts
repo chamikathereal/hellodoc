@@ -307,7 +307,7 @@ export class ClinicalService {
       const prescriptionRow = prescription.rows[0] ?? null;
       const prescriptionItems = prescriptionRow
         ? await client.query(
-            `SELECT medicine_name, dose, frequency, instructions FROM ${ctx.quotedSchema}.prescription_items
+            `SELECT stock_item_id, medicine_name, dose, frequency, duration, quantity, instructions FROM ${ctx.quotedSchema}.prescription_items
              WHERE prescription_id = $1 ORDER BY sort_order`,
             [prescriptionRow.id],
           )
@@ -697,13 +697,14 @@ export class ClinicalService {
       for (const item of dto.items) {
         await client.query(
           `INSERT INTO ${ctx.quotedSchema}.prescription_items
-            (id, prescription_id, sort_order, medicine_name, strength, dosage_form, dose, route,
+            (id, prescription_id, sort_order, stock_item_id, medicine_name, strength, dosage_form, dose, route,
              frequency, duration, quantity, instructions)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
           [
             randomUUID(),
             id,
             order,
+            item.stockItemId ?? null,
             item.medicineName.trim(),
             item.strength ?? null,
             item.dosageForm ?? null,
@@ -787,9 +788,9 @@ export class ClinicalService {
       );
       await client.query(
         `INSERT INTO ${ctx.quotedSchema}.prescription_items
-          (id, prescription_id, sort_order, medicine_name, strength, dosage_form, dose, route,
+          (id, prescription_id, sort_order, stock_item_id, medicine_name, strength, dosage_form, dose, route,
            frequency, duration, quantity, instructions)
-         SELECT gen_random_uuid(), $2, sort_order, medicine_name, strength, dosage_form, dose, route,
+         SELECT gen_random_uuid(), $2, sort_order, stock_item_id, medicine_name, strength, dosage_form, dose, route,
                 frequency, duration, quantity, instructions
          FROM ${ctx.quotedSchema}.prescription_items WHERE prescription_id = $1`,
         [id, nextId],

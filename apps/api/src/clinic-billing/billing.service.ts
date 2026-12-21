@@ -1341,34 +1341,96 @@ export class BillingService {
 
   async invoiceHtml(ctx: ClinicContext, id: string) {
     const invoice = await this.getInvoice(ctx, id);
-    if (invoice.status === 'DRAFT') {
-      return this.documentHtml({
-        title: 'DRAFT INVOICE',
-        watermark: 'DRAFT',
-        clinic: invoice.clinic,
-        lines: [
-          `Patient: ${invoice.patientName} (${invoice.patientNumber})`,
-          `Status: DRAFT — not issued`,
-          `Total: LKR ${invoice.invoiceTotal}`,
-        ],
-        items: invoice.items,
-      });
-    }
-    const taxInvoice = invoice.clinic.documentMode === 'VAT_TAX_INVOICE';
+    const isDraft = invoice.status === 'DRAFT';
+    const isVoid = invoice.status === 'VOID';
+    const taxInvoice = !isDraft && invoice.clinic.documentMode === 'VAT_TAX_INVOICE';
+    const title = isDraft
+      ? 'Draft Invoice'
+      : taxInvoice
+        ? 'Tax Invoice'
+        : invoice.clinic.displayName || 'Clinic Receipt';
+    const subtitle = isDraft
+      ? 'Draft Invoice — Not Yet Issued'
+      : taxInvoice
+        ? 'VAT Tax Invoice'
+        : 'Clinic Invoice / Payment Receipt';
+    const watermark = isDraft ? 'DRAFT' : isVoid ? 'VOID' : '';
+    const statusLabel = isDraft
+      ? 'DRAFT'
+      : isVoid
+        ? 'VOID'
+        : invoice.settlement === 'PAID'
+          ? 'PAID'
+          : invoice.settlement === 'PARTIALLY_PAID'
+            ? 'PARTIALLY PAID'
+            : invoice.settlement === 'EXCESS_RECEIVED'
+              ? 'PAID'
+              : 'UNPAID';
+    const latestReceipt =
+      invoice.payments.length > 0
+        ? String((invoice.payments[invoice.payments.length - 1] as Record<string, unknown>).receipt_number ?? '—')
+        : '—';
+    const paymentMethods =
+      invoice.payments.length > 0
+        ? invoice.payments
+            .map((p) => String((p as Record<string, unknown>).method ?? '').replaceAll('_', ' '))
+            .filter(Boolean)
+            .join(', ')
+        : '—';
+
     return this.documentHtml({
-      title: taxInvoice ? 'TAX INVOICE' : 'INVOICE',
-      watermark: '',
+      title,
+      subtitle,
+      watermark,
+      docNumber: invoice.invoiceNumber ?? 'DRAFT',
+      receiptNumber: latestReceipt,
+      dateLabel: isDraft ? 'Status' : 'Date',
+      dateValue: isDraft
+        ? 'Not yet issued'
+        : invoice.issuedAt
+          ? new Date(invoice.issuedAt).toLocaleString('en-LK', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : '—',
+      invoiceStatus: invoice.status,
+      settlementLabel: statusLabel,
+      statusTone: isDraft
+        ? 'muted'
+        : isVoid
+          ? 'danger'
+          : invoice.settlement === 'PAID' || invoice.settlement === 'EXCESS_RECEIVED'
+            ? 'success'
+            : 'warn',
       clinic: invoice.clinic,
-      lines: [
-        `Invoice: ${invoice.invoiceNumber}`,
-        `Patient: ${invoice.patientName} (${invoice.patientNumber})`,
-        `Issued: ${invoice.issuedAt ?? ''}`,
-        `Total: LKR ${invoice.invoiceTotal}`,
-        `Paid: LKR ${invoice.paid}`,
-        `Balance: LKR ${invoice.balance}`,
-        taxInvoice ? 'Document type: VAT tax invoice (accountant-confirmed clinic setting).' : 'Document type: ordinary invoice. Not a VAT tax invoice.',
-      ],
-      items: invoice.items,
+      patient: {
+        name: invoice.patientName,
+        number: invoice.patientNumber,
+      },
+      paymentMethod: paymentMethods,
+      items: invoice.items.map((item) => ({
+        description: item.description,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        discount: item.discount,
+        lineTotal: item.lineTotal,
+      })),
+      totals: {
+        subtotal: invoice.subtotal,
+        discountTotal: invoice.discountTotal,
+        taxTotal: invoice.taxTotal,
+        total: invoice.invoiceTotal,
+        paid: invoice.paid,
+        balance: invoice.balance,
+      },
+      legalNote: isDraft
+        ? 'Draft invoice — not yet issued. Prices and items may change before final issue.'
+        : taxInvoice
+          ? 'Document type: VAT tax invoice (accountant-confirmed clinic setting). Does not include clinical notes.'
+          : 'Document type: ordinary invoice / payment receipt. Does not include clinical notes.',
     });
   }
 
@@ -1389,37 +1451,72 @@ export class BillingService {
     if (!payment) fail('INVOICE_NOT_FOUND', 'Receipt not found', 'missing');
     const invoice = await this.getInvoice(ctx, String(payment.invoice_id));
     const snap = (payment.clinic_snapshot ?? {}) as Record<string, unknown>;
+    const clinicName = String(snap.display_name || invoice.clinic.displayName || ctx.clinicName || 'Clinic');
     return this.documentHtml({
-      title: 'PAYMENT RECEIPT',
+      title: clinicName,
+      subtitle: 'Payment Receipt',
       watermark: '',
+      docNumber: String(payment.invoice_number ?? '—'),
+      receiptNumber: String(payment.receipt_number ?? payment.payment_reference ?? '—'),
+      dateLabel: 'Date',
+      dateValue: payment.recorded_at
+        ? new Date(String(payment.recorded_at)).toLocaleString('en-LK', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '—',
+      invoiceStatus: invoice.status,
+      settlementLabel: 'PAID',
+      statusTone: 'success',
       clinic: {
-        displayName: String(snap.display_name ?? invoice.clinic.displayName ?? ''),
-        address: String(snap.address ?? ''),
-        contact: String(snap.contact ?? ''),
-        receiptFooter: String(snap.receipt_footer ?? ''),
+        displayName: clinicName,
+        address: String(snap.address || invoice.clinic.address || ''),
+        contact: String(snap.contact || invoice.clinic.contact || ''),
+        receiptFooter: String(snap.receipt_footer || invoice.clinic.receiptFooter || ''),
         documentMode: 'ORDINARY_RECEIPT',
         taxRegistered: false,
         taxRegistrationNo: null,
       },
-      lines: [
-        `Receipt: ${payment.receipt_number}`,
-        `Payment: ${payment.payment_reference}`,
-        `Invoice: ${payment.invoice_number ?? ''}`,
-        `Patient: ${payment.full_name} (${payment.patient_number})`,
-        `Method: ${payment.method}`,
-        payment.external_reference ? `External reference: ${payment.external_reference}` : '',
-        `Amount received: LKR ${payment.amount}`,
-        `Remaining balance: LKR ${invoice.balance}`,
-        `Recorded: ${payment.recorded_at}`,
+      patient: {
+        name: String(payment.full_name ?? ''),
+        number: String(payment.patient_number ?? ''),
+      },
+      paymentMethod: String(payment.method ?? '—').replaceAll('_', ' '),
+      items: invoice.items.map((item) => ({
+        description: item.description,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+        discount: item.discount,
+        lineTotal: item.lineTotal,
+      })),
+      totals: {
+        subtotal: invoice.subtotal,
+        discountTotal: invoice.discountTotal,
+        taxTotal: invoice.taxTotal,
+        total: invoice.invoiceTotal,
+        amountReceived: String(payment.amount ?? '0.00'),
+        paid: invoice.paid,
+        balance: invoice.balance,
+      },
+      legalNote:
         'This receipt records a payment. It is not a VAT tax invoice and does not include clinical notes.',
-      ].filter(Boolean) as string[],
-      items: invoice.items.map((item) => ({ description: item.description, lineTotal: item.lineTotal })),
     });
   }
 
   private documentHtml(input: {
     title: string;
+    subtitle: string;
     watermark: string;
+    docNumber: string;
+    receiptNumber: string;
+    dateLabel: string;
+    dateValue: string;
+    invoiceStatus: string;
+    settlementLabel: string;
+    statusTone: 'success' | 'warn' | 'danger' | 'muted';
     clinic: {
       displayName: string;
       address: string;
@@ -1429,29 +1526,447 @@ export class BillingService {
       taxRegistered?: boolean;
       taxRegistrationNo?: string | null;
     };
-    lines: string[];
-    items: Array<{ description: string; lineTotal: string }>;
+    patient: {
+      name: string;
+      number: string;
+    };
+    paymentMethod: string;
+    items: Array<{
+      description: string;
+      quantity?: number;
+      unitPrice?: string;
+      discount?: string;
+      lineTotal: string;
+    }>;
+    totals: {
+      subtotal: string;
+      discountTotal: string;
+      taxTotal: string;
+      total: string;
+      amountReceived?: string;
+      paid: string;
+      balance: string;
+    };
+    legalNote: string;
   }) {
+    const hasDiscount = Number(input.totals.discountTotal) > 0;
+    const hasTax = Number(input.totals.taxTotal) > 0;
     const rows = input.items
-      .map(
-        (item) =>
-          `<tr><td>${escapeHtml(item.description)}</td><td style="text-align:right">LKR ${escapeHtml(item.lineTotal)}</td></tr>`,
-      )
+      .map((item) => {
+        const qtySuffix = item.quantity && item.quantity > 1 ? ` × ${item.quantity}` : '';
+        return `
+          <tr>
+            <td class="desc">${escapeHtml(item.description)}${escapeHtml(qtySuffix)}</td>
+            <td class="num">${escapeHtml(item.lineTotal)}</td>
+          </tr>`;
+      })
       .join('');
+
+    const badgeColors: Record<typeof input.statusTone, { bg: string; fg: string; border: string }> = {
+      success: { bg: '#ecfdf5', fg: '#059669', border: '#a7f3d0' },
+      warn: { bg: '#fffbeb', fg: '#d97706', border: '#fde68a' },
+      danger: { bg: '#fef2f2', fg: '#dc2626', border: '#fecaca' },
+      muted: { bg: '#f1f5f9', fg: '#475569', border: '#cbd5e1' },
+    };
+    const badge = badgeColors[input.statusTone];
+
     const watermark = input.watermark
-      ? `<div style="position:fixed;inset:30%;font-size:80px;color:rgba(180,0,0,.18);transform:rotate(-20deg);font-weight:700">${escapeHtml(input.watermark)}</div>`
+      ? `<div class="watermark">${escapeHtml(input.watermark)}</div>`
       : '';
-    return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(input.title)}</title>
-      <style>body{font-family:Arial,sans-serif;margin:32px;color:#111}table{width:100%;border-collapse:collapse;margin-top:16px}td,th{border-bottom:1px solid #ccc;padding:6px;text-align:left}</style>
-      </head><body>${watermark}
-      <p style="letter-spacing:.2em;color:#0f766e;font-size:12px">HELLODOC</p>
-      <h1 style="margin:0">${escapeHtml(input.clinic.displayName || 'Clinic')}</h1>
-      <p>${escapeHtml(input.clinic.address)}<br>${escapeHtml(input.clinic.contact)}</p>
-      <h2>${escapeHtml(input.title)}</h2>
-      ${input.lines.map((line) => `<p style="margin:4px 0">${escapeHtml(line)}</p>`).join('')}
-      <table><thead><tr><th>Service</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table>
-      <p>${escapeHtml(input.clinic.receiptFooter ?? '')}</p>
-      </body></html>`;
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(input.title)} — ${escapeHtml(input.docNumber)}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+      background: #f8fafc;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet {
+      position: relative;
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px 28px;
+    }
+    .watermark {
+      position: fixed;
+      top: 42%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 86px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(185, 28, 28, 0.12);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #059669;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .brand-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: #059669;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .clinic-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .clinic-details {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #475569;
+      white-space: pre-line;
+      line-height: 1.4;
+    }
+    .doc-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .doc-type {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #059669;
+      text-transform: uppercase;
+    }
+    .clinic-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+    .ref-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .ref-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .ref-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .ref-value.plain {
+      font-family: inherit;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      background: #ffffff;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 10px;
+    }
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 0;
+      font-size: 12.5px;
+    }
+    .kv-label { color: #64748b; }
+    .kv-val { font-weight: 600; color: #0f172a; }
+    .kv-val.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+    .table-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    thead th.num, tbody td.num { text-align: right; }
+    tbody td {
+      padding: 11px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      color: #0f172a;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    td.num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .totals-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .tot-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+    .tot-row .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .tot-row.grand {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 6px;
+      padding-top: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .tot-row.grand .val {
+      color: #059669;
+      font-size: 15px;
+    }
+    .tot-row.balance {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .tot-row.balance .val {
+      color: #059669;
+    }
+    .payment-bar {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+    }
+    .payment-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0 0 4px;
+    }
+    .payment-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .payment-meta strong { color: #0f172a; }
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: ${badge.bg};
+      color: ${badge.fg};
+      border: 1px solid ${badge.border};
+    }
+    .footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+    .footer-custom {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .sheet { border: none; border-radius: 0; padding: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  ${watermark}
+  <div class="sheet">
+    <div class="header-top">
+      <div class="brand-left">
+        <div class="logo-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-kicker">HelloDoc</div>
+          <h1 class="clinic-title">${escapeHtml(input.clinic.displayName || input.title)}</h1>
+          ${
+            input.clinic.address || input.clinic.contact || (input.clinic.taxRegistered && input.clinic.taxRegistrationNo)
+              ? `<p class="clinic-details">${escapeHtml(input.clinic.address || '')}${input.clinic.address && input.clinic.contact ? '\n' : ''}${escapeHtml(input.clinic.contact || '')}${input.clinic.taxRegistered && input.clinic.taxRegistrationNo ? `\nVAT / Tax Reg: ${escapeHtml(input.clinic.taxRegistrationNo)}` : ''}</p>`
+              : ''
+          }
+        </div>
+      </div>
+      <div class="doc-right">
+        <div class="doc-type">${escapeHtml(input.title === (input.clinic.displayName || '') ? 'Clinic Receipt' : input.title)}</div>
+        <p class="clinic-sub">${escapeHtml(input.subtitle)}</p>
+      </div>
+    </div>
+
+    <div class="ref-bar">
+      <div>
+        <div class="ref-label">Invoice No.</div>
+        <div class="ref-value">${escapeHtml(input.docNumber)}</div>
+      </div>
+      <div>
+        <div class="ref-label">${escapeHtml(input.dateLabel)}</div>
+        <div class="ref-value plain">${escapeHtml(input.dateValue)}</div>
+      </div>
+      <div>
+        <div class="ref-label">Receipt No.</div>
+        <div class="ref-value">${escapeHtml(input.receiptNumber)}</div>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="card">
+        <div class="card-title">Patient Details</div>
+        <div class="kv-row">
+          <span class="kv-label">Patient Name</span>
+          <span class="kv-val">${escapeHtml(input.patient.name)}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Patient ID</span>
+          <span class="kv-val mono">${escapeHtml(input.patient.number)}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Invoice Status</div>
+        <div class="kv-row">
+          <span class="kv-label">Status</span>
+          <span class="kv-val mono">${escapeHtml(input.invoiceStatus)}</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-label">Settlement</span>
+          <span class="kv-val">${escapeHtml(input.settlementLabel)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="num">Amount (LKR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows || '<tr><td colspan="2" style="text-align:center;color:#64748b;padding:18px">No line items</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="totals-card">
+      <div class="tot-row"><span>Subtotal</span><span class="val">${escapeHtml(input.totals.subtotal)}</span></div>
+      ${hasDiscount ? `<div class="tot-row"><span>Discount</span><span class="val">- LKR ${escapeHtml(input.totals.discountTotal)}</span></div>` : ''}
+      ${hasTax ? `<div class="tot-row"><span>Tax</span><span class="val">LKR ${escapeHtml(input.totals.taxTotal)}</span></div>` : ''}
+      <div class="tot-row grand"><span>Grand Total</span><span class="val">LKR ${escapeHtml(input.totals.total)}</span></div>
+      ${input.totals.amountReceived ? `<div class="tot-row"><span>Amount Received</span><span class="val">LKR ${escapeHtml(input.totals.amountReceived)}</span></div>` : ''}
+      <div class="tot-row"><span>Paid Amount</span><span class="val">LKR ${escapeHtml(input.totals.paid)}</span></div>
+      <div class="tot-row balance"><span>Balance</span><span class="val">LKR ${escapeHtml(input.totals.balance)}</span></div>
+    </div>
+
+    <div class="payment-bar">
+      <div>
+        <div class="payment-title">Payment Details</div>
+        <div class="payment-meta">
+          <span>Payment Method: <strong>${escapeHtml(input.paymentMethod)}</strong></span>
+          <span>Settlement Status: <span class="status-badge">${escapeHtml(input.settlementLabel)}</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      ${input.clinic.receiptFooter ? `<div class="footer-custom">${escapeHtml(input.clinic.receiptFooter)}</div>` : ''}
+      <div>${escapeHtml(input.legalNote)}</div>
+    </div>
+  </div>
+</body>
+</html>`;
   }
 
   private async loadInvoice(client: PoolClient, ctx: ClinicContext, id: string) {
@@ -1493,7 +2008,15 @@ export class BillingService {
       status: row.status,
     });
     const snap = (row.clinic_snapshot ?? {}) as unknown as Record<string, unknown>;
-    const settings = Object.keys(snap).length ? snap : await this.readSettings(client, ctx);
+    const currentSettings = await this.readSettings(client, ctx);
+    const settings = {
+      ...currentSettings,
+      ...snap,
+      display_name: snap.display_name || currentSettings.display_name || ctx.clinicName || 'Clinic',
+      address: snap.address || currentSettings.address || '',
+      contact: snap.contact || currentSettings.contact || '',
+      receipt_footer: snap.receipt_footer || currentSettings.receipt_footer || '',
+    };
     return {
       id: row.id,
       invoiceNumber: row.invoice_number,

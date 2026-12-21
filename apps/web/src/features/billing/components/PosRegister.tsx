@@ -46,6 +46,7 @@ import {
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { PrintDocumentDialog } from '@/components/print-document-button';
+import { SearchableSelect } from '@/features/inventory/components/searchable-select';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import type { LabService } from '@/features/lab/types';
 import { formatSessionDate, formatSessionTime } from '@/features/sessions/utils/session-formatters';
@@ -84,11 +85,13 @@ type StockItem = {
 };
 
 type PrescriptionItem = {
+  stock_item_id?: string | null;
   medicine_name: string;
   strength?: string | null;
   dose?: string | null;
   frequency?: string | null;
   duration?: string | null;
+  quantity?: string | null;
   instructions?: string | null;
 };
 
@@ -223,6 +226,21 @@ function getServiceIcon(category: CategoryKey) {
   }
 }
 
+function isQuantityBasedItem(item: CartItem): boolean {
+  if (item.itemType === 'STOCK') return true;
+  if (item.itemType !== 'SERVICE') return false;
+  const upper = item.code.toUpperCase();
+  const lower = item.name.toLowerCase();
+  return (
+    upper.includes('MED') ||
+    upper.includes('PROCEDURE') ||
+    upper.includes('NURSING') ||
+    lower.includes('medicine') ||
+    lower.includes('dressing') ||
+    lower.includes('procedure')
+  );
+}
+
 /** One order slip line, kept on a clean, compact row with service name, price, and delete icon. */
 function CartLine({
   item,
@@ -234,11 +252,23 @@ function CartLine({
   onRemove: (clientId: string) => void;
 }) {
   const isStock = item.itemType === 'STOCK';
+  const showQuantity = isQuantityBasedItem(item);
   const available = item.availableStock ?? 0;
   const exceedsStock = isStock && item.quantity > available;
+  const [qtyText, setQtyText] = useState(String(item.quantity));
+
+  useEffect(() => {
+    setQtyText((prev) => (Number(prev) === item.quantity ? prev : String(item.quantity)));
+  }, [item.quantity]);
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto] items-center gap-2.5 py-2.5 text-xs">
+    <div
+      className={`grid items-center gap-2.5 py-2.5 text-xs ${
+        showQuantity
+          ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]'
+          : 'grid-cols-[minmax(0,1fr)_auto_auto]'
+      }`}
+    >
       <div className="min-w-0">
         <p className="truncate font-medium text-foreground" title={item.name}>
           {item.name}
@@ -258,24 +288,37 @@ function CartLine({
           </span>
         )}
       </div>
-      <div className="flex shrink-0 items-center gap-1">
-        <span className="text-[11px] text-muted-foreground">Qty</span>
-        <Input
-          type="number"
-          min={1}
-          max={isStock ? Math.max(1, Math.min(99, available)) : 99}
-          value={item.quantity}
-          onChange={(e) => {
-            const parsed = parseInt(e.target.value, 10);
-            const nextQty = Number.isFinite(parsed) && parsed >= 1 ? Math.min(99, parsed) : 1;
-            onUpdate(item.clientId, { quantity: nextQty });
-          }}
-          aria-label={`Quantity of ${item.name}`}
-          className={`h-8 w-14 shrink-0 px-1.5 text-center font-mono text-xs ${
-            exceedsStock ? 'border-destructive text-destructive' : ''
-          }`}
-        />
-      </div>
+      {showQuantity ? (
+        <div className="flex shrink-0 items-center gap-1">
+          <span className="text-[11px] text-muted-foreground">Qty</span>
+          <Input
+            type="text"
+            inputMode="numeric"
+            value={qtyText}
+            onChange={(e) => {
+              const raw = e.target.value.replace(/\D/g, '');
+              setQtyText(raw);
+              if (raw === '') return;
+              const parsed = parseInt(raw, 10);
+              if (Number.isFinite(parsed) && parsed >= 1) {
+                onUpdate(item.clientId, { quantity: parsed });
+              }
+            }}
+            onBlur={() => {
+              const parsed = parseInt(qtyText, 10);
+              const validQty = Number.isFinite(parsed) && parsed >= 1 ? parsed : 1;
+              setQtyText(String(validQty));
+              if (validQty !== item.quantity) {
+                onUpdate(item.clientId, { quantity: validQty });
+              }
+            }}
+            aria-label={`Quantity of ${item.name}`}
+            className={`h-8 w-16 shrink-0 px-2 text-center font-mono text-xs ${
+              exceedsStock ? 'border-destructive text-destructive' : ''
+            }`}
+          />
+        </div>
+      ) : null}
       <div className="flex shrink-0 items-center gap-1.5">
         <span className="text-[11px] text-muted-foreground">LKR</span>
         <Input
@@ -431,6 +474,7 @@ export function PosRegister({
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('ALL');
   const [serviceSearch, setServiceSearch] = useState('');
   const [stockSearch, setStockSearch] = useState('');
+  const [stockBrandFilter, setStockBrandFilter] = useState('ALL');
   const [labSearch, setLabSearch] = useState('');
 
   // Payment
@@ -484,23 +528,129 @@ export function PosRegister({
     void init();
   }, []);
 
+  const autoFilledApptRef = useRef<string | null>(null);
+  const [rxLoadedApptId, setRxLoadedApptId] = useState<string | null>(null);
+  const [labLoadedApptId, setLabLoadedApptId] = useState<string | null>(null);
+
   // Check for prescriptions & doctor-ordered lab requests whenever appointmentId is entered
   useEffect(() => {
     const trimmed = appointmentId.trim();
     if (!trimmed || trimmed.length < 32) {
+      autoFilledApptRef.current = null;
+      setRxLoadedApptId(null);
+      setLabLoadedApptId(null);
       setRx(null);
       setLabRequests([]);
       return;
     }
+    let cancelled = false;
     void api<Prescription | null>(`/clinic/appointments/${trimmed}/prescription`, { toast: false })
-      .then((data) => setRx(data))
-      .catch(() => setRx(null));
+      .then((data) => {
+        if (!cancelled) {
+          setRx(data);
+          setRxLoadedApptId(trimmed);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setRx(null);
+          setRxLoadedApptId(trimmed);
+        }
+      });
     void api<{
       items: Array<{ id: string; labServiceId: string; serviceCode: string; name: string; sellingPrice: string; notes: string | null }>;
     }>(`/clinic/lab/appointments/${trimmed}/requests`, { toast: false })
-      .then((data) => setLabRequests(data.items ?? []))
-      .catch(() => setLabRequests([]));
+      .then((data) => {
+        if (!cancelled) {
+          setLabRequests(data.items ?? []);
+          setLabLoadedApptId(trimmed);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLabRequests([]);
+          setLabLoadedApptId(trimmed);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [appointmentId]);
+
+  // Auto-fill POS cart with prescribed clinic stock medicines and doctor-ordered lab tests for the selected appointment
+  useEffect(() => {
+    const trimmed = appointmentId.trim();
+    if (
+      loading ||
+      !trimmed ||
+      trimmed.length < 32 ||
+      rxLoadedApptId !== trimmed ||
+      labLoadedApptId !== trimmed ||
+      autoFilledApptRef.current === trimmed
+    ) {
+      return;
+    }
+    autoFilledApptRef.current = trimmed;
+
+    const addedStockCount = { count: 0 };
+    const addedLabCount = { count: 0 };
+
+    setCart((prev) => {
+      const next = [...prev];
+
+      for (const req of labRequests) {
+        if (next.some((c) => c.itemType === 'LAB' && c.labServiceId === req.labServiceId)) continue;
+        const found = labServices.find((ls) => ls.id === req.labServiceId);
+        next.push({
+          clientId: crypto.randomUUID(),
+          itemType: 'LAB',
+          labServiceId: req.labServiceId,
+          name: `${found?.name ?? req.name} (${found?.serviceCode ?? req.serviceCode})`,
+          code: found?.serviceCode ?? req.serviceCode,
+          quantity: 1,
+          unitPrice: found?.sellingPrice ?? req.sellingPrice,
+          discount: '0.00',
+        });
+        addedLabCount.count += 1;
+      }
+
+      if (rx?.items?.length) {
+        for (const item of rx.items) {
+          if (!item.stock_item_id) continue;
+          if (next.some((c) => c.itemType === 'STOCK' && c.stockItemId === item.stock_item_id)) {
+            continue;
+          }
+          const stock = stockItems.find((s) => s.id === item.stock_item_id);
+          if (!stock) continue;
+          const avail = stock.sellableStock ?? stock.currentStock;
+          const parsedQty = parseInt(item.quantity ?? '1', 10);
+          const qty = Number.isFinite(parsedQty) && parsedQty >= 1 ? parsedQty : 1;
+          next.push({
+            clientId: crypto.randomUUID(),
+            itemType: 'STOCK',
+            stockItemId: stock.id,
+            name: `${stock.name} (${stock.measurementType})`,
+            code: stock.brandName,
+            measurementType: stock.measurementType,
+            availableStock: avail,
+            quantity: qty,
+            unitPrice: stock.sellingPrice,
+            discount: '0.00',
+          });
+          addedStockCount.count += 1;
+        }
+      }
+
+      return next;
+    });
+
+    if (addedStockCount.count > 0 || addedLabCount.count > 0) {
+      const parts: string[] = [];
+      if (addedStockCount.count > 0) parts.push(`${addedStockCount.count} prescribed medicine(s)`);
+      if (addedLabCount.count > 0) parts.push(`${addedLabCount.count} lab test(s)`);
+      notify.success(`Auto-filled ${parts.join(' and ')} from doctor's order`);
+    }
+  }, [appointmentId, rxLoadedApptId, labLoadedApptId, loading, rx, labRequests, labServices, stockItems]);
 
   // Selected patient details
   const selectedPatient = useMemo(
@@ -529,17 +679,35 @@ export function PosRegister({
     });
   }, [services, activeCategory, serviceSearch]);
 
+  const stockBrandOptions = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of stockItems) {
+      if (item.brandId && item.brandName) {
+        map.set(item.brandId, item.brandName);
+      }
+    }
+    return [
+      { value: 'ALL', label: 'All Brands' },
+      ...Array.from(map.entries())
+        .sort((a, b) => a[1].localeCompare(b[1]))
+        .map(([value, label]) => ({ value, label })),
+    ];
+  }, [stockItems]);
+
   // Filtered stock items for catalog grid
   const filteredStockItems = useMemo(() => {
     const q = stockSearch.trim().toLowerCase();
-    if (!q) return stockItems;
-    return stockItems.filter(
-      (s) =>
+    return stockItems.filter((s) => {
+      if (stockBrandFilter !== 'ALL' && s.brandId !== stockBrandFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         s.name.toLowerCase().includes(q) ||
-        s.brandName.toLowerCase().includes(q) ||
-        s.measurementType.toLowerCase().includes(q),
-    );
-  }, [stockItems, stockSearch]);
+        s.measurementType.toLowerCase().includes(q)
+      );
+    });
+  }, [stockItems, stockSearch, stockBrandFilter]);
 
   const filteredLabServices = useMemo(() => {
     const q = labSearch.trim().toLowerCase();
@@ -956,9 +1124,14 @@ export function PosRegister({
                             key={p.id}
                             type="button"
                             onClick={() => {
-                              setPatientId(p.id);
-                              if (selectedAppointment && selectedAppointment.patientId !== p.id) {
-                                resetVisit();
+                              const matchingAppts = billable.filter((a) => a.patientId === p.id);
+                              if (matchingAppts.length === 1) {
+                                handleSelectAppointment(matchingAppts[0]!.appointmentId);
+                              } else {
+                                setPatientId(p.id);
+                                if (selectedAppointment && selectedAppointment.patientId !== p.id) {
+                                  resetVisit();
+                                }
                               }
                               setPatientSearch('');
                               setPatientDropdownOpen(false);
@@ -1296,14 +1469,44 @@ export function PosRegister({
                 </div>
               </div>
             ) : catalogMode === 'STOCK' ? (
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={stockSearch}
-                  onChange={(e) => setStockSearch(e.target.value)}
-                  placeholder="Search stock items by name or brand..."
-                  className="h-8 pl-8 text-xs"
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-[200px_1fr]">
+                <SearchableSelect
+                  value={stockBrandFilter}
+                  onValueChange={(value) => {
+                    setStockBrandFilter(value || 'ALL');
+                    stockPager.setOffset(0);
+                  }}
+                  options={stockBrandOptions}
+                  placeholder="All Brands"
+                  searchPlaceholder="Search brand..."
+                  triggerClassName="h-8 text-xs"
                 />
+                <div className="relative flex-1">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={stockSearch}
+                    onChange={(e) => {
+                      setStockSearch(e.target.value);
+                      stockPager.setOffset(0);
+                    }}
+                    placeholder="Search by medicine name..."
+                    className="h-8 pl-8 pr-8 text-xs"
+                  />
+                  {(stockSearch || stockBrandFilter !== 'ALL') && (
+                    <button
+                      type="button"
+                      aria-label="Clear stock filters"
+                      onClick={() => {
+                        setStockSearch('');
+                        setStockBrandFilter('ALL');
+                        stockPager.setOffset(0);
+                      }}
+                      className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="relative">

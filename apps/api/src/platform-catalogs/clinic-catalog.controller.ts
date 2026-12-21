@@ -29,4 +29,10 @@ export class ClinicCatalogController {
   searchPauseReasons(@Query('q') q?: string) {
     return this.catalogs.searchActive('pause-reason', q);
   }
+
+  @Roles('clinic_doctor', 'clinic_manager')
+  @Get('conditions')
+  searchConditions(@Query('q') q?: string) {
+    return this.catalogs.searchConditionsHybrid(q);
+  }
 }

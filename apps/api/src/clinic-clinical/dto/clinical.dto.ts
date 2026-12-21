@@ -166,6 +166,10 @@ export class VitalsDto {
 }
 
 export class PrescriptionItemDto {
+  @IsOptional()
+  @IsUUID()
+  stockItemId?: string | null;
+
   @IsString()
   @MinLength(2)
   medicineName!: string;

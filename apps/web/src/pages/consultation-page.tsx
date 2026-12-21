@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { FlaskConical, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, FlaskConical, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
+import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SearchableSelect } from '@/features/inventory/components/searchable-select';
+import type { StockItem } from '@/features/inventory/types';
 import type { LabService } from '@/features/lab/types';
 import { api, ApiError, openProtectedDocument } from '@/lib/api';
 import { notify } from '@/lib/notify';
@@ -16,13 +25,169 @@ type Prescription = {
   status: string;
   version: number;
   clinical_instructions?: string | null;
-  items?: Array<{ medicine_name: string; dose: string; frequency: string; instructions?: string | null }>;
+  items?: Array<{
+    stock_item_id?: string | null;
+    medicine_name: string;
+    dose: string;
+    frequency: string;
+    duration?: string | null;
+    quantity?: string | null;
+    instructions?: string | null;
+  }>;
 };
 
-type MedicineRow = { key: string; medicineName: string; dose: string; frequency: string; instructions: string };
+type MedicineRow = {
+  key: string;
+  stockItemId: string | null;
+  medicineName: string;
+  dose: string;
+  frequency: string;
+  duration: string;
+  quantity: string;
+  instructions: string;
+  isOutside: boolean;
+};
+
+const DOSE_PRESETS = ['1/2', '1', '2', '5 ml', '10 ml', '1 puff'] as const;
+const FREQUENCY_PRESETS = [
+  { code: 'OD', label: 'OD (1x/day)', perDay: 1 },
+  { code: 'BD', label: 'BD (2x/day)', perDay: 2 },
+  { code: 'TDS', label: 'TDS (3x/day)', perDay: 3 },
+  { code: 'QDS', label: 'QDS (4x/day)', perDay: 4 },
+  { code: 'HS', label: 'HS (Night)', perDay: 1 },
+  { code: 'PRN', label: 'PRN', perDay: 0 },
+  { code: 'STAT', label: 'STAT', perDay: 0 },
+] as const;
+const DURATION_PRESETS = [
+  { label: '3d', value: '3 days', days: 3 },
+  { label: '5d', value: '5 days', days: 5 },
+  { label: '7d', value: '7 days', days: 7 },
+  { label: '10d', value: '10 days', days: 10 },
+  { label: '14d', value: '14 days', days: 14 },
+  { label: '1m', value: '1 month', days: 30 },
+] as const;
+const INSTRUCTION_PRESETS = [
+  'After meals',
+  'Before meals',
+  'With meals',
+  'At bedtime',
+  'External use',
+] as const;
+
+const COMMON_ALLERGENS = [
+  'Penicillin',
+  'Amoxicillin',
+  'NSAIDs / Aspirin',
+  'Sulfa',
+  'Paracetamol',
+  'Cephalosporins',
+  'Latex',
+  'Seafood',
+] as const;
+
+const COMMON_REACTIONS = [
+  'Rash / Hives',
+  'Itching',
+  'Swelling',
+  'Breathing difficulty',
+  'GI upset',
+] as const;
+
+const ALLERGY_SEVERITIES = [
+  { value: 'MILD', label: 'Mild' },
+  { value: 'MODERATE', label: 'Moderate' },
+  { value: 'SEVERE', label: 'Severe' },
+] as const;
+
+const CHIEF_COMPLAINT_CHIPS = [
+  'Fever',
+  'Cough & Cold',
+  'Sore Throat',
+  'Headache',
+  'Body Ache',
+  'Gastritis',
+  'Diarrhea / Vomiting',
+  'UTI Symptoms',
+  'Skin Rash',
+  'BP / DM Follow-up',
+] as const;
+
+const EXAM_FINDINGS_CHIPS = [
+  'Alert & oriented',
+  'Afebrile',
+  'Febrile',
+  'Chest clear',
+  'CVS S1S2 normal',
+  'Abdomen soft & non-tender',
+  'Throat congested',
+] as const;
+
+const FOLLOW_UP_CHIPS = [
+  '3 days',
+  '5 days',
+  '1 week',
+  '2 weeks',
+  '1 month',
+  'SOS (If needed)',
+] as const;
+
+type HybridCondition = {
+  id: string;
+  name: string;
+  icd10Code: string | null;
+  category: string | null;
+  source: 'catalog' | 'nlm';
+};
+
+function appendNoteChip(current: string | null | undefined, chip: string, separator = ', '): string {
+  const trimmed = (current ?? '').trim();
+  if (!trimmed) return chip;
+  if (trimmed.toLowerCase().includes(chip.toLowerCase())) return current ?? trimmed;
+  if (trimmed.endsWith(',') || trimmed.endsWith('\n')) return `${trimmed} ${chip}`;
+  return `${trimmed}${separator}${chip}`;
+}
+
+function calculateMedicineQty(dose: string, frequency: string, duration: string): string {
+  const doseMatch = dose.trim().match(/^(\d+(?:\.\d+)?|1\/2)/);
+  if (!doseMatch) return '';
+  const doseNum = doseMatch[1] === '1/2' ? 0.5 : Number(doseMatch[1]);
+  if (!(doseNum > 0)) return '';
+
+  const freqUpper = frequency.trim().toUpperCase();
+  const freqPreset = FREQUENCY_PRESETS.find((f) => f.code === freqUpper);
+  const perDay =
+    freqPreset?.perDay ??
+    (freqUpper.includes('TWICE') ? 2 : freqUpper.includes('THRICE') ? 3 : freqUpper.includes('ONCE') ? 1 : 0);
+  if (!(perDay > 0)) return freqUpper === 'STAT' ? String(Math.ceil(doseNum)) : '';
+
+  const durLower = duration.trim().toLowerCase();
+  const dayMatch = durLower.match(/(\d+)\s*(?:d|day|days)\b/);
+  const weekMatch = durLower.match(/(\d+)\s*(?:w|wk|week|weeks)\b/);
+  const monthMatch = durLower.match(/(\d+)\s*(?:m|mo|month|months)\b/);
+  const days = dayMatch
+    ? Number(dayMatch[1])
+    : weekMatch
+      ? Number(weekMatch[1]) * 7
+      : monthMatch
+        ? Number(monthMatch[1]) * 30
+        : 0;
+  if (!(days > 0)) return '';
+
+  return String(Math.max(1, Math.ceil(doseNum * perDay * days)));
+}
 
 function blankMedicine(): MedicineRow {
-  return { key: crypto.randomUUID(), medicineName: '', dose: '', frequency: '', instructions: '' };
+  return {
+    key: crypto.randomUUID(),
+    stockItemId: null,
+    medicineName: '',
+    dose: '1',
+    frequency: 'BD',
+    duration: '5 days',
+    quantity: '10',
+    instructions: 'After meals',
+    isOutside: false,
+  };
 }
 
 /** Returns a clear message for the first incomplete medicine, or null when all rows are valid. */
@@ -86,12 +251,19 @@ export function ConsultationPage() {
   const [allergySubstance, setAllergySubstance] = useState('');
   const [allergyReaction, setAllergyReaction] = useState('');
   const [allergySeverity, setAllergySeverity] = useState('');
+  const [showAddAllergy, setShowAddAllergy] = useState(false);
+  const [nkdaConfirmOpen, setNkdaConfirmOpen] = useState(false);
   const [labCatalog, setLabCatalog] = useState<LabService[]>([]);
+  const [medicineCatalog, setMedicineCatalog] = useState<StockItem[]>([]);
   const [labRequests, setLabRequests] = useState<
     Array<{ labServiceId: string; serviceCode: string; name: string; sellingPrice: string; notes: string }>
   >([]);
   const [selectedLabServiceId, setSelectedLabServiceId] = useState('');
   const [savingLabRequests, setSavingLabRequests] = useState(false);
+  const [conditionQuery, setConditionQuery] = useState('');
+  const [conditionOptions, setConditionOptions] = useState<HybridCondition[]>([]);
+  const [conditionDropdownOpen, setConditionDropdownOpen] = useState(false);
+  const [conditionLoading, setConditionLoading] = useState(false);
 
   const load = async () => {
     if (!id) return;
@@ -104,10 +276,14 @@ export function ConsultationPage() {
         setMedicines(
           data.prescription.items.map((item) => ({
             key: crypto.randomUUID(),
+            stockItemId: item.stock_item_id ?? null,
             medicineName: item.medicine_name ?? '',
             dose: item.dose ?? '',
             frequency: item.frequency ?? '',
+            duration: item.duration ?? '',
+            quantity: item.quantity ?? '',
             instructions: item.instructions ?? '',
+            isOutside: !item.stock_item_id,
           })),
         );
         setRxNotes(data.prescription.clinical_instructions ?? '');
@@ -120,6 +296,11 @@ export function ConsultationPage() {
     void api<{ items: LabService[] }>('/clinic/lab/services?activeOnly=true', { toast: false })
       .then((res) => setLabCatalog(res.items ?? []))
       .catch(() => setLabCatalog([]));
+    void api<{ items: StockItem[] }>('/clinic/inventory/stock-items?category=MEDICINE&activeOnly=true', {
+      toast: false,
+    })
+      .then((res) => setMedicineCatalog(res.items ?? []))
+      .catch(() => setMedicineCatalog([]));
     if (id) {
       void api<{
         items: Array<{
@@ -145,6 +326,31 @@ export function ConsultationPage() {
     }
   }, [id]);
 
+  useEffect(() => {
+    let cancelled = false;
+    const term = conditionQuery.trim();
+    const timer = window.setTimeout(() => {
+      setConditionLoading(true);
+      const url = term
+        ? `/clinic/catalog/conditions?q=${encodeURIComponent(term)}`
+        : '/clinic/catalog/conditions';
+      void api<HybridCondition[]>(url, { toast: false })
+        .then((res) => {
+          if (!cancelled) setConditionOptions(Array.isArray(res) ? res : []);
+        })
+        .catch(() => {
+          if (!cancelled) setConditionOptions([]);
+        })
+        .finally(() => {
+          if (!cancelled) setConditionLoading(false);
+        });
+    }, term ? 250 : 0);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [conditionQuery]);
+
   if (!encounter) {
     return <p className="text-sm text-muted-foreground">{error ?? 'Loading consultation…'}</p>;
   }
@@ -154,13 +360,13 @@ export function ConsultationPage() {
   const rxLocked = prescription?.status === 'SIGNED';
   const latestVitals = encounter.vitals?.[0];
 
-  const addLabRequest = () => {
-    if (!selectedLabServiceId) return;
-    if (labRequests.some((r) => r.labServiceId === selectedLabServiceId)) {
+  const addLabRequestById = (serviceId: string) => {
+    if (!serviceId) return;
+    if (labRequests.some((r) => r.labServiceId === serviceId)) {
       notify.validation('This lab test is already in the order list.');
       return;
     }
-    const svc = labCatalog.find((s) => s.id === selectedLabServiceId);
+    const svc = labCatalog.find((s) => s.id === serviceId);
     if (!svc) return;
     setLabRequests((prev) => [
       ...prev,
@@ -173,6 +379,10 @@ export function ConsultationPage() {
       },
     ]);
     setSelectedLabServiceId('');
+  };
+
+  const addLabRequest = () => {
+    addLabRequestById(selectedLabServiceId);
   };
 
   const saveLabRequests = async () => {
@@ -350,6 +560,7 @@ export function ConsultationPage() {
       setAllergySubstance('');
       setAllergyReaction('');
       setAllergySeverity('');
+      setShowAddAllergy(false);
       applyAllergies(allergies);
       setMessage(`Allergy recorded: ${substance}`);
     } catch (err) {
@@ -377,7 +588,20 @@ export function ConsultationPage() {
   };
 
   const updateMedicine = (key: string, patch: Partial<Omit<MedicineRow, 'key'>>) => {
-    setMedicines((rows) => rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
+    setMedicines((rows) =>
+      rows.map((row) => {
+        if (row.key !== key) return row;
+        const next = { ...row, ...patch };
+        if (
+          ('dose' in patch || 'frequency' in patch || 'duration' in patch) &&
+          !('quantity' in patch)
+        ) {
+          const autoQty = calculateMedicineQty(next.dose, next.frequency, next.duration);
+          if (autoQty) next.quantity = autoQty;
+        }
+        return next;
+      }),
+    );
   };
 
   const savePrescription = async () => {
@@ -402,9 +626,12 @@ export function ConsultationPage() {
           version: target.version ?? 1,
           clinicalInstructions: rxNotes.trim() || undefined,
           items: medicines.map((row) => ({
+            stockItemId: row.stockItemId || undefined,
             medicineName: row.medicineName.trim(),
             dose: row.dose.trim(),
             frequency: row.frequency.trim(),
+            duration: row.duration.trim() || undefined,
+            quantity: row.quantity.trim() || undefined,
             instructions: row.instructions.trim() || undefined,
           })),
         },
@@ -481,6 +708,20 @@ export function ConsultationPage() {
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div className="md:col-span-2">
                 <Label htmlFor="chief-complaint">Chief complaint</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {CHIEF_COMPLAINT_CHIPS.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() => setNote('chief_complaint', appendNoteChip(encounter.chief_complaint, chip))}
+                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
+                      >
+                        + {chip}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <textarea
                   id="chief-complaint"
                   className={`mt-1.5 ${noteClass}`}
@@ -501,6 +742,22 @@ export function ConsultationPage() {
               </div>
               <div>
                 <Label htmlFor="examination">Examination findings</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {EXAM_FINDINGS_CHIPS.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() =>
+                          setNote('examination_findings', appendNoteChip(encounter.examination_findings, chip))
+                        }
+                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
+                      >
+                        + {chip}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <textarea
                   id="examination"
                   className={`mt-1.5 ${noteClass}`}
@@ -511,6 +768,66 @@ export function ConsultationPage() {
               </div>
               <div>
                 <Label htmlFor="assessment">Assessment</Label>
+                {!locked ? (
+                  <div className="relative mt-1.5">
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                      <Input
+                        value={conditionQuery}
+                        onFocus={() => setConditionDropdownOpen(true)}
+                        onBlur={() => {
+                          window.setTimeout(() => setConditionDropdownOpen(false), 180);
+                        }}
+                        onChange={(e) => {
+                          setConditionQuery(e.target.value);
+                          setConditionDropdownOpen(true);
+                        }}
+                        placeholder="Search OPD condition / ICD-10 (or type below)..."
+                        className="h-8 pl-8 text-xs"
+                      />
+                    </div>
+                    {conditionDropdownOpen ? (
+                      <div className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md">
+                        {conditionLoading ? (
+                          <p className="px-2.5 py-2 text-xs text-muted-foreground">Searching conditions…</p>
+                        ) : conditionOptions.length === 0 ? (
+                          <p className="px-2.5 py-2 text-xs text-muted-foreground">
+                            No catalog matches — you can type your diagnosis directly below.
+                          </p>
+                        ) : (
+                          conditionOptions.map((cond) => (
+                            <button
+                              key={cond.id}
+                              type="button"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                const label = cond.icd10Code ? `${cond.name} (${cond.icd10Code})` : cond.name;
+                                setNote('assessment', appendNoteChip(encounter.assessment, label, '\n'));
+                                setConditionQuery('');
+                                setConditionDropdownOpen(false);
+                              }}
+                              className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-accent"
+                            >
+                              <span className="truncate font-medium text-foreground">{cond.name}</span>
+                              <span className="flex shrink-0 items-center gap-1">
+                                {cond.icd10Code ? (
+                                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                    {cond.icd10Code}
+                                  </span>
+                                ) : null}
+                                {cond.source === 'nlm' ? (
+                                  <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
+                                    NLM
+                                  </span>
+                                ) : null}
+                              </span>
+                            </button>
+                          ))
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
                 <textarea
                   id="assessment"
                   className={`mt-1.5 ${noteClass}`}
@@ -531,6 +848,22 @@ export function ConsultationPage() {
               </div>
               <div>
                 <Label htmlFor="follow-up">Follow-up</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {FOLLOW_UP_CHIPS.map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={() =>
+                          setNote('follow_up_instructions', appendNoteChip(encounter.follow_up_instructions, chip))
+                        }
+                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
+                      >
+                        + {chip}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
                 <textarea
                   id="follow-up"
                   className={`mt-1.5 ${noteClass}`}
@@ -565,11 +898,23 @@ export function ConsultationPage() {
                   {(prescription?.items ?? []).map((item, index) => (
                     <div
                       key={`${item.medicine_name}-${index}`}
-                      className="grid gap-1 rounded-lg border border-border bg-muted/40 px-3 py-2 sm:grid-cols-4"
+                      className="grid gap-1 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm sm:grid-cols-5"
                     >
-                      <p className="font-medium text-foreground">{item.medicine_name}</p>
+                      <p className="font-medium text-foreground">
+                        {item.medicine_name}
+                        {!item.stock_item_id && (
+                          <span className="ml-1.5 text-[10px] font-normal text-muted-foreground">
+                            (Outside Rx)
+                          </span>
+                        )}
+                      </p>
                       <p className="text-muted-foreground">{item.dose}</p>
                       <p className="text-muted-foreground">{item.frequency}</p>
+                      <p className="text-muted-foreground">
+                        {[item.duration, item.quantity ? `Qty: ${item.quantity}` : '']
+                          .filter(Boolean)
+                          .join(' · ') || '—'}
+                      </p>
                       <p className="text-muted-foreground">{item.instructions || '—'}</p>
                     </div>
                   ))}
@@ -581,64 +926,279 @@ export function ConsultationPage() {
                   ) : null}
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {medicines.map((row, index) => (
-                    <div key={row.key} className="grid gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]">
-                      <div>
-                        <Label htmlFor={`medicine-${row.key}`}>
-                          {medicines.length > 1 ? `Medicine ${index + 1}` : 'Medicine'}
-                        </Label>
-                        <Input
-                          id={`medicine-${row.key}`}
-                          className="mt-1.5"
-                          placeholder="Medicine name"
-                          value={row.medicineName}
-                          onChange={(event) => updateMedicine(row.key, { medicineName: event.target.value })}
-                        />
+                <div className="space-y-4">
+                  {medicines.map((row, index) => {
+                    const selectedStock = row.stockItemId
+                      ? medicineCatalog.find((m) => m.id === row.stockItemId)
+                      : undefined;
+                    const availableStock = selectedStock
+                      ? (selectedStock.sellableStock ?? selectedStock.currentStock)
+                      : null;
+
+                    return (
+                      <div key={row.key} className="space-y-3 rounded-lg border bg-muted/15 p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-semibold text-foreground">
+                              Medicine {index + 1}
+                            </span>
+                            {selectedStock ? (
+                              <Badge tone={(availableStock ?? 0) > 0 ? 'active' : 'failed'}>
+                                {(availableStock ?? 0) > 0
+                                  ? `In Stock: ${availableStock} ${selectedStock.measurementType}`
+                                  : 'Out of Stock'}
+                              </Badge>
+                            ) : row.isOutside ? (
+                              <Badge tone="pending">Outside Rx</Badge>
+                            ) : null}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant={row.isOutside ? 'secondary' : 'outline'}
+                              size="sm"
+                              className="h-7 px-2 text-xs"
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              onClick={() =>
+                                updateMedicine(row.key, {
+                                  isOutside: !row.isOutside,
+                                  stockItemId: null,
+                                  medicineName: '',
+                                })
+                              }
+                            >
+                              {row.isOutside ? 'Use Clinic Stock' : 'Outside Medicine'}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="icon"
+                              className="h-7 w-7"
+                              aria-label={`Remove medicine ${index + 1}`}
+                              title="Remove medicine"
+                              disabled={busy || medicines.length === 1}
+                              onClick={() => setMedicines((rows) => rows.filter((r) => r.key !== row.key))}
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="grid gap-3 md:grid-cols-12">
+                          <div className="md:col-span-4 space-y-1.5">
+                            <Label htmlFor={`medicine-${row.key}`} className="text-xs">
+                              {row.isOutside ? 'Medicine Name (Outside)' : 'Select Clinic Medicine'}
+                            </Label>
+                            {row.isOutside ? (
+                              <Input
+                                id={`medicine-${row.key}`}
+                                placeholder="Type outside medicine name..."
+                                disabled={busy || encounter.status !== 'SIGNED'}
+                                value={row.medicineName}
+                                onChange={(event) =>
+                                  updateMedicine(row.key, { medicineName: event.target.value })
+                                }
+                              />
+                            ) : (
+                              <SearchableSelect
+                                value={row.stockItemId ?? ''}
+                                disabled={busy || encounter.status !== 'SIGNED'}
+                                onValueChange={(val) => {
+                                  const item = medicineCatalog.find((m) => m.id === val);
+                                  if (!item) return;
+                                  updateMedicine(row.key, {
+                                    stockItemId: item.id,
+                                    medicineName: `${item.name} (${item.brandName})`,
+                                    isOutside: false,
+                                  });
+                                }}
+                                options={medicineCatalog.map((item) => {
+                                  const avail = item.sellableStock ?? item.currentStock;
+                                  return {
+                                    value: item.id,
+                                    label: `${item.name} (${item.brandName} · ${item.measurementType})`,
+                                    sublabel: `Stock: ${avail} ${item.measurementType} · LKR ${item.sellingPrice}`,
+                                  };
+                                })}
+                                placeholder={
+                                  medicineCatalog.length
+                                    ? 'Search clinic medicine...'
+                                    : 'No medicines in clinic stock'
+                                }
+                                searchPlaceholder="Search medicine or brand..."
+                              />
+                            )}
+                          </div>
+
+                          <div className="md:col-span-2 space-y-1.5">
+                            <Label className="text-xs">Dose</Label>
+                            <Select
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              value={
+                                DOSE_PRESETS.includes(row.dose as (typeof DOSE_PRESETS)[number])
+                                  ? row.dose
+                                  : '__custom__'
+                              }
+                              onValueChange={(val) =>
+                                updateMedicine(row.key, { dose: val === '__custom__' ? '' : val })
+                              }
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select dose" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {DOSE_PRESETS.map((d) => (
+                                  <SelectItem key={d} value={d}>
+                                    {d}
+                                  </SelectItem>
+                                ))}
+                                <SelectItem value="__custom__">Other (type)...</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {!DOSE_PRESETS.includes(row.dose as (typeof DOSE_PRESETS)[number]) && (
+                              <Input
+                                id={`dose-${row.key}`}
+                                className="h-8 text-xs"
+                                placeholder="Custom dose..."
+                                disabled={busy || encounter.status !== 'SIGNED'}
+                                value={row.dose}
+                                onChange={(event) => updateMedicine(row.key, { dose: event.target.value })}
+                              />
+                            )}
+                          </div>
+
+                          <div className="md:col-span-2 space-y-1.5">
+                            <Label className="text-xs">Frequency</Label>
+                            <Select
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              value={
+                                FREQUENCY_PRESETS.some((f) => f.code === row.frequency.toUpperCase())
+                                  ? row.frequency.toUpperCase()
+                                  : '__custom__'
+                              }
+                              onValueChange={(val) =>
+                                updateMedicine(row.key, { frequency: val === '__custom__' ? '' : val })
+                              }
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select frequency" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {FREQUENCY_PRESETS.map((f) => (
+                                  <SelectItem key={f.code} value={f.code}>
+                                    {f.label}
+                                  </SelectItem>
+                                ))}
+                                <SelectItem value="__custom__">Other (type)...</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {!FREQUENCY_PRESETS.some((f) => f.code === row.frequency.toUpperCase()) && (
+                              <Input
+                                id={`frequency-${row.key}`}
+                                className="h-8 text-xs"
+                                placeholder="Custom frequency..."
+                                disabled={busy || encounter.status !== 'SIGNED'}
+                                value={row.frequency}
+                                onChange={(event) =>
+                                  updateMedicine(row.key, { frequency: event.target.value })
+                                }
+                              />
+                            )}
+                          </div>
+
+                          <div className="md:col-span-2 space-y-1.5">
+                            <Label className="text-xs">Duration</Label>
+                            <Select
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              value={
+                                DURATION_PRESETS.some((dur) => dur.value === row.duration)
+                                  ? row.duration
+                                  : '__custom__'
+                              }
+                              onValueChange={(val) =>
+                                updateMedicine(row.key, { duration: val === '__custom__' ? '' : val })
+                              }
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Select duration" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {DURATION_PRESETS.map((dur) => (
+                                  <SelectItem key={dur.value} value={dur.value}>
+                                    {dur.value}
+                                  </SelectItem>
+                                ))}
+                                <SelectItem value="__custom__">Other (type)...</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {!DURATION_PRESETS.some((dur) => dur.value === row.duration) && (
+                              <Input
+                                id={`duration-${row.key}`}
+                                className="h-8 text-xs"
+                                placeholder="Custom duration..."
+                                disabled={busy || encounter.status !== 'SIGNED'}
+                                value={row.duration}
+                                onChange={(event) =>
+                                  updateMedicine(row.key, { duration: event.target.value })
+                                }
+                              />
+                            )}
+                          </div>
+
+                          <div className="md:col-span-2 space-y-1.5">
+                            <Label htmlFor={`qty-${row.key}`} className="text-xs">
+                              Qty
+                            </Label>
+                            <Input
+                              id={`qty-${row.key}`}
+                              inputMode="numeric"
+                              placeholder="10"
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              value={row.quantity}
+                              onChange={(event) =>
+                                updateMedicine(row.key, { quantity: event.target.value })
+                              }
+                            />
+                          </div>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label htmlFor={`instructions-${row.key}`} className="text-xs">
+                            Instructions
+                          </Label>
+                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <Input
+                              id={`instructions-${row.key}`}
+                              className="sm:w-64"
+                              placeholder="After meals"
+                              disabled={busy || encounter.status !== 'SIGNED'}
+                              value={row.instructions}
+                              onChange={(event) =>
+                                updateMedicine(row.key, { instructions: event.target.value })
+                              }
+                            />
+                            <div className="flex flex-wrap gap-1">
+                              {INSTRUCTION_PRESETS.map((inst) => (
+                                <button
+                                  key={inst}
+                                  type="button"
+                                  disabled={busy || encounter.status !== 'SIGNED'}
+                                  onClick={() => updateMedicine(row.key, { instructions: inst })}
+                                  className={`rounded border px-2 py-1 text-[11px] transition-colors ${
+                                    row.instructions === inst
+                                      ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                      : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                  }`}
+                                >
+                                  {inst}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <Label htmlFor={`dose-${row.key}`}>Dose</Label>
-                        <Input
-                          id={`dose-${row.key}`}
-                          className="mt-1.5"
-                          placeholder="1 tablet"
-                          value={row.dose}
-                          onChange={(event) => updateMedicine(row.key, { dose: event.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor={`frequency-${row.key}`}>Frequency</Label>
-                        <Input
-                          id={`frequency-${row.key}`}
-                          className="mt-1.5"
-                          placeholder="Twice daily"
-                          value={row.frequency}
-                          onChange={(event) => updateMedicine(row.key, { frequency: event.target.value })}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor={`instructions-${row.key}`}>Instructions</Label>
-                        <Input
-                          id={`instructions-${row.key}`}
-                          className="mt-1.5"
-                          placeholder="After meals"
-                          value={row.instructions}
-                          onChange={(event) => updateMedicine(row.key, { instructions: event.target.value })}
-                        />
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        aria-label={`Remove medicine ${index + 1}`}
-                        title="Remove medicine"
-                        disabled={busy || medicines.length === 1}
-                        onClick={() => setMedicines((rows) => rows.filter((r) => r.key !== row.key))}
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  ))}
+                    );
+                  })}
                   <Button
                     type="button"
                     variant="outline"
@@ -720,11 +1280,37 @@ export function ConsultationPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
+              {labCatalog.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {labCatalog.slice(0, 6).map((svc) => {
+                    const alreadyAdded = labRequests.some((r) => r.labServiceId === svc.id);
+                    return (
+                      <button
+                        key={svc.id}
+                        type="button"
+                        disabled={alreadyAdded}
+                        onClick={() => addLabRequestById(svc.id)}
+                        className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                          alreadyAdded
+                            ? 'border-violet-500/40 bg-violet-500/10 font-medium text-violet-700 dark:text-violet-300'
+                            : 'border-border bg-background text-muted-foreground hover:border-violet-500/40 hover:text-foreground'
+                        }`}
+                      >
+                        {alreadyAdded ? '✓ ' : '+ '}
+                        {svc.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex-1">
                   <SearchableSelect
                     value={selectedLabServiceId}
-                    onValueChange={setSelectedLabServiceId}
+                    onValueChange={(val) => {
+                      setSelectedLabServiceId(val);
+                      if (val) addLabRequestById(val);
+                    }}
                     options={labCatalog.map((s) => ({
                       value: s.id,
                       label: `${s.name} (${s.serviceCode}) · LKR ${s.sellingPrice}`,
@@ -805,30 +1391,71 @@ export function ConsultationPage() {
         </div>
 
         <div className="space-y-4">
-          <Card>
+          <Card
+            className={
+              encounter.allergies.items.length > 0
+                ? 'border-destructive/40 bg-destructive/5'
+                : undefined
+            }
+          >
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle>Allergies</CardTitle>
-                <Badge tone={encounter.allergies.status === 'UNKNOWN' ? 'pending' : 'active'}>
+                <CardTitle className="flex items-center gap-2">
+                  {encounter.allergies.items.length > 0 && (
+                    <ShieldAlert className="size-4 text-destructive" />
+                  )}
+                  Allergies
+                </CardTitle>
+                <Badge
+                  tone={
+                    encounter.allergies.items.length > 0
+                      ? 'failed'
+                      : encounter.allergies.status === 'UNKNOWN'
+                        ? 'pending'
+                        : 'active'
+                  }
+                >
                   {allergyLabel(encounter.allergies.status)}
                 </Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               {encounter.allergies.status === 'UNKNOWN' ? (
-                <p className="text-muted-foreground">Confirm allergies before signing. Not assessed is not the same as no known allergies.</p>
+                <p className="text-muted-foreground">
+                  Confirm allergies before signing. Not assessed is not the same as no known allergies.
+                </p>
               ) : null}
+
+              {!locked &&
+              encounter.allergies.status !== 'NO_KNOWN_ALLERGIES' &&
+              encounter.allergies.items.length === 0 ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full justify-center border-emerald-500/40 bg-emerald-500/5 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                  disabled={busy}
+                  onClick={() => setNkdaConfirmOpen(true)}
+                >
+                  <CheckCircle2 className="mr-1.5 size-4" />
+                  No Known Allergies (NKDA)
+                </Button>
+              ) : null}
+
               {encounter.allergies.items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-start justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2"
+                  className="flex items-start justify-between gap-2 rounded-lg border border-destructive/30 bg-background px-3 py-2"
                 >
                   <p>
                     <span className="font-medium text-foreground">{item.substance}</span>
                     {item.severity ? (
-                      <span className="ml-1.5 text-xs uppercase text-muted-foreground">{item.severity.toLowerCase()}</span>
+                      <span className="ml-1.5 rounded bg-destructive/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-destructive">
+                        {item.severity.toLowerCase()}
+                      </span>
                     ) : null}
-                    {item.reaction ? <span className="block text-muted-foreground">{item.reaction}</span> : null}
+                    {item.reaction ? (
+                      <span className="block text-xs text-muted-foreground">{item.reaction}</span>
+                    ) : null}
                   </p>
                   {!locked ? (
                     <Button
@@ -846,67 +1473,146 @@ export function ConsultationPage() {
                   ) : null}
                 </div>
               ))}
+
               {encounter.allergies.items.length === 0 && encounter.allergies.status !== 'UNKNOWN' ? (
                 <p className="text-muted-foreground">No active allergies recorded.</p>
               ) : null}
+
               {!locked ? (
-                <div className="space-y-2 border-t border-border pt-3">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Add allergy</p>
-                  <div>
-                    <Label htmlFor="allergy-substance">Allergen</Label>
-                    <Input
-                      id="allergy-substance"
-                      className="mt-1.5"
-                      placeholder="e.g. Penicillin"
-                      value={allergySubstance}
-                      onChange={(event) => setAllergySubstance(event.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="allergy-reaction">Reaction (optional)</Label>
-                    <Input
-                      id="allergy-reaction"
-                      className="mt-1.5"
-                      placeholder="e.g. Rash, swelling"
-                      value={allergyReaction}
-                      onChange={(event) => setAllergyReaction(event.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="allergy-severity">Severity (optional)</Label>
-                    <select
-                      id="allergy-severity"
-                      className="mt-1.5 h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
-                      value={allergySeverity}
-                      onChange={(event) => setAllergySeverity(event.target.value)}
+                showAddAllergy ? (
+                  <div className="space-y-3 border-t border-border pt-3">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Add allergy
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-1.5 text-xs"
+                        onClick={() => setShowAddAllergy(false)}
+                      >
+                        <X className="mr-1 size-3.5" />
+                        Close
+                      </Button>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="allergy-substance" className="text-xs">
+                        Allergen
+                      </Label>
+                      <div className="flex flex-wrap gap-1">
+                        {COMMON_ALLERGENS.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => setAllergySubstance(item)}
+                            className={`rounded border px-2 py-0.5 text-[11px] transition-colors ${
+                              allergySubstance === item
+                                ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {item}
+                          </button>
+                        ))}
+                      </div>
+                      <Input
+                        id="allergy-substance"
+                        placeholder="Or type allergen (e.g. Penicillin)"
+                        value={allergySubstance}
+                        onChange={(event) => setAllergySubstance(event.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="allergy-reaction" className="text-xs">
+                        Reaction (optional)
+                      </Label>
+                      <div className="flex flex-wrap gap-1">
+                        {COMMON_REACTIONS.map((rxn) => (
+                          <button
+                            key={rxn}
+                            type="button"
+                            onClick={() => setAllergyReaction(rxn)}
+                            className={`rounded border px-2 py-0.5 text-[11px] transition-colors ${
+                              allergyReaction === rxn
+                                ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                            }`}
+                          >
+                            {rxn}
+                          </button>
+                        ))}
+                      </div>
+                      <Input
+                        id="allergy-reaction"
+                        placeholder="e.g. Rash, swelling"
+                        value={allergyReaction}
+                        onChange={(event) => setAllergyReaction(event.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs">Severity (optional)</Label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {ALLERGY_SEVERITIES.map((sev) => (
+                          <Button
+                            key={sev.value}
+                            type="button"
+                            size="sm"
+                            variant={allergySeverity === sev.value ? 'default' : 'outline'}
+                            className="h-8 text-xs"
+                            onClick={() =>
+                              setAllergySeverity((prev) => (prev === sev.value ? '' : sev.value))
+                            }
+                          >
+                            {sev.label}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="w-full"
+                      disabled={busy || allergySubstance.trim() === ''}
+                      onClick={() => void addAllergy()}
                     >
-                      <option value="">Not specified</option>
-                      <option value="MILD">Mild</option>
-                      <option value="MODERATE">Moderate</option>
-                      <option value="SEVERE">Severe</option>
-                      <option value="UNKNOWN">Unknown</option>
-                    </select>
+                      <Plus className="mr-1.5 size-4" />
+                      Save Allergy
+                    </Button>
                   </div>
+                ) : (
                   <Button
                     type="button"
-                    variant="secondary"
-                    disabled={busy || allergySubstance.trim() === ''}
-                    onClick={() => void addAllergy()}
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    disabled={busy}
+                    onClick={() => setShowAddAllergy(true)}
                   >
-                    <Plus className="mr-1.5 size-4" />
-                    Add allergy
+                    <Plus className="mr-1.5 size-3.5" />
+                    Add Allergy
                   </Button>
-                </div>
-              ) : null}
-              {!locked &&
-              encounter.allergies.status !== 'NO_KNOWN_ALLERGIES' &&
-              encounter.allergies.items.length === 0 ? (
-                <Button type="button" variant="outline" disabled={busy} onClick={() => void markNoKnownAllergies()}>
-                  Mark no known allergies
-                </Button>
+                )
               ) : null}
             </CardContent>
           </Card>
+
+          <ConfirmActionDialog
+            open={nkdaConfirmOpen}
+            onOpenChange={setNkdaConfirmOpen}
+            title="Confirm No Known Allergies"
+            description="Confirm that this patient has no known drug or food allergies (NKDA)?"
+            confirmLabel="Confirm NKDA"
+            busy={busy}
+            onConfirm={async () => {
+              setNkdaConfirmOpen(false);
+              await markNoKnownAllergies();
+            }}
+          />
 
           <Card>
             <CardHeader>

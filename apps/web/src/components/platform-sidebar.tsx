@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Activity,
   Building2,
   ChevronsUpDown,
   GraduationCap,
@@ -40,6 +41,7 @@ const navItems = [
   { title: 'Qualifications', to: '/platform-admin/qualifications', icon: GraduationCap },
   { title: 'Relationships', to: '/platform-admin/relationships', icon: Users },
   { title: 'Pause Reasons', to: '/platform-admin/pause-reasons', icon: PauseCircle },
+  { title: 'Medical Conditions', to: '/platform-admin/conditions', icon: Activity },
 ] as const;
 
 function initials(email: string) {

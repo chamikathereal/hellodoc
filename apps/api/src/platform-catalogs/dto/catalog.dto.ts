@@ -4,16 +4,36 @@ import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinL
 export class CreateCatalogItemDto {
   @IsString()
   @MinLength(2)
-  @MaxLength(120)
+  @MaxLength(160)
   name!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(24)
+  icd10Code?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
 }
 
 export class UpdateCatalogItemDto {
   @IsOptional()
   @IsString()
   @MinLength(2)
-  @MaxLength(120)
+  @MaxLength(160)
   name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(24)
+  icd10Code?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  category?: string;
 
   @IsOptional()
   @IsBoolean()

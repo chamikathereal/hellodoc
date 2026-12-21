@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FlaskConical, Pencil, Plus, Power, Search, TrendingUp } from 'lucide-react';
+import { Eye, FlaskConical, Pencil, Plus, Power, Search, TrendingUp } from 'lucide-react';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +18,7 @@ import {
 import { TablePagination } from '@/components/ui/table-pagination';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import type { StockItem } from '@/features/inventory/types';
+import { LabServiceDetailDialog } from '@/features/lab/components/lab-service-detail-dialog';
 import { LabServiceDialog } from '@/features/lab/components/lab-service-dialog';
 import type { LabService } from '@/features/lab/types';
 import { api, ApiError } from '@/lib/api';
@@ -29,6 +30,7 @@ export function LabServicesPage() {
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingService, setEditingService] = useState<LabService | null>(null);
+  const [viewingService, setViewingService] = useState<LabService | null>(null);
   const [serviceToToggle, setServiceToToggle] = useState<LabService | null>(null);
   const [togglingService, setTogglingService] = useState(false);
 
@@ -247,6 +249,16 @@ export function LabServicesPage() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8"
+                            title="View Details"
+                            aria-label="View Details"
+                            onClick={() => setViewingService(svc)}
+                          >
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             title="Edit"
                             onClick={() => {
                               setEditingService(svc);
@@ -289,6 +301,17 @@ export function LabServicesPage() {
           </div>
         </CardContent>
       </Card>
+
+      <LabServiceDetailDialog
+        service={viewingService}
+        onOpenChange={(open) => {
+          if (!open) setViewingService(null);
+        }}
+        onEdit={(svc) => {
+          setEditingService(svc);
+          setDialogOpen(true);
+        }}
+      />
 
       <LabServiceDialog
         open={dialogOpen}

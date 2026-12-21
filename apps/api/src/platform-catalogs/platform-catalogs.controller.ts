@@ -107,4 +107,29 @@ export class PlatformCatalogsController {
   ) {
     return this.catalogs.update('pause-reason', id, dto, session.userId);
   }
+
+  @Roles('platform_admin')
+  @Get('conditions')
+  listConditions(@Query() query: ListCatalogQueryDto) {
+    return this.catalogs.listAdmin('condition', query);
+  }
+
+  @Roles('platform_admin')
+  @Post('conditions')
+  createCondition(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: CreateCatalogItemDto,
+  ) {
+    return this.catalogs.create('condition', dto, session.userId);
+  }
+
+  @Roles('platform_admin')
+  @Patch('conditions/:id')
+  updateCondition(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateCatalogItemDto,
+  ) {
+    return this.catalogs.update('condition', id, dto, session.userId);
+  }
 }

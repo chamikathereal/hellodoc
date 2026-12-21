@@ -31,7 +31,7 @@ export function GrnDetailDialog({ grnId, onOpenChange }: GrnDetailDialogProps) {
 
   return (
     <Dialog open={Boolean(grnId)} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl">
+      <DialogContent className="max-h-[90vh] w-[96vw] max-w-6xl overflow-y-auto sm:max-w-6xl">
         <DialogHeader>
           <DialogTitle>{data ? data.grn.grnNumber : 'GRN Details'}</DialogTitle>
           <DialogDescription>
@@ -57,11 +57,12 @@ export function GrnDetailDialog({ grnId, onOpenChange }: GrnDetailDialogProps) {
                   <TableHead>Item</TableHead>
                   <TableHead>Brand</TableHead>
                   <TableHead>Batch No</TableHead>
-                  <TableHead>Expiry Date</TableHead>
+                  <TableHead className="whitespace-nowrap">Mfg Date</TableHead>
+                  <TableHead className="whitespace-nowrap">Expiry Date</TableHead>
                   <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Buying (LKR)</TableHead>
-                  <TableHead className="text-right">Selling (LKR)</TableHead>
-                  <TableHead className="text-right">Line Total</TableHead>
+                  <TableHead className="whitespace-nowrap text-right">Buying (LKR)</TableHead>
+                  <TableHead className="whitespace-nowrap text-right">Selling (LKR)</TableHead>
+                  <TableHead className="whitespace-nowrap text-right">Line Total</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -74,8 +75,9 @@ export function GrnDetailDialog({ grnId, onOpenChange }: GrnDetailDialogProps) {
                       </span>
                     </TableCell>
                     <TableCell>{item.brandName}</TableCell>
-                    <TableCell className="font-mono text-xs">{item.batchNumber ?? '—'}</TableCell>
-                    <TableCell className="font-mono text-xs">{item.expiryDate ?? '—'}</TableCell>
+                    <TableCell className="font-mono text-xs whitespace-nowrap">{item.batchNumber ?? '—'}</TableCell>
+                    <TableCell className="font-mono text-xs whitespace-nowrap">{item.manufactureDate ?? '—'}</TableCell>
+                    <TableCell className="font-mono text-xs whitespace-nowrap">{item.expiryDate ?? '—'}</TableCell>
                     <TableCell className="text-right">{item.quantity}</TableCell>
                     <TableCell className="text-right font-mono">{item.buyingPrice}</TableCell>
                     <TableCell className="text-right font-mono">{item.sellingPrice}</TableCell>
