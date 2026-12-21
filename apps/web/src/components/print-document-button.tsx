@@ -10,6 +10,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { ApiError, fetchProtectedDocumentHtml } from '@/lib/api';
+import {
+  type ExtraPrintPaymentInfo,
+  formatPrintableBillingHtml,
+} from '@/lib/format-printable-document';
 import { notify } from '@/lib/notify';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +23,7 @@ type PrintDocumentDialogProps = {
   path: string | null;
   title?: string;
   description?: string;
+  extraPaymentInfo?: ExtraPrintPaymentInfo;
 };
 
 export function PrintDocumentDialog({
@@ -27,6 +32,7 @@ export function PrintDocumentDialog({
   path,
   title = 'Print preview',
   description = 'Review the document below, then print or save it as a PDF.',
+  extraPaymentInfo,
 }: PrintDocumentDialogProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +47,7 @@ export function PrintDocumentDialog({
     setHtml(null);
     void fetchProtectedDocumentHtml(path)
       .then((documentHtml) => {
-        if (!cancelled) setHtml(documentHtml);
+        if (!cancelled) setHtml(formatPrintableBillingHtml(documentHtml, path, extraPaymentInfo));
       })
       .catch((err) => {
         if (!cancelled) {
@@ -61,7 +67,7 @@ export function PrintDocumentDialog({
     return () => {
       cancelled = true;
     };
-  }, [open, path]);
+  }, [open, path, extraPaymentInfo]);
 
   const handlePrint = () => {
     const frame = frameRef.current;
