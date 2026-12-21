@@ -7,7 +7,6 @@ import {
   Building2,
   FileText,
   FlaskConical,
-  Package,
   Pill,
   Plus,
   Printer,
@@ -46,7 +45,6 @@ import {
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { PrintDocumentDialog } from '@/components/print-document-button';
-import { SearchableSelect } from '@/features/inventory/components/searchable-select';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import type { LabService } from '@/features/lab/types';
 import { formatSessionDate, formatSessionTime } from '@/features/sessions/utils/session-formatters';
@@ -121,10 +119,6 @@ type BillableAppointment = {
 
 function sessionOptionLabel(a: BillableAppointment): string {
   return `${formatSessionDate(a.localDate)} · ${formatSessionTime(a.startAt, a.endAt)}`;
-}
-
-function appointmentOptionLabel(a: BillableAppointment): string {
-  return `${a.patientName} (${a.patientNumber}) · ${a.bookingReference}`;
 }
 
 /** First item for each key, in the original order. */
@@ -211,6 +205,27 @@ function standardVisitCart(services: Service[]): CartItem[] {
   }));
 }
 
+const SERVICE_ROW_ACCENTS = [
+  'bg-sky-50/90 hover:bg-sky-100/75 border-l-[3px] border-l-sky-500 dark:bg-sky-500/[0.09] dark:hover:bg-sky-500/[0.15] dark:border-l-sky-400',
+  'bg-emerald-50/90 hover:bg-emerald-100/75 border-l-[3px] border-l-emerald-500 dark:bg-emerald-500/[0.09] dark:hover:bg-emerald-500/[0.15] dark:border-l-emerald-400',
+  'bg-amber-50/90 hover:bg-amber-100/75 border-l-[3px] border-l-amber-500 dark:bg-amber-500/[0.09] dark:hover:bg-amber-500/[0.15] dark:border-l-amber-400',
+  'bg-violet-50/90 hover:bg-violet-100/75 border-l-[3px] border-l-violet-500 dark:bg-violet-500/[0.09] dark:hover:bg-violet-500/[0.15] dark:border-l-violet-400',
+  'bg-rose-50/90 hover:bg-rose-100/75 border-l-[3px] border-l-rose-500 dark:bg-rose-500/[0.09] dark:hover:bg-rose-500/[0.15] dark:border-l-rose-400',
+  'bg-indigo-50/90 hover:bg-indigo-100/75 border-l-[3px] border-l-indigo-500 dark:bg-indigo-500/[0.09] dark:hover:bg-indigo-500/[0.15] dark:border-l-indigo-400',
+  'bg-orange-50/90 hover:bg-orange-100/75 border-l-[3px] border-l-orange-500 dark:bg-orange-500/[0.09] dark:hover:bg-orange-500/[0.15] dark:border-l-orange-400',
+  'bg-teal-50/90 hover:bg-teal-100/75 border-l-[3px] border-l-teal-500 dark:bg-teal-500/[0.09] dark:hover:bg-teal-500/[0.15] dark:border-l-teal-400',
+  'bg-fuchsia-50/90 hover:bg-fuchsia-100/75 border-l-[3px] border-l-fuchsia-500 dark:bg-fuchsia-500/[0.09] dark:hover:bg-fuchsia-500/[0.15] dark:border-l-fuchsia-400',
+  'bg-lime-50/90 hover:bg-lime-100/75 border-l-[3px] border-l-lime-500 dark:bg-lime-500/[0.09] dark:hover:bg-lime-500/[0.15] dark:border-l-lime-400',
+] as const;
+
+function serviceRowAccent(key: string): string {
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return SERVICE_ROW_ACCENTS[hash % SERVICE_ROW_ACCENTS.length]!;
+}
+
 function getServiceIcon(category: CategoryKey) {
   switch (category) {
     case 'CONSULT':
@@ -244,10 +259,12 @@ function isQuantityBasedItem(item: CartItem): boolean {
 /** One order slip line, kept on a clean, compact row with service name, price, and delete icon. */
 function CartLine({
   item,
+  accentClass,
   onUpdate,
   onRemove,
 }: {
   item: CartItem;
+  accentClass: string;
   onUpdate: (clientId: string, patch: Partial<CartItem>) => void;
   onRemove: (clientId: string) => void;
 }) {
@@ -263,11 +280,10 @@ function CartLine({
 
   return (
     <div
-      className={`grid items-center gap-2.5 py-2.5 text-xs ${
-        showQuantity
-          ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]'
-          : 'grid-cols-[minmax(0,1fr)_auto_auto]'
-      }`}
+      className={`grid items-center gap-2.5 px-3 py-2 text-xs transition-colors ${accentClass} ${showQuantity
+        ? 'grid-cols-[minmax(0,1fr)_auto_auto_auto]'
+        : 'grid-cols-[minmax(0,1fr)_auto_auto]'
+        }`}
     >
       <div className="min-w-0">
         <p className="truncate font-medium text-foreground" title={item.name}>
@@ -275,9 +291,8 @@ function CartLine({
         </p>
         {isStock ? (
           <p
-            className={`mt-0.5 text-[10px] ${
-              exceedsStock ? 'font-medium text-destructive' : 'text-muted-foreground'
-            }`}
+            className={`mt-0.5 text-[10px] ${exceedsStock ? 'font-medium text-destructive' : 'text-muted-foreground'
+              }`}
           >
             {item.code} · Avail: {available} {item.measurementType ?? ''}
             {exceedsStock ? ' (Exceeds stock!)' : ''}
@@ -313,9 +328,8 @@ function CartLine({
               }
             }}
             aria-label={`Quantity of ${item.name}`}
-            className={`h-8 w-16 shrink-0 px-2 text-center font-mono text-xs ${
-              exceedsStock ? 'border-destructive text-destructive' : ''
-            }`}
+            className={`h-8 w-16 shrink-0 px-2 text-center font-mono text-xs ${exceedsStock ? 'border-destructive text-destructive' : ''
+              }`}
           />
         </div>
       ) : null}
@@ -415,10 +429,6 @@ export function PosRegister({
       ).sort((a, b) => Number(a.queueDisplay) - Number(b.queueDisplay)),
     [billable, visitSessionId],
   );
-  const appointmentOptions = useMemo(
-    () => billable.filter((a) => a.sessionId === visitSessionId && a.queueDisplay === visitQueue),
-    [billable, visitSessionId, visitQueue],
-  );
 
   const handleSelectAppointment = (id: string) => {
     setError(null);
@@ -470,12 +480,8 @@ export function PosRegister({
 
   // Cart
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [catalogMode, setCatalogMode] = useState<'SERVICES' | 'STOCK' | 'LAB'>('SERVICES');
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('ALL');
   const [serviceSearch, setServiceSearch] = useState('');
-  const [stockSearch, setStockSearch] = useState('');
-  const [stockBrandFilter, setStockBrandFilter] = useState('ALL');
-  const [labSearch, setLabSearch] = useState('');
 
   // Payment
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
@@ -679,49 +685,20 @@ export function PosRegister({
     });
   }, [services, activeCategory, serviceSearch]);
 
-  const stockBrandOptions = useMemo(() => {
+  // Deterministic, non-repeating accent color per service so each service keeps the same color everywhere.
+  const serviceAccentMap = useMemo(() => {
     const map = new Map<string, string>();
-    for (const item of stockItems) {
-      if (item.brandId && item.brandName) {
-        map.set(item.brandId, item.brandName);
-      }
-    }
-    return [
-      { value: 'ALL', label: 'All Brands' },
-      ...Array.from(map.entries())
-        .sort((a, b) => a[1].localeCompare(b[1]))
-        .map(([value, label]) => ({ value, label })),
-    ];
-  }, [stockItems]);
-
-  // Filtered stock items for catalog grid
-  const filteredStockItems = useMemo(() => {
-    const q = stockSearch.trim().toLowerCase();
-    return stockItems.filter((s) => {
-      if (stockBrandFilter !== 'ALL' && s.brandId !== stockBrandFilter) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        s.name.toLowerCase().includes(q) ||
-        s.measurementType.toLowerCase().includes(q)
-      );
+    services.forEach((svc, i) => {
+      map.set(svc.id, SERVICE_ROW_ACCENTS[i % SERVICE_ROW_ACCENTS.length]!);
     });
-  }, [stockItems, stockSearch, stockBrandFilter]);
+    return map;
+  }, [services]);
 
-  const filteredLabServices = useMemo(() => {
-    const q = labSearch.trim().toLowerCase();
-    if (!q) return labServices;
-    return labServices.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        s.serviceCode.toLowerCase().includes(q),
-    );
-  }, [labServices, labSearch]);
+  const getItemAccent = (item: CartItem) =>
+    (item.serviceId ? serviceAccentMap.get(item.serviceId) : undefined) ??
+    serviceRowAccent(item.serviceId ?? item.stockItemId ?? item.labServiceId ?? item.clientId);
 
   const servicesPager = useClientPagination(filteredServices, 10);
-  const stockPager = useClientPagination(filteredStockItems, 10);
-  const labPager = useClientPagination(filteredLabServices, 10);
 
   const addLabServiceToCart = (labSvc: LabService) => {
     setError(null);
@@ -770,52 +747,6 @@ export function PosRegister({
         },
       ];
     });
-  };
-
-  const addStockToCart = (stock: StockItem) => {
-    setError(null);
-    const sellable = stock.sellableStock ?? stock.currentStock;
-    const expired = stock.expiredStock ?? 0;
-    if (sellable <= 0) {
-      if (expired > 0) {
-        notify.validation(`${stock.name} has no sellable stock (all ${expired} ${stock.measurementType} are expired).`);
-      } else {
-        notify.validation(`${stock.name} is out of stock (Available: 0).`);
-      }
-      return;
-    }
-    const existing = cart.find((item) => item.itemType === 'STOCK' && item.stockItemId === stock.id);
-    if (existing) {
-      if (existing.quantity + 1 > sellable) {
-        notify.validation(`Cannot add more ${stock.name}: only ${sellable} ${stock.measurementType} sellable in stock.`);
-        return;
-      }
-      if (existing.quantity + 1 > 99) {
-        notify.validation('Maximum quantity per invoice line is 99.');
-        return;
-      }
-      setCart((prev) =>
-        prev.map((item) =>
-          item.clientId === existing.clientId ? { ...item, quantity: item.quantity + 1 } : item,
-        ),
-      );
-      return;
-    }
-    setCart((prev) => [
-      ...prev,
-      {
-        clientId: crypto.randomUUID(),
-        itemType: 'STOCK',
-        stockItemId: stock.id,
-        name: stock.name,
-        code: stock.brandName,
-        measurementType: stock.measurementType,
-        availableStock: sellable,
-        quantity: 1,
-        unitPrice: stock.sellingPrice,
-        discount: '0.00',
-      },
-    ]);
   };
 
   const updateCartItem = (clientId: string, patch: Partial<CartItem>) => {
@@ -1053,11 +984,11 @@ export function PosRegister({
   };
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[7fr_5fr] xl:grid-cols-[65fr_35fr]">
       {/* ======================================================== */}
       {/* LEFT PANEL: Patient Selection & Service Catalog          */}
       {/* ======================================================== */}
-      <div className="min-w-0 space-y-4 lg:col-span-6 xl:col-span-5">
+      <div className="min-w-0 space-y-4">
         {/* Patient & Appointment Context Card */}
         <Card className="border-border shadow-none">
           <CardHeader className="pb-3">
@@ -1136,9 +1067,8 @@ export function PosRegister({
                               setPatientSearch('');
                               setPatientDropdownOpen(false);
                             }}
-                            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
-                              isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted/60'
-                            }`}
+                            className={`flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${isSelected ? 'bg-primary/10 text-primary' : 'hover:bg-muted/60'
+                              }`}
                           >
                             <div className="flex min-w-0 items-center gap-2.5">
                               <PatientAvatar
@@ -1216,7 +1146,7 @@ export function PosRegister({
                   Refresh list
                 </button>
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="space-y-1">
                   <Label htmlFor="pos-visit-doctor" className="text-xs text-muted-foreground">
                     Doctor
@@ -1270,27 +1200,6 @@ export function PosRegister({
                     {queueOptions.map((a) => (
                       <option key={a.queueDisplay} value={a.queueDisplay}>
                         {a.queueDisplay}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1">
-                  <Label htmlFor="pos-visit-appointment" className="text-xs text-muted-foreground">
-                    Patient Appointment
-                  </Label>
-                  <select
-                    id="pos-visit-appointment"
-                    className={CONTEXT_SELECT_CLASS}
-                    value={appointmentId}
-                    disabled={!visitQueue}
-                    onChange={(e) =>
-                      e.target.value ? handleSelectAppointment(e.target.value) : unlinkAppointment()
-                    }
-                  >
-                    <option value="">-- Select Patient Appointment --</option>
-                    {appointmentOptions.map((a) => (
-                      <option key={a.appointmentId} value={a.appointmentId}>
-                        {appointmentOptionLabel(a)}
                       </option>
                     ))}
                   </select>
@@ -1372,13 +1281,13 @@ export function PosRegister({
           </CardContent>
         </Card>
 
-        {/* Service & Stock Catalog Section */}
+        {/* Service Catalog Section */}
         <Card className="border-border shadow-none">
           <CardHeader className="space-y-3 pb-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="size-4 text-primary" />
-                Add Services &amp; Stock
+                Add Services
               </CardTitle>
               <Button
                 type="button"
@@ -1392,133 +1301,41 @@ export function PosRegister({
               </Button>
             </div>
 
-            {/* Mode Switcher: Services vs Stock Items vs Lab Services */}
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
-              <button
-                type="button"
-                onClick={() => setCatalogMode('SERVICES')}
-                className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  catalogMode === 'SERVICES'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Stethoscope className="size-3.5" />
-                Services
-              </button>
-              <button
-                type="button"
-                onClick={() => setCatalogMode('STOCK')}
-                className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  catalogMode === 'STOCK'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Package className="size-3.5" />
-                Stock Items
-              </button>
-              <button
-                type="button"
-                onClick={() => setCatalogMode('LAB')}
-                className={`flex items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  catalogMode === 'LAB'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <FlaskConical className="size-3.5" />
-                Lab Services
-              </button>
-            </div>
-
             {/* Category Filter Pills & Search */}
-            {catalogMode === 'SERVICES' ? (
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {(
-                    [
-                      ['ALL', 'All Items'],
-                      ['CONSULT', 'Consultation'],
-                      ['MEDS', 'Medicines'],
-                      ['PROCEDURES', 'Procedures'],
-                      ['LAB', 'Lab Tests'],
-                    ] as const
-                  ).map(([cat, label]) => (
-                    <Button
-                      key={cat}
-                      type="button"
-                      size="sm"
-                      variant={activeCategory === cat ? 'default' : 'outline'}
-                      onClick={() => setActiveCategory(cat)}
-                      className="h-7 cursor-pointer px-2.5 text-xs"
-                    >
-                      {label}
-                    </Button>
-                  ))}
-                </div>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ['ALL', 'All Items'],
+                    ['CONSULT', 'Consultation'],
+                    ['MEDS', 'Medicines'],
+                    ['PROCEDURES', 'Procedures'],
+                    ['LAB', 'Lab Tests'],
+                  ] as const
+                ).map(([cat, label]) => (
+                  <Button
+                    key={cat}
+                    type="button"
+                    size="sm"
+                    variant={activeCategory === cat ? 'default' : 'outline'}
+                    onClick={() => setActiveCategory(cat)}
+                    className="h-7 cursor-pointer px-2.5 text-xs"
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
 
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={serviceSearch}
-                    onChange={(e) => setServiceSearch(e.target.value)}
-                    placeholder="Search services..."
-                    className="h-8 pl-8 text-xs"
-                  />
-                </div>
-              </div>
-            ) : catalogMode === 'STOCK' ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-[200px_1fr]">
-                <SearchableSelect
-                  value={stockBrandFilter}
-                  onValueChange={(value) => {
-                    setStockBrandFilter(value || 'ALL');
-                    stockPager.setOffset(0);
-                  }}
-                  options={stockBrandOptions}
-                  placeholder="All Brands"
-                  searchPlaceholder="Search brand..."
-                  triggerClassName="h-8 text-xs"
-                />
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={stockSearch}
-                    onChange={(e) => {
-                      setStockSearch(e.target.value);
-                      stockPager.setOffset(0);
-                    }}
-                    placeholder="Search by medicine name..."
-                    className="h-8 pl-8 pr-8 text-xs"
-                  />
-                  {(stockSearch || stockBrandFilter !== 'ALL') && (
-                    <button
-                      type="button"
-                      aria-label="Clear stock filters"
-                      onClick={() => {
-                        setStockSearch('');
-                        setStockBrandFilter('ALL');
-                        stockPager.setOffset(0);
-                      }}
-                      className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      <X className="size-3.5" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
               <div className="relative">
                 <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  value={labSearch}
-                  onChange={(e) => setLabSearch(e.target.value)}
-                  placeholder="Search lab tests by name or code..."
+                  value={serviceSearch}
+                  onChange={(e) => setServiceSearch(e.target.value)}
+                  placeholder="Search services..."
                   className="h-8 pl-8 text-xs"
                 />
               </div>
-            )}
+            </div>
           </CardHeader>
 
           <CardContent>
@@ -1527,259 +1344,90 @@ export function PosRegister({
                 <RefreshCw className="size-4 animate-spin text-primary" />
                 <span>Loading catalog...</span>
               </div>
-            ) : catalogMode === 'SERVICES' ? (
+            ) : (
               <>
                 {/* Services Catalog table */}
-                <Table containerClassName="max-h-[420px] overflow-y-auto rounded-lg border border-border">
-                <TableHeader className="sticky top-0 z-10 bg-muted">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="h-8 px-3">Service / Item</TableHead>
-                    <TableHead className="hidden h-8 px-3 sm:table-cell">Code</TableHead>
-                    <TableHead className="h-8 px-3 text-right">Price (LKR)</TableHead>
-                    <TableHead className="h-8 w-20 px-3 text-right">
-                      <span className="sr-only">Add to bill</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredServices.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
-                        No services found
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    servicesPager.pagedItems.map((svc) => {
-                      const isInCart = cart.some((c) => c.itemType === 'SERVICE' && c.serviceId === svc.id);
-                      const alreadyAdded = isInCart;
-                      return (
-                        <TableRow key={svc.id} className={isInCart ? 'bg-primary/5 dark:bg-primary/10' : undefined}>
-                          <TableCell className="px-3 py-1.5 whitespace-normal" title={svc.description ?? undefined}>
-                            <div className="flex items-center gap-2">
-                              <span className="shrink-0">{getServiceIcon(getCategory(svc))}</span>
-                              <span className="text-xs font-medium text-foreground">{svc.name}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden px-3 py-1.5 font-mono text-[10px] text-muted-foreground sm:table-cell">
-                            {svc.code}
-                          </TableCell>
-                          <TableCell className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums">
-                            {Number(svc.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                          </TableCell>
-                          <TableCell className="px-3 py-1.5 text-right">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="xs"
-                              disabled={alreadyAdded}
-                              onClick={() => addToCart(svc)}
-                              aria-label={alreadyAdded ? `${svc.name} added` : `Add ${svc.name}`}
-                              className="cursor-pointer text-primary"
-                            >
-                              {alreadyAdded ? (
-                                'Added'
-                              ) : (
-                                <>
-                                  <Plus className="size-3" /> Add
-                                </>
-                              )}
-                            </Button>
+                <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
+                  <Table containerClassName="max-h-[420px] overflow-y-auto">
+                    <TableHeader className="sticky top-0 z-10 border-b border-border/70 bg-muted/60 backdrop-blur-xs">
+                      <TableRow className="border-b-0 hover:bg-transparent">
+                        <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                          Service / Item
+                        </TableHead>
+                        <TableHead className="hidden h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
+                          Code
+                        </TableHead>
+                        <TableHead className="h-10 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                          Price (LKR)
+                        </TableHead>
+                        <TableHead className="h-10 w-24 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                          <span className="sr-only">Add to bill</span>
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredServices.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
+                            No services found
                           </TableCell>
                         </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
+                      ) : (
+                        servicesPager.pagedItems.map((svc) => {
+                          const isInCart = cart.some((c) => c.itemType === 'SERVICE' && c.serviceId === svc.id);
+                          const alreadyAdded = isInCart;
+                          const rowAccent = serviceAccentMap.get(svc.id) ?? serviceRowAccent(svc.id);
+                          return (
+                            <TableRow
+                              key={svc.id}
+                              className={`border-b border-border/50 last:border-b-0 transition-colors ${rowAccent}`}
+                            >
+                              <TableCell className="px-4 py-2.5 whitespace-normal" title={svc.description ?? undefined}>
+                                <div className="flex items-center gap-2.5">
+                                  <span className="shrink-0">{getServiceIcon(getCategory(svc))}</span>
+                                  <span className="text-xs font-medium text-foreground">{svc.name}</span>
+                                </div>
+                              </TableCell>
+                              <TableCell className="hidden px-4 py-2.5 font-mono text-[11px] text-muted-foreground sm:table-cell">
+                                {svc.code}
+                              </TableCell>
+                              <TableCell className="px-4 py-2.5 text-right text-xs font-semibold tabular-nums">
+                                {Number(svc.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                              </TableCell>
+                              <TableCell className="px-4 py-2.5 text-right">
+                                {alreadyAdded ? (
+                                  <span className="inline-flex items-center rounded-full bg-muted/90 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                    Added
+                                  </span>
+                                ) : (
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() => addToCart(svc)}
+                                    aria-label={`Add ${svc.name}`}
+                                    className="cursor-pointer rounded-full px-2.5 text-primary hover:bg-primary/10"
+                                  >
+                                    <Plus className="size-3" /> Add
+                                  </Button>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
                 <div className="mt-3">
                   <TablePagination
+                    variant="pill"
                     total={servicesPager.total}
                     limit={servicesPager.limit}
                     offset={servicesPager.offset}
                     pageSizeOptions={[5, 10, 20, 30]}
                     onPageChange={servicesPager.setOffset}
                     onLimitChange={servicesPager.onLimitChange}
-                  />
-                </div>
-              </>
-            ) : catalogMode === 'STOCK' ? (
-              <>
-                {/* Stock Items Catalog table */}
-                <Table containerClassName="max-h-[420px] overflow-y-auto rounded-lg border border-border">
-                <TableHeader className="sticky top-0 z-10 bg-muted">
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead className="h-8 px-3">Stock Item</TableHead>
-                    <TableHead className="h-8 px-3 text-right">Available</TableHead>
-                    <TableHead className="h-8 px-3 text-right">Price (LKR)</TableHead>
-                    <TableHead className="h-8 w-20 px-3 text-right">
-                      <span className="sr-only">Add to bill</span>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredStockItems.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
-                        No stock items found
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    stockPager.pagedItems.map((stock) => {
-                      const inCart = cart.find((c) => c.itemType === 'STOCK' && c.stockItemId === stock.id);
-                      const sellable = stock.sellableStock ?? stock.currentStock;
-                      const expiredOnly = sellable <= 0 && (stock.expiredStock ?? 0) > 0;
-                      const outOfStock = sellable <= 0;
-                      return (
-                        <TableRow key={stock.id} className={inCart ? 'bg-primary/5 dark:bg-primary/10' : undefined}>
-                          <TableCell className="px-3 py-1.5 whitespace-normal">
-                            <div className="flex items-center gap-2">
-                              <Pill className="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                              <div className="min-w-0">
-                                <p className="text-xs font-medium text-foreground">{stock.name}</p>
-                                <p className="text-[10px] text-muted-foreground">
-                                  {stock.brandName} · {stock.measurementType}
-                                </p>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="px-3 py-1.5 text-right">
-                            {expiredOnly ? (
-                              <Badge tone="failed" className="text-[10px]">
-                                Expired (0 sellable)
-                              </Badge>
-                            ) : outOfStock ? (
-                              <Badge tone="suspended" className="text-[10px]">
-                                Out of stock (0)
-                              </Badge>
-                            ) : (
-                              <span className="font-mono text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                                {sellable} {stock.measurementType}
-                              </span>
-                            )}
-                          </TableCell>
-                          <TableCell className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums">
-                            {Number(stock.sellingPrice).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                          </TableCell>
-                          <TableCell className="px-3 py-1.5 text-right">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="xs"
-                              disabled={outOfStock}
-                              onClick={() => addStockToCart(stock)}
-                              aria-label={`Add ${stock.name}`}
-                              className={`cursor-pointer ${
-                                outOfStock ? 'text-muted-foreground opacity-60' : 'text-primary'
-                              }`}
-                            >
-                              {inCart ? (
-                                `+1 (${inCart.quantity})`
-                              ) : (
-                                <>
-                                  <Plus className="size-3" /> Add
-                                </>
-                              )}
-                            </Button>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-                <div className="mt-3">
-                  <TablePagination
-                    total={stockPager.total}
-                    limit={stockPager.limit}
-                    offset={stockPager.offset}
-                    pageSizeOptions={[5, 10, 20, 30]}
-                    onPageChange={stockPager.setOffset}
-                    onLimitChange={stockPager.onLimitChange}
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                {/* Lab Services Catalog table */}
-                <Table containerClassName="max-h-[420px] overflow-y-auto rounded-lg border border-border">
-                  <TableHeader className="sticky top-0 z-10 bg-muted">
-                    <TableRow className="hover:bg-transparent">
-                      <TableHead className="h-8 px-3">Lab Test</TableHead>
-                      <TableHead className="hidden h-8 px-3 sm:table-cell">Code</TableHead>
-                      <TableHead className="h-8 px-3 text-right">Price (LKR)</TableHead>
-                      <TableHead className="h-8 w-20 px-3 text-right">
-                        <span className="sr-only">Add to bill</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredLabServices.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
-                          No active lab services found
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      labPager.pagedItems.map((labSvc) => {
-                        const inCart = cart.find(
-                          (c) => c.itemType === 'LAB' && c.labServiceId === labSvc.id,
-                        );
-                        return (
-                          <TableRow
-                            key={labSvc.id}
-                            className={inCart ? 'bg-primary/5 dark:bg-primary/10' : undefined}
-                          >
-                            <TableCell className="px-3 py-1.5 whitespace-normal">
-                              <div className="flex items-center gap-2">
-                                <FlaskConical className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
-                                <div className="min-w-0">
-                                  <p className="text-xs font-medium text-foreground">{labSvc.name}</p>
-                                  <p className="text-[10px] text-muted-foreground">
-                                    {labSvc.items.length} consumable{labSvc.items.length === 1 ? '' : 's'}
-                                  </p>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="hidden px-3 py-1.5 font-mono text-xs text-muted-foreground sm:table-cell">
-                              {labSvc.serviceCode}
-                            </TableCell>
-                            <TableCell className="px-3 py-1.5 text-right text-xs font-semibold tabular-nums">
-                              {Number(labSvc.sellingPrice).toLocaleString('en-US', {
-                                minimumFractionDigits: 2,
-                              })}
-                            </TableCell>
-                            <TableCell className="px-3 py-1.5 text-right">
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="xs"
-                                onClick={() => addLabServiceToCart(labSvc)}
-                                aria-label={`Add ${labSvc.name}`}
-                                className="cursor-pointer text-primary"
-                              >
-                                {inCart ? (
-                                  `+1 (${inCart.quantity})`
-                                ) : (
-                                  <>
-                                    <Plus className="size-3" /> Add
-                                  </>
-                                )}
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
-                <div className="mt-3">
-                  <TablePagination
-                    total={labPager.total}
-                    limit={labPager.limit}
-                    offset={labPager.offset}
-                    pageSizeOptions={[5, 10, 20, 30]}
-                    onPageChange={labPager.setOffset}
-                    onLimitChange={labPager.onLimitChange}
                   />
                 </div>
               </>
@@ -1791,7 +1439,7 @@ export function PosRegister({
       {/* ======================================================== */}
       {/* RIGHT PANEL: Live POS Order Slip & Checkout              */}
       {/* ======================================================== */}
-      <div className="min-w-0 space-y-4 lg:col-span-6 xl:col-span-7">
+      <div className="min-w-0 space-y-4">
         <Card className="flex flex-col overflow-hidden border-border shadow-none lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
           <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b pb-3">
             <div className="flex items-center gap-2">
@@ -1820,7 +1468,7 @@ export function PosRegister({
             ) : null}
           </CardHeader>
 
-          <CardContent className="flex min-h-0 flex-1 flex-col gap-4 pt-4">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pt-4">
             {error ? (
               <div className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0" />
@@ -1829,7 +1477,7 @@ export function PosRegister({
             ) : null}
 
             {/* Fixed standard fees + independently scrollable additional services */}
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex shrink-0 flex-col">
               {cart.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/15 py-10 text-center text-muted-foreground">
                   <Receipt className="mb-1.5 size-8 opacity-40" />
@@ -1837,47 +1485,54 @@ export function PosRegister({
                   <p className="mt-0.5 text-[11px]">Click items from the catalog to add them.</p>
                 </div>
               ) : (
-                <div className="flex min-h-0 flex-1 flex-col gap-3">
+                <div className="flex flex-col gap-3">
                   {standardLines.length > 0 ? (
-                    <div className="shrink-0 divide-y divide-border/60 rounded-xl border border-border/70 px-3">
-                      {standardLines.map((item) => (
-                        <CartLine
-                          key={item.clientId}
-                          item={item}
-                          onUpdate={updateCartItem}
-                          onRemove={removeCartItem}
-                        />
-                      ))}
+                    <div className="shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
+                      <div className="flex items-center justify-between border-b border-border/70 bg-muted/60 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        <span>Standard Visit Fees</span>
+                        <span>Price (LKR)</span>
+                      </div>
+                      <div className="divide-y divide-border/50">
+                        {standardLines.map((item) => (
+                          <CartLine
+                            key={item.clientId}
+                            item={item}
+                            accentClass={getItemAccent(item)}
+                            onUpdate={updateCartItem}
+                            onRemove={removeCartItem}
+                          />
+                        ))}
+                      </div>
                     </div>
                   ) : null}
-                  <div
-                    className={`flex min-h-0 flex-1 flex-col space-y-2 ${
-                      standardLines.length > 0 ? 'pt-1' : ''
-                    }`}
-                  >
+                  <div className="flex flex-col space-y-1.5">
                     <div className="flex shrink-0 items-center justify-between text-xs font-medium text-muted-foreground">
                       <span>
                         Additional services &amp; items
                         {additionalLines.length > 0 ? ` (${additionalLines.length})` : ''}
                       </span>
-                      {additionalLines.length > 0 ? (
-                        <span className="text-[11px]">Price (LKR)</span>
-                      ) : null}
                     </div>
                     {additionalLines.length === 0 ? (
-                      <p className="rounded-lg border border-dashed border-border px-3 py-3 text-center text-[11px] text-muted-foreground">
+                      <p className="rounded-xl border border-dashed border-border px-3 py-3 text-center text-[11px] text-muted-foreground">
                         Add services or items from the catalog.
                       </p>
                     ) : (
-                      <div className="min-h-0 flex-1 divide-y divide-border/60 overflow-y-auto rounded-xl border border-border/70 px-3 max-h-60 lg:max-h-none">
-                        {additionalLines.map((item) => (
-                          <CartLine
-                            key={item.clientId}
-                            item={item}
-                            onUpdate={updateCartItem}
-                            onRemove={removeCartItem}
-                          />
-                        ))}
+                      <div className="flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card">
+                        <div className="flex shrink-0 items-center justify-between border-b border-border/70 bg-muted/60 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                          <span>Item</span>
+                          <span>Price (LKR)</span>
+                        </div>
+                        <div className="max-h-56 divide-y divide-border/50 overflow-y-auto">
+                          {additionalLines.map((item) => (
+                            <CartLine
+                              key={item.clientId}
+                              item={item}
+                              accentClass={getItemAccent(item)}
+                              onUpdate={updateCartItem}
+                              onRemove={removeCartItem}
+                            />
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
@@ -1922,11 +1577,10 @@ export function PosRegister({
                       key={m}
                       type="button"
                       onClick={() => setPaymentMethod(m)}
-                      className={`relative flex flex-col items-center justify-center gap-1 rounded-xl border p-2.5 text-xs transition-all cursor-pointer ${
-                        active
-                          ? 'border-primary bg-primary/10 font-semibold text-primary'
-                          : 'border-border text-muted-foreground hover:bg-muted/50'
-                      }`}
+                      className={`relative flex flex-col items-center justify-center gap-1 rounded-xl border p-2.5 text-xs transition-all cursor-pointer ${active
+                        ? 'border-primary bg-primary/10 font-semibold text-primary'
+                        : 'border-border text-muted-foreground hover:bg-muted/50'
+                        }`}
                     >
                       {active ? (
                         <CheckCircle2 className="absolute top-1.5 right-1.5 size-3.5 text-primary" />
@@ -1940,27 +1594,27 @@ export function PosRegister({
 
               {/* Cash Tender & Change Due Helper */}
               {paymentMethod === 'CASH' ? (
-                <div className="grid gap-2.5 sm:grid-cols-[1.3fr_1fr]">
+                <div className="space-y-2">
                   <div className="space-y-2 rounded-xl border border-border bg-muted/25 p-2.5">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="text-muted-foreground">Cash Tendered (LKR)</span>
+                      <span className="shrink-0 text-muted-foreground">Cash Tendered (LKR)</span>
                       <Input
                         type="number"
                         value={tenderedInput}
                         onChange={(e) => setTenderedInput(e.target.value)}
                         placeholder={grandTotal.toFixed(2)}
-                        className="h-7 w-28 text-right font-mono text-xs"
+                        className="h-7 w-32 text-right font-mono text-xs"
                       />
                     </div>
 
                     {/* Quick Tender Pills */}
-                    <div className="flex flex-wrap items-center gap-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <Button
                         type="button"
                         variant={tenderedInput === grandTotal.toFixed(2) ? 'default' : 'outline'}
                         size="sm"
                         onClick={() => setTenderedInput(grandTotal.toFixed(2))}
-                        className="h-6 px-2 text-[10px]"
+                        className="h-6 px-2.5 text-[10px]"
                       >
                         Exact
                       </Button>
@@ -1971,7 +1625,7 @@ export function PosRegister({
                           variant="outline"
                           size="sm"
                           onClick={() => setTenderedInput(String(val))}
-                          className="h-6 px-2 font-mono text-[10px]"
+                          className="h-6 px-2.5 font-mono text-[10px]"
                         >
                           +{val}
                         </Button>
@@ -1981,17 +1635,15 @@ export function PosRegister({
 
                   {/* Change Due Display */}
                   <div
-                    className={`flex flex-col justify-center rounded-xl border p-3 ${
-                      isShortCash
-                        ? 'border-destructive/30 bg-destructive/5'
-                        : 'border-emerald-500/25 bg-emerald-500/8'
-                    }`}
+                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 ${isShortCash
+                      ? 'border-destructive/30 bg-destructive/5'
+                      : 'border-emerald-500/25 bg-emerald-500/8'
+                      }`}
                   >
                     <span className="text-xs font-medium text-muted-foreground">Change Due</span>
                     <span
-                      className={`mt-0.5 font-mono text-lg font-bold ${
-                        isShortCash ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
-                      }`}
+                      className={`font-mono text-base font-bold ${isShortCash ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
                     >
                       {isShortCash ? 'Insufficient Cash' : `LKR ${changeDue.toFixed(2)}`}
                     </span>
@@ -2001,15 +1653,15 @@ export function PosRegister({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex shrink-0 flex-col gap-2 pt-1 sm:flex-row">
+            <div className="flex shrink-0 flex-col gap-2 pt-1">
               <Button
                 type="button"
                 size="lg"
                 disabled={processing || cart.length === 0 || !patientId}
                 onClick={() => void handleChargeAndIssue()}
-                className="flex-1 gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                className="w-full gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700 cursor-pointer"
               >
-                <Printer className="size-4" />
+                <Printer className="size-4 shrink-0" />
                 {processing ? 'Processing Sale...' : `Charge & Issue Invoice (LKR ${grandTotal.toFixed(2)})`}
               </Button>
 
@@ -2019,7 +1671,7 @@ export function PosRegister({
                 size="lg"
                 disabled={processing || cart.length === 0 || !patientId}
                 onClick={() => void handleSaveDraft()}
-                className="text-xs cursor-pointer sm:px-5"
+                className="w-full text-xs cursor-pointer"
               >
                 Save as Draft
               </Button>

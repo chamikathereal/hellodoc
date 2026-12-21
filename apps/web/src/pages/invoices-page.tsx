@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   FileText,
   Receipt,
@@ -13,7 +11,6 @@ import { ResetButton, TableActionButton } from '@/components/action-buttons';
 import { InvoiceFormDialog } from '@/components/invoice-form-dialog';
 import { PatientAvatar } from '@/components/patient-avatar';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -32,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { TablePagination } from '@/components/ui/table-pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PosRegister } from '@/features/billing/components/PosRegister';
 import { api, ApiError } from '@/lib/api';
@@ -179,10 +177,6 @@ export function InvoicesPage() {
     setPage(1);
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const startRow = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endRow = Math.min(total, page * pageSize);
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -318,36 +312,53 @@ export function InvoicesPage() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="px-0 pt-0 pb-0">
-              {error ? <p className="px-6 py-4 text-sm text-destructive">{error}</p> : null}
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableHead>Invoice</TableHead>
-                    <TableHead>Patient</TableHead>
-                    <TableHead>Total (LKR)</TableHead>
-                    <TableHead>Paid (LKR)</TableHead>
-                    <TableHead>Balance (LKR)</TableHead>
-                    <TableHead>Payment Method</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={8} className="py-12 text-center text-muted-foreground">
-                        <FileText className="size-6 opacity-30 mx-auto mb-2" />
-                        <p className="font-medium text-sm">No invoices found</p>
-                        <p className="text-xs">Try adjusting the date or status filters, or switch to POS to record a checkout.</p>
-                      </TableCell>
+            <CardContent className="p-3 sm:p-4">
+              {error ? <p className="px-2 py-3 text-sm text-destructive">{error}</p> : null}
+              <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
+                <Table>
+                  <TableHeader className="border-b border-border/70 bg-muted/60">
+                    <TableRow className="border-b-0 hover:bg-transparent">
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Invoice
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Patient
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Total (LKR)
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Paid (LKR)
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Balance (LKR)
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Payment Method
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Status
+                      </TableHead>
+                      <TableHead className="h-10 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                        Actions
+                      </TableHead>
                     </TableRow>
-                  ) : (
-                    items.map((item) => {
-                      const isDraft = item.status === 'DRAFT';
-                      const label = item.status === 'ISSUED' ? item.settlement : item.status;
-                      return (
-                        <TableRow key={item.id}>
+                  </TableHeader>
+                  <TableBody>
+                    {items.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="py-12 text-center text-muted-foreground">
+                          <FileText className="size-6 opacity-30 mx-auto mb-2" />
+                          <p className="font-medium text-sm">No invoices found</p>
+                          <p className="text-xs">Try adjusting the date or status filters, or switch to POS to record a checkout.</p>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      items.map((item) => {
+                        const isDraft = item.status === 'DRAFT';
+                        const label = item.status === 'ISSUED' ? item.settlement : item.status;
+                        return (
+                          <TableRow key={item.id} className="border-b border-border/50 last:border-b-0 hover:bg-muted/35">
                           <TableCell className="py-3 font-mono text-xs font-medium text-foreground">
                             {item.invoiceNumber ?? 'Draft'}
                           </TableCell>
@@ -416,60 +427,22 @@ export function InvoicesPage() {
                   )}
                 </TableBody>
               </Table>
+              </div>
 
               {/* Pagination Footer */}
-              <div className="flex flex-col gap-3 border-t border-border px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-2">
-                  <span>Rows per page:</span>
-                  <select
-                    aria-label="Rows per page"
-                    value={pageSize}
-                    onChange={(e) => {
-                      setPageSize(Number(e.target.value));
-                      setPage(1);
-                    }}
-                    className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground focus:outline-hidden focus:ring-1 focus:ring-ring"
-                  >
-                    {PAGE_SIZE_OPTIONS.map((size) => (
-                      <option key={size} value={size}>
-                        {size}
-                      </option>
-                    ))}
-                  </select>
-                  <span className="ml-2">
-                    Showing {startRow}–{endRow} of {total}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <span>
-                    Page {page} of {totalPages}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="size-8 cursor-pointer"
-                      disabled={page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      aria-label="Previous page"
-                    >
-                      <ChevronLeft className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon"
-                      className="size-8 cursor-pointer"
-                      disabled={page >= totalPages}
-                      onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      aria-label="Next page"
-                    >
-                      <ChevronRight className="size-4" />
-                    </Button>
-                  </div>
-                </div>
+              <div className="mt-3">
+                <TablePagination
+                  variant="pill"
+                  total={total}
+                  limit={pageSize}
+                  offset={(page - 1) * pageSize}
+                  pageSizeOptions={[...PAGE_SIZE_OPTIONS]}
+                  onPageChange={(nextOffset) => setPage(Math.floor(nextOffset / pageSize) + 1)}
+                  onLimitChange={(nextLimit) => {
+                    setPageSize(nextLimit);
+                    setPage(1);
+                  }}
+                />
               </div>
             </CardContent>
           </Card>
