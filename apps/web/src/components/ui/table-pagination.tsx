@@ -24,6 +24,7 @@ export interface TablePaginationProps {
   onPageChange: (newOffset: number) => void;
   onLimitChange: (newLimit: number) => void;
   disabled?: boolean;
+  variant?: 'default' | 'pill';
   className?: string;
 }
 
@@ -49,6 +50,7 @@ export function TablePagination({
   onPageChange,
   onLimitChange,
   disabled = false,
+  variant = 'default',
   className,
 }: TablePaginationProps) {
   const safeLimit = Math.max(1, limit);
@@ -109,13 +111,22 @@ export function TablePagination({
       </div>
 
       <Pagination className="mx-0 w-auto justify-end">
-        <PaginationContent>
+        <PaginationContent
+          className={cn(
+            variant === 'pill' &&
+              'inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-1.5 py-1 shadow-xs',
+          )}
+        >
           <PaginationItem>
             <PaginationPrevious
               href="#"
               aria-disabled={!canPrevious}
               tabIndex={canPrevious ? 0 : -1}
-              className={cn(!canPrevious && 'pointer-events-none opacity-50')}
+              className={cn(
+                variant === 'pill' &&
+                  'size-7 rounded-full border border-border/60 bg-background p-0 text-foreground [&>span]:hidden hover:bg-muted',
+                !canPrevious && 'pointer-events-none opacity-40',
+              )}
               onClick={(e) => {
                 e.preventDefault();
                 if (canPrevious) goToPage(currentPage - 1);
@@ -128,7 +139,13 @@ export function TablePagination({
                 <PaginationLink
                   href="#"
                   isActive={item === currentPage}
-                  className={cn(disabled && 'pointer-events-none opacity-50')}
+                  className={cn(
+                    variant === 'pill' &&
+                      (item === currentPage
+                        ? 'h-7 min-w-7 rounded-full border-0 bg-primary px-2.5 text-xs font-semibold text-white! shadow-xs hover:bg-primary/90 hover:text-white!'
+                        : 'h-7 min-w-7 rounded-full border border-border/70 bg-background px-2.5 text-xs font-medium text-foreground/80 hover:bg-muted hover:text-foreground'),
+                    disabled && 'pointer-events-none opacity-50',
+                  )}
                   onClick={(e) => {
                     e.preventDefault();
                     goToPage(item);
@@ -139,7 +156,7 @@ export function TablePagination({
               </PaginationItem>
             ) : (
               <PaginationItem key={item}>
-                <PaginationEllipsis />
+                <PaginationEllipsis className={variant === 'pill' ? 'size-7 text-muted-foreground' : undefined} />
               </PaginationItem>
             ),
           )}
@@ -148,7 +165,11 @@ export function TablePagination({
               href="#"
               aria-disabled={!canNext}
               tabIndex={canNext ? 0 : -1}
-              className={cn(!canNext && 'pointer-events-none opacity-50')}
+              className={cn(
+                variant === 'pill' &&
+                  'size-7 rounded-full border border-border/60 bg-background p-0 text-foreground shadow-xs [&>span]:hidden hover:bg-muted',
+                !canNext && 'pointer-events-none opacity-40',
+              )}
               onClick={(e) => {
                 e.preventDefault();
                 if (canNext) goToPage(currentPage + 1);
