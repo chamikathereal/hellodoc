@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   BarChart3,
   CalendarClock,
-  LayoutGrid,
-  Plus,
   SlidersHorizontal,
   TrendingUp,
-  UserPlus,
 } from 'lucide-react';
-import { RefreshButton } from '@/components/action-buttons';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,7 +14,7 @@ import type { Doctor, ConsultationSession } from '@/lib/clinic-types';
 import { DashboardFilterBar } from '@/features/dashboard/components/DashboardFilterBar';
 import { DashboardKpiGrid } from '@/features/dashboard/components/DashboardKpiGrid';
 import { DashboardLiveSessions } from '@/features/dashboard/components/DashboardLiveSessions';
-import { DashboardRecentActivity } from '@/features/dashboard/components/DashboardRecentActivity';
+import { DashboardPulseCard } from '@/features/dashboard/components/DashboardPulseCard';
 import { DoctorWorkloadChart } from '@/features/dashboard/components/charts/DoctorWorkloadChart';
 import { HourlyArrivalChart } from '@/features/dashboard/components/charts/HourlyArrivalChart';
 import { PatientVolumeChart } from '@/features/dashboard/components/charts/PatientVolumeChart';
@@ -107,7 +102,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState<{ message: string; code?: string } | null>(null);
-  const [mobileSection, setMobileSection] = useState<'overview' | 'analytics' | 'sessions' | 'shortcuts'>('overview');
+  const [mobileSection, setMobileSection] = useState<'overview' | 'analytics' | 'sessions'>('overview');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Load clinic metadata, and doctors for filter dropdowns
@@ -203,22 +198,17 @@ export function DashboardPage() {
     });
   };
 
+  const todayIso = getTodayIso();
+  const isFilterDirty =
+    filters.from !== todayIso ||
+    filters.to !== todayIso ||
+    filters.doctorId !== 'all' ||
+    filters.sessionId !== 'all';
+
   return (
     <div className="relative space-y-4 md:space-y-6">
-      {/* Subtle iOS-style ambient glow behind translucent glass cards */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-14 -z-10 h-[420px] overflow-hidden opacity-75 dark:opacity-45"
-      >
-        <div className="mx-auto flex max-w-6xl justify-between px-12">
-          <div className="h-64 w-72 rounded-full bg-sky-300/25 blur-3xl dark:bg-sky-500/20" />
-          <div className="h-72 w-80 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/15" />
-          <div className="h-64 w-72 rounded-full bg-indigo-300/20 blur-3xl dark:bg-indigo-500/15" />
-        </div>
-      </div>
-
-      {/* Top Welcome & Actions Header */}
-      <div className="flex flex-col gap-3 md:gap-4 xl:flex-row xl:items-center xl:justify-between">
+      {/* Top Welcome & Mobile Filter Toggle */}
+      <div className="flex items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">
             {clinicName || "Clinic Workspace"}
@@ -228,56 +218,27 @@ export function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="h-8 cursor-pointer rounded-full border-white/60 bg-white/65 text-xs backdrop-blur-md md:hidden dark:border-white/10 dark:bg-white/10"
-            onClick={() => setMobileFiltersOpen((v) => !v)}
-          >
-            <SlidersHorizontal className="mr-1.5 size-3.5" />
-            Filters
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 sm:h-9 cursor-pointer rounded-full border-white/70 bg-white/70 px-3.5 text-xs sm:text-sm backdrop-blur-md shadow-xs hover:bg-white/90 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15"
-          >
-            <Link to="/appointments">
-              <UserPlus className="mr-1.5 size-3.5" />
-              Book Appointment
-            </Link>
-          </Button>
-
-          <Button
-            asChild
-            size="sm"
-            className="h-8 sm:h-9 cursor-pointer rounded-full px-3.5 text-xs sm:text-sm shadow-sm text-white! hover:text-white!"
-          >
-            <Link to="/sessions">
-              <Plus className="mr-1.5 size-3.5" />
-              New Session
-            </Link>
-          </Button>
-
-          <RefreshButton
-            onClick={() => void loadMetrics(true)}
-            refreshing={refreshing}
-            disabled={loading}
-            className="rounded-full border-white/70 bg-white/70 backdrop-blur-md dark:border-white/15 dark:bg-white/10"
-          />
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 cursor-pointer rounded-full border-white/60 bg-white/65 text-xs backdrop-blur-md md:hidden dark:border-white/10 dark:bg-white/10"
+          onClick={() => setMobileFiltersOpen((v) => !v)}
+        >
+          <SlidersHorizontal className="mr-1.5 size-3.5" />
+          Filters
+        </Button>
       </div>
 
-      {/* Filter Toolbar (always visible on md+, toggleable on mobile) */}
+      {/* Filter Toolbar (floating controls, always visible on md+, toggleable on mobile) */}
       <div className={mobileFiltersOpen ? 'block' : 'hidden md:block'}>
         <DashboardFilterBar
           filters={filters}
           onChange={handleFilterChange}
           onReset={handleResetFilters}
+          onRefresh={() => void loadMetrics(true)}
+          refreshing={refreshing}
+          isDirty={isFilterDirty}
           doctors={doctors}
           sessions={sessions}
           loading={loading || refreshing}
@@ -290,7 +251,7 @@ export function DashboardPage() {
           value={mobileSection}
           onValueChange={(v) => setMobileSection(v as typeof mobileSection)}
         >
-          <TabsList className="grid w-full grid-cols-4 h-10">
+          <TabsList className="grid w-full grid-cols-3 h-10">
             <TabsTrigger value="overview" className="gap-1 text-xs px-1.5">
               <TrendingUp className="size-3.5 shrink-0" />
               <span>Summary</span>
@@ -302,10 +263,6 @@ export function DashboardPage() {
             <TabsTrigger value="sessions" className="gap-1 text-xs px-1.5">
               <CalendarClock className="size-3.5 shrink-0" />
               <span>Sessions</span>
-            </TabsTrigger>
-            <TabsTrigger value="shortcuts" className="gap-1 text-xs px-1.5">
-              <LayoutGrid className="size-3.5 shrink-0" />
-              <span>Quick</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -328,23 +285,48 @@ export function DashboardPage() {
         </Card>
       ) : null}
 
-      {/* KPI Cards Grid */}
-      <div className={mobileSection === 'overview' ? 'block' : 'hidden md:block'}>
-        {metrics ? (
-          <DashboardKpiGrid kpis={metrics.kpis} loading={loading} />
-        ) : loading ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <Card key={i} className={`h-28 sm:h-32 animate-pulse bg-muted/30 ${i === 1 ? 'col-span-2 sm:col-span-1' : ''}`} />
-            ))}
-          </div>
-        ) : null}
+      {/* Top Operational Row: Left = 4-card KPI Cluster | Right = Clinic Pulse */}
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-stretch">
+        <div className={mobileSection === 'overview' ? 'xl:col-span-7' : 'hidden md:block xl:col-span-7'}>
+          {metrics ? (
+            <DashboardKpiGrid kpis={metrics.kpis} loading={loading} />
+          ) : loading ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 xl:min-h-[310px]">
+              <Card className="h-72 animate-pulse bg-muted/30 sm:col-span-7" />
+              <div className="grid grid-rows-3 gap-2.5 sm:col-span-5">
+                {[1, 2, 3].map((i) => (
+                  <Card key={i} className="animate-pulse bg-muted/30" />
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className={mobileSection === 'overview' ? 'flex flex-col xl:col-span-5' : 'hidden md:flex md:flex-col xl:col-span-5'}>
+          {metrics ? (
+            <DashboardPulseCard kpis={metrics.kpis} loading={loading} />
+          ) : loading ? (
+            <Card className="h-72 xl:min-h-[310px] animate-pulse bg-muted/30" />
+          ) : null}
+        </div>
       </div>
 
-      {/* Analytical Charts Grid */}
+      {/* Analytical Charts Grid + Sessions under Arrival Hours */}
       {metrics ? (
-        <div className={mobileSection === 'analytics' ? 'space-y-4 md:space-y-6' : 'hidden md:block md:space-y-6'}>
-          <div className="grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-3">
+        <div
+          className={
+            mobileSection === 'analytics' || mobileSection === 'sessions'
+              ? 'space-y-4 md:space-y-6'
+              : 'hidden md:block md:space-y-6'
+          }
+        >
+          <div
+            className={
+              mobileSection === 'analytics'
+                ? 'grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-3'
+                : 'hidden md:grid md:grid-cols-1 md:gap-6 xl:grid-cols-3'
+            }
+          >
             <div className="flex flex-col xl:col-span-2">
               <PatientVolumeChart data={metrics.volumeTrends} />
             </div>
@@ -358,28 +340,21 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-2">
-            <div className="flex flex-col">
+          <div className="grid grid-cols-1 gap-4 md:gap-6 xl:grid-cols-2 xl:items-start">
+            <div className={mobileSection === 'analytics' ? 'flex flex-col' : 'hidden md:flex md:flex-col'}>
               <DoctorWorkloadChart doctors={metrics.doctorWorkload} />
             </div>
-            <div className="flex flex-col">
-              <HourlyArrivalChart data={metrics.hourlyDistribution} />
+            <div className="flex flex-col gap-4 md:gap-6">
+              <div className={mobileSection === 'analytics' ? 'block' : 'hidden md:block'}>
+                <HourlyArrivalChart data={metrics.hourlyDistribution} />
+              </div>
+              <div className={mobileSection === 'sessions' ? 'block' : 'hidden md:block'}>
+                <DashboardLiveSessions sessions={metrics.recentSessions} />
+              </div>
             </div>
           </div>
         </div>
       ) : null}
-
-      {/* Active Operational Sessions */}
-      {metrics ? (
-        <div className={mobileSection === 'sessions' ? 'block' : 'hidden md:block'}>
-          <DashboardLiveSessions sessions={metrics.recentSessions} />
-        </div>
-      ) : null}
-
-      {/* Module Shortcuts Hub */}
-      <div className={mobileSection === 'shortcuts' ? 'block' : 'hidden md:block'}>
-        <DashboardRecentActivity />
-      </div>
     </div>
   );
 }

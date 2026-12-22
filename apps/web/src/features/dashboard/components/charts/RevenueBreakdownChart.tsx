@@ -1,6 +1,7 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { formatCompactMoney } from '@/lib/utils';
-import { LIQUID_GLASS_CARD } from '../../glass';
+import { Banknote, CreditCard, Landmark, Wallet } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn, formatCompactMoney } from '@/lib/utils';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '../../glass';
 
 interface RevenueBreakdownChartProps {
   cash: string;
@@ -10,144 +11,149 @@ interface RevenueBreakdownChartProps {
 }
 
 export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakdownChartProps) {
-  const cashNum = parseFloat(cash) || 0;
-  const cardNum = parseFloat(card) || 0;
-  const bankNum = parseFloat(bank) || 0;
-  const totalNum = cashNum + cardNum + bankNum || 0.001;
+  const cashNum = Math.max(0, parseFloat(cash) || 0);
+  const cardNum = Math.max(0, parseFloat(card) || 0);
+  const bankNum = Math.max(0, parseFloat(bank) || 0);
+  const sum = cashNum + cardNum + bankNum;
+  const totalNum = sum > 0 ? sum : 0.001;
 
-  const cashPct = Math.round((cashNum / totalNum) * 100);
-  const cardPct = Math.round((cardNum / totalNum) * 100);
-  const bankPct = Math.max(0, 100 - cashPct - cardPct);
+  const cashPct = sum > 0 ? Math.round((cashNum / totalNum) * 100) : 0;
+  const cardPct = sum > 0 ? Math.round((cardNum / totalNum) * 100) : 0;
+  const bankPct = sum > 0 ? Math.max(0, 100 - cashPct - cardPct) : 0;
 
-  // SVG Donut calculation (Circumference of r=60 is 2 * PI * 60 ~= 376.99)
-  const radius = 60;
-  const circumference = 2 * Math.PI * radius;
-
-  const cashDash = (cashNum / totalNum) * circumference;
-  const cardDash = (cardNum / totalNum) * circumference;
-  const bankDash = (bankNum / totalNum) * circumference;
-
-  const cashOffset = 0;
-  const cardOffset = -cashDash;
-  const bankOffset = -(cashDash + cardDash);
+  const rings = [
+    {
+      label: 'Cash',
+      amount: cash,
+      value: cashNum,
+      pct: cashPct,
+      radius: 68,
+      stroke: '#1D4ED8',
+      iconBg: 'bg-[#1D4ED8]/12',
+      pillClass: 'bg-[#1D4ED8]/12 text-[#1D4ED8] dark:bg-blue-500/20 dark:text-blue-300',
+      Icon: Banknote,
+    },
+    {
+      label: 'Card (POS)',
+      amount: card,
+      value: cardNum,
+      pct: cardPct,
+      radius: 53,
+      stroke: '#0EA5E9',
+      iconBg: 'bg-[#0EA5E9]/14',
+      pillClass: 'bg-[#0EA5E9]/14 text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300',
+      Icon: CreditCard,
+    },
+    {
+      label: 'Bank Transfer',
+      amount: bank,
+      value: bankNum,
+      pct: bankPct,
+      radius: 38,
+      stroke: '#60A5FA',
+      iconBg: 'bg-[#60A5FA]/18',
+      pillClass: 'bg-[#60A5FA]/18 text-[#2563EB] dark:bg-blue-400/20 dark:text-blue-200',
+      Icon: Landmark,
+    },
+  ];
 
   return (
     <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base font-semibold">Payment Channels</CardTitle>
-        <CardDescription>Collection breakdown by settlement method</CardDescription>
+        <div className="flex items-center gap-2.5">
+          <div className={GLASS_ICON_CIRCLE}>
+            <Wallet className="size-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div>
+            <CardTitle className="text-base font-semibold">Payment Channels</CardTitle>
+            <CardDescription>Collection breakdown by settlement method</CardDescription>
+          </div>
+        </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col justify-center pt-2">
-        <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
-          {/* Donut SVG */}
-          <div className="relative flex size-44 items-center justify-center shrink-0">
-            <svg className="size-full -rotate-90" viewBox="0 0 160 160">
-              {/* Background circle */}
-              <circle
-                cx="80"
-                cy="80"
-                r={radius}
-                className="stroke-muted"
-                strokeWidth="18"
-                fill="none"
-              />
-              {/* Cash segment */}
-              {cashNum > 0 ? (
-                <circle
-                  cx="80"
-                  cy="80"
-                  r={radius}
-                  className="stroke-[#1D4ED8] transition-all duration-700"
-                  strokeWidth="18"
-                  fill="none"
-                  strokeDasharray={`${cashDash} ${circumference}`}
-                  strokeDashoffset={cashOffset}
-                />
-              ) : null}
-              {/* Card segment */}
-              {cardNum > 0 ? (
-                <circle
-                  cx="80"
-                  cy="80"
-                  r={radius}
-                  className="stroke-[#0EA5E9] transition-all duration-700"
-                  strokeWidth="18"
-                  fill="none"
-                  strokeDasharray={`${cardDash} ${circumference}`}
-                  strokeDashoffset={cardOffset}
-                />
-              ) : null}
-              {/* Bank segment */}
-              {bankNum > 0 ? (
-                <circle
-                  cx="80"
-                  cy="80"
-                  r={radius}
-                  className="stroke-[#93C5FD] transition-all duration-700"
-                  strokeWidth="18"
-                  fill="none"
-                  strokeDasharray={`${bankDash} ${circumference}`}
-                  strokeDashoffset={bankOffset}
-                />
-              ) : null}
-            </svg>
+      <CardContent className="flex flex-1 flex-col justify-between gap-4 pt-1">
+        {/* Concentric Activity Rings + Top-Right Total Callout */}
+        <div className="relative mx-auto flex w-full max-w-[260px] items-center justify-center py-1">
+          <svg className="size-44 overflow-visible" viewBox="0 0 160 160" aria-hidden="true">
+            {/* Mirror + rotate so 270° tracks start at 12 o'clock and sweep counter-clockwise, leaving top-right open */}
+            <g transform="translate(160, 0) scale(-1, 1) rotate(-90 80 80)">
+              {rings.map((ring) => {
+                const circumference = 2 * Math.PI * ring.radius;
+                const trackLen = circumference * 0.75;
+                const fillLen = sum > 0 ? (ring.pct / 100) * trackLen : 0;
 
-            {/* Center Label */}
-            <div className="absolute flex flex-col items-center justify-center text-center">
-              <span className="text-[10px] uppercase font-semibold text-muted-foreground tracking-wider">
-                Total
-              </span>
-              <span className="text-sm font-bold text-foreground tabular-nums" title={`LKR ${total}`}>
-                LKR {formatCompactMoney(total)}
-              </span>
-            </div>
+                return (
+                  <g key={ring.label}>
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r={ring.radius}
+                      fill="none"
+                      className="stroke-foreground/[0.08]"
+                      strokeWidth="9.5"
+                      strokeLinecap="round"
+                      strokeDasharray={`${trackLen} ${circumference}`}
+                    />
+                    {fillLen > 0 ? (
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r={ring.radius}
+                        fill="none"
+                        stroke={ring.stroke}
+                        strokeWidth="9.5"
+                        strokeLinecap="round"
+                        strokeDasharray={`${fillLen} ${circumference}`}
+                        className="transition-all duration-700"
+                      />
+                    ) : null}
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+
+          {/* Total Callout tucked cleanly in the open top-right pocket */}
+          <div className="absolute top-3 right-1 flex flex-col items-start text-left sm:right-0">
+            <span
+              className="text-lg font-bold tracking-tight text-foreground tabular-nums sm:text-xl"
+              title={`LKR ${total}`}
+            >
+              {formatCompactMoney(total)}
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground">LKR Collected</span>
           </div>
+        </div>
 
-          {/* Breakdown Legend List */}
-          <div className="w-full space-y-3">
-            {/* Cash item */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="size-3 rounded-full bg-[#1D4ED8]" />
-                <span className="font-medium text-foreground">Cash</span>
-              </div>
-              <div className="text-right">
-                <div className="font-semibold text-foreground tabular-nums" title={`LKR ${cash}`}>
-                  LKR {formatCompactMoney(cash)}
+        {/* Distinct Frosted Channel Sub-Cards with Ring-Colored Icons */}
+        <div className="space-y-2">
+          {rings.map(({ label, amount, pct, stroke, iconBg, pillClass, Icon }) => (
+            <div
+              key={label}
+              className={cn(LIQUID_GLASS_SUBCARD, 'flex items-center justify-between gap-2 px-3 py-2 text-xs')}
+            >
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className={cn('flex size-7 shrink-0 items-center justify-center rounded-xl', iconBg)}>
+                  <Icon className="size-3.5" style={{ color: stroke }} />
                 </div>
-                <div className="text-[11px] text-muted-foreground">{cashPct}%</div>
+                <span className="truncate font-semibold text-foreground">{label}</span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2 tabular-nums">
+                <span className="font-semibold text-foreground" title={`LKR ${amount}`}>
+                  LKR {formatCompactMoney(amount)}
+                </span>
+                <span
+                  className={cn(
+                    'inline-flex min-w-[2.5rem] items-center justify-center rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                    pillClass,
+                  )}
+                >
+                  {pct}%
+                </span>
               </div>
             </div>
-
-            {/* Card POS item */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="size-3 rounded-full bg-[#0EA5E9]" />
-                <span className="font-medium text-foreground">Card (POS)</span>
-              </div>
-              <div className="text-right">
-                <div className="font-semibold text-foreground tabular-nums" title={`LKR ${card}`}>
-                  LKR {formatCompactMoney(card)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">{cardPct}%</div>
-              </div>
-            </div>
-
-            {/* Bank Transfer item */}
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="size-3 rounded-full bg-[#93C5FD]" />
-                <span className="font-medium text-foreground">Bank Transfer</span>
-              </div>
-              <div className="text-right">
-                <div className="font-semibold text-foreground tabular-nums" title={`LKR ${bank}`}>
-                  LKR {formatCompactMoney(bank)}
-                </div>
-                <div className="text-[11px] text-muted-foreground">{bankPct}%</div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </CardContent>
     </Card>

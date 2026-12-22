@@ -257,8 +257,18 @@ export function ClinicLayout({ title }: { title?: string }) {
     <SidebarProvider>
       <AppSidebar clinicName={clinicName} />
       {/* min-w-0: wide tables scroll inside their own container instead of widening the page on tablets. */}
-      <SidebarInset className="min-w-0 bg-background">
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-6">
+      <SidebarInset className="relative min-w-0 bg-background">
+        {location.pathname === '/dashboard' ? (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+          >
+            <div className="absolute -top-20 -right-20 h-[540px] w-[540px] rounded-full bg-sky-300/35 blur-3xl dark:bg-sky-500/20" />
+            <div className="absolute -right-16 -bottom-24 h-[620px] w-[660px] rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/22" />
+            <div className="absolute top-1/3 right-[12%] h-[420px] w-[420px] rounded-full bg-blue-300/25 blur-3xl dark:bg-indigo-500/15" />
+          </div>
+        ) : null}
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/75 bg-white/52 px-4 backdrop-blur-xl md:px-6 dark:border-white/12 dark:bg-slate-900/45">
           <SidebarTrigger className="-ml-1" />
           {showBack ? (
             <Button
@@ -311,7 +321,7 @@ export function ClinicLayout({ title }: { title?: string }) {
             <ModeToggle />
           </div>
         </header>
-        <main className="flex flex-1 flex-col bg-background px-4 py-3 md:px-6 md:py-4 lg:px-8 lg:py-4">
+        <main className="relative z-10 flex flex-1 flex-col bg-transparent px-4 py-3 md:px-6 md:py-4 lg:px-8 lg:py-4">
           <div
             key={location.pathname}
             className="animate-page-enter mx-auto flex w-full max-w-[1600px] flex-1 flex-col gap-6"

@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Check, ChevronDown, Search, User, Clock } from 'lucide-react';
-import { ResetButton } from '@/components/action-buttons';
+import { Calendar, Check, ChevronDown, Clock, Search, User } from 'lucide-react';
+import { RefreshButton, ResetButton } from '@/components/action-buttons';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatSessionTime } from '@/features/sessions/utils/session-formatters';
 import { cn } from '@/lib/utils';
-import { LIQUID_GLASS_CARD } from '../glass';
 import type { DashboardFilters } from '../types';
 
 type DoctorOption = {
@@ -24,14 +23,26 @@ type SessionOption = {
   endAt?: string;
 };
 
+type ComboboxOption = {
+  id: string;
+  label: string;
+  haystack: string;
+};
+
 interface DashboardFilterBarProps {
   filters: DashboardFilters;
   onChange: (patch: Partial<DashboardFilters>) => void;
   onReset: () => void;
+  onRefresh: () => void;
+  refreshing?: boolean;
+  isDirty?: boolean;
   doctors: DoctorOption[];
   sessions: SessionOption[];
   loading?: boolean;
 }
+
+const BRIGHT_BLUE_FILTER_PILL =
+  'h-9 cursor-pointer rounded-full border-blue-600 bg-blue-600 text-xs font-semibold text-white! shadow-sm transition-colors hover:border-blue-700 hover:bg-blue-700 hover:text-white! focus:outline-hidden focus:ring-2 focus:ring-blue-500/40';
 
 /**
  * Date · doctor · start–end, so sessions of the same doctor on the same day can be told apart.
@@ -43,31 +54,24 @@ function sessionLabel(s: SessionOption, showDoctor: boolean): string {
   return `${s.localDate}${doctor}${time}`;
 }
 
-/** Searchable session picker: matches doctor name, date or time (e.g. "Perera", "2026-11-23", "5:00 pm"). */
-function SessionFilterCombobox({
-  sessions,
+/** Shared searchable popover combobox used for both Doctor and Consultation Session filters. */
+function SearchableFilterCombobox({
+  options,
   value,
-  showDoctor,
+  allLabel,
+  searchPlaceholder,
+  emptyEntityLabel,
   onChange,
 }: {
-  sessions: SessionOption[];
+  options: ComboboxOption[];
   value: string;
-  showDoctor: boolean;
-  onChange: (sessionId: string) => void;
+  allLabel: string;
+  searchPlaceholder: string;
+  emptyEntityLabel: string;
+  onChange: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
-
-  const options = useMemo(
-    () =>
-      sessions.map((s) => {
-        const label = sessionLabel(s, showDoctor);
-        // Also match times typed without a leading zero ("5:00 pm" as well as "05:00 pm").
-        const haystack = `${label} ${label.replace(/\b0(\d:)/g, '$1')}`.toLowerCase();
-        return { id: s.id, label, haystack };
-      }),
-    [sessions, showDoctor],
-  );
 
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const filtered = terms.length
@@ -94,16 +98,13 @@ function SessionFilterCombobox({
           type="button"
           role="combobox"
           aria-expanded={open}
-          className="flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-xs text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
+          className={cn(BRIGHT_BLUE_FILTER_PILL, 'flex w-full items-center justify-between gap-2 px-3.5 text-left')}
         >
-          <span className="truncate">{selected ? selected.label : 'All sessions'}</span>
-          <ChevronDown className="size-3.5 shrink-0 opacity-60" />
+          <span className="truncate">{selected ? selected.label : allLabel}</span>
+          <ChevronDown className="size-3.5 shrink-0 opacity-85" />
         </button>
       </PopoverTrigger>
-      <PopoverContent
-        align="start"
-        className="w-(--radix-popover-trigger-width) min-w-72 p-0"
-      >
+      <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-72 p-0">
         <div className="flex items-center gap-2 border-b border-border px-3">
           <Search className="size-3.5 shrink-0 text-muted-foreground" />
           <input
@@ -116,19 +117,21 @@ function SessionFilterCombobox({
                 select(filtered[0].id);
               }
             }}
-            placeholder={showDoctor ? 'Search doctor, date or time…' : 'Search date or time…'}
+            placeholder={searchPlaceholder}
             className="h-9 w-full bg-transparent text-xs outline-hidden placeholder:text-muted-foreground"
           />
         </div>
         <div className="max-h-72 overflow-y-auto p-1" role="listbox">
           {!terms.length ? (
-            <SessionOptionRow label="All sessions" active={value === 'all'} onSelect={() => select('all')} />
+            <FilterOptionRow label={allLabel} active={value === 'all'} onSelect={() => select('all')} />
           ) : null}
           {filtered.map((o) => (
-            <SessionOptionRow key={o.id} label={o.label} active={o.id === value} onSelect={() => select(o.id)} />
+            <FilterOptionRow key={o.id} label={o.label} active={o.id === value} onSelect={() => select(o.id)} />
           ))}
           {terms.length && !filtered.length ? (
-            <p className="px-2 py-3 text-center text-xs text-muted-foreground">No sessions match “{query.trim()}”</p>
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
+              No {emptyEntityLabel} match “{query.trim()}”
+            </p>
           ) : null}
         </div>
       </PopoverContent>
@@ -136,7 +139,7 @@ function SessionFilterCombobox({
   );
 }
 
-function SessionOptionRow({
+function FilterOptionRow({
   label,
   active,
   onSelect,
@@ -166,6 +169,9 @@ export function DashboardFilterBar({
   filters,
   onChange,
   onReset,
+  onRefresh,
+  refreshing = false,
+  isDirty = false,
   doctors,
   sessions,
   loading = false,
@@ -174,6 +180,16 @@ export function DashboardFilterBar({
     () => doctors.filter((d) => !d.status || d.status === 'ACTIVE'),
     [doctors],
   );
+  const doctorOptions = useMemo<ComboboxOption[]>(
+    () =>
+      activeDoctors.map((d) => ({
+        id: d.id,
+        label: d.displayName,
+        haystack: d.displayName.toLowerCase(),
+      })),
+    [activeDoctors],
+  );
+
   const doctorSelected = filters.doctorId !== 'all';
   const sessionOptions = useMemo(() => {
     const filtered = doctorSelected
@@ -193,6 +209,16 @@ export function DashboardFilterBar({
     }
     return result;
   }, [sessions, doctorSelected, filters.doctorId]);
+
+  const sessionComboboxOptions = useMemo<ComboboxOption[]>(
+    () =>
+      sessionOptions.map((s) => {
+        const label = sessionLabel(s, !doctorSelected);
+        const haystack = `${label} ${label.replace(/\b0(\d:)/g, '$1')}`.toLowerCase();
+        return { id: s.id, label, haystack };
+      }),
+    [sessionOptions, doctorSelected],
+  );
 
   const handleDateRangeChange = (next: { from: string; to: string }) => {
     const patch: Partial<DashboardFilters> = { from: next.from, to: next.to };
@@ -231,66 +257,72 @@ export function DashboardFilterBar({
   };
 
   return (
-    <div className={cn(LIQUID_GLASS_CARD, 'p-4')}>
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        {/* Left: Doctor and Consultation Session */}
-        <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:flex-1 lg:grid-cols-[minmax(0,18rem)_minmax(0,18rem)]">
-          <div className="min-w-0">
-            <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-              <User className="size-3.5" />
-              Doctor
-            </Label>
-            <select
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
-              value={filters.doctorId}
-              onChange={(e) => onChange({ doctorId: e.target.value, sessionId: 'all' })}
-            >
-              <option value="all">All doctors</option>
-              {activeDoctors.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.displayName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="min-w-0">
-            <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-              <Clock className="size-3.5" />
-              Consultation Session
-            </Label>
-            <SessionFilterCombobox
-              sessions={sessionOptions}
-              value={filters.sessionId}
-              showDoctor={!doctorSelected}
-              onChange={handleSessionChange}
-            />
-          </div>
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      {/* Left: Doctor and Consultation Session */}
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:flex-1 lg:grid-cols-[minmax(0,17rem)_minmax(0,17rem)]">
+        <div className="min-w-0">
+          <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+            <User className="size-3.5" />
+            Doctor
+          </Label>
+          <SearchableFilterCombobox
+            options={doctorOptions}
+            value={filters.doctorId}
+            allLabel="All doctors"
+            searchPlaceholder="Search doctor…"
+            emptyEntityLabel="doctors"
+            onChange={(doctorId) => onChange({ doctorId, sessionId: 'all' })}
+          />
         </div>
 
-        {/* Right: date range and reset */}
-        <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1 sm:w-64 sm:flex-none">
-            <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
-              <Calendar className="size-3.5" />
-              Date Range
-            </Label>
-            <DateRangePicker
-              value={{ from: filters.from, to: filters.to }}
-              onChange={handleDateRangeChange}
-              disabled={loading}
-              align="end"
-            />
-          </div>
+        <div className="min-w-0">
+          <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+            <Clock className="size-3.5" />
+            Consultation Session
+          </Label>
+          <SearchableFilterCombobox
+            options={sessionComboboxOptions}
+            value={filters.sessionId}
+            allLabel="All sessions"
+            searchPlaceholder={!doctorSelected ? 'Search doctor, date or time…' : 'Search date or time…'}
+            emptyEntityLabel="sessions"
+            onChange={handleSessionChange}
+          />
+        </div>
+      </div>
 
+      {/* Right: date range, conditional reset, and refresh */}
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1 sm:w-60 sm:flex-none">
+          <Label className="mb-1.5 flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground">
+            <Calendar className="size-3.5" />
+            Date Range
+          </Label>
+          <DateRangePicker
+            value={{ from: filters.from, to: filters.to }}
+            onChange={handleDateRangeChange}
+            disabled={loading}
+            align="end"
+            triggerClassName={BRIGHT_BLUE_FILTER_PILL}
+          />
+        </div>
+
+        {isDirty ? (
           <ResetButton
             onClick={onReset}
             disabled={loading}
             title="Reset filters"
             aria-label="Reset filters"
-            className="h-9"
+            className={BRIGHT_BLUE_FILTER_PILL}
           />
-        </div>
+        ) : null}
+
+        <RefreshButton
+          onClick={onRefresh}
+          refreshing={refreshing}
+          disabled={loading}
+          className={BRIGHT_BLUE_FILTER_PILL}
+        />
       </div>
     </div>
   );
