@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { LIQUID_GLASS_CARD } from '../../glass';
 import type { DashboardTrendPoint } from '../../types';
 
 interface PatientVolumeChartProps {
@@ -11,7 +12,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
 
   if (!data || data.length === 0) {
     return (
-      <Card className="flex h-full flex-col shadow-xs">
+      <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
         <CardHeader>
           <CardTitle className="text-base font-semibold">Patient Visit Trends</CardTitle>
           <CardDescription>Daily consultation volume and completions</CardDescription>
@@ -28,7 +29,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
   const paddingY = 20;
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
       <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="text-base font-semibold">Patient Visit Trends</CardTitle>

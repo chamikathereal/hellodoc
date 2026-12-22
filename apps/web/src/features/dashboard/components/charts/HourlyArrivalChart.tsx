@@ -1,6 +1,7 @@
 import { Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { LIQUID_GLASS_CARD } from '../../glass';
 import type { HourlyArrivalItem } from '../../types';
 
 interface HourlyArrivalChartProps {
@@ -11,7 +12,7 @@ export function HourlyArrivalChart({ data }: HourlyArrivalChartProps) {
   const maxCount = Math.max(...data.map((d) => d.count), 1);
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div>

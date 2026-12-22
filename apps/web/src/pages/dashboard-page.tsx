@@ -204,7 +204,19 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="relative space-y-4 md:space-y-6">
+      {/* Subtle iOS-style ambient glow behind translucent glass cards */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-14 -z-10 h-[420px] overflow-hidden opacity-75 dark:opacity-45"
+      >
+        <div className="mx-auto flex max-w-6xl justify-between px-12">
+          <div className="h-64 w-72 rounded-full bg-sky-300/25 blur-3xl dark:bg-sky-500/20" />
+          <div className="h-72 w-80 rounded-full bg-teal-300/20 blur-3xl dark:bg-teal-500/15" />
+          <div className="h-64 w-72 rounded-full bg-indigo-300/20 blur-3xl dark:bg-indigo-500/15" />
+        </div>
+      </div>
+
       {/* Top Welcome & Actions Header */}
       <div className="flex flex-col gap-3 md:gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div>
@@ -221,21 +233,30 @@ export function DashboardPage() {
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 cursor-pointer text-xs md:hidden"
+            className="h-8 cursor-pointer rounded-full border-white/60 bg-white/65 text-xs backdrop-blur-md md:hidden dark:border-white/10 dark:bg-white/10"
             onClick={() => setMobileFiltersOpen((v) => !v)}
           >
             <SlidersHorizontal className="mr-1.5 size-3.5" />
             Filters
           </Button>
 
-          <Button asChild variant="outline" size="sm" className="h-8 sm:h-9 cursor-pointer text-xs sm:text-sm">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-8 sm:h-9 cursor-pointer rounded-full border-white/70 bg-white/70 px-3.5 text-xs sm:text-sm backdrop-blur-md shadow-xs hover:bg-white/90 dark:border-white/15 dark:bg-white/10 dark:hover:bg-white/15"
+          >
             <Link to="/appointments">
               <UserPlus className="mr-1.5 size-3.5" />
               Book Appointment
             </Link>
           </Button>
 
-          <Button asChild size="sm" className="h-8 sm:h-9 cursor-pointer text-xs sm:text-sm text-white! hover:text-white!">
+          <Button
+            asChild
+            size="sm"
+            className="h-8 sm:h-9 cursor-pointer rounded-full px-3.5 text-xs sm:text-sm shadow-sm text-white! hover:text-white!"
+          >
             <Link to="/sessions">
               <Plus className="mr-1.5 size-3.5" />
               New Session
@@ -246,6 +267,7 @@ export function DashboardPage() {
             onClick={() => void loadMetrics(true)}
             refreshing={refreshing}
             disabled={loading}
+            className="rounded-full border-white/70 bg-white/70 backdrop-blur-md dark:border-white/15 dark:bg-white/10"
           />
         </div>
       </div>

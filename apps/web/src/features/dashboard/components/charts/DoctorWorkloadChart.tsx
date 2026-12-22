@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { LIQUID_GLASS_CARD } from '../../glass';
 import type { DoctorProductivityItem } from '../../types';
 
 const PAGE_SIZE = 5;
@@ -19,7 +20,7 @@ export function DoctorWorkloadChart({ doctors }: DoctorWorkloadChartProps) {
 
   if (!doctors || doctors.length === 0) {
     return (
-      <Card className="flex h-full flex-col shadow-xs">
+      <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
         <CardHeader>
           <CardTitle className="text-base font-semibold">Doctor Workload</CardTitle>
           <CardDescription>Consultations completed per clinician</CardDescription>
@@ -38,7 +39,7 @@ export function DoctorWorkloadChart({ doctors }: DoctorWorkloadChartProps) {
   const maxVal = Math.max(...doctors.map((d) => d.patientCount), 1);
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-semibold">Doctor Workload & Consultations</CardTitle>
         <CardDescription>Patient throughput across clinic practitioners</CardDescription>

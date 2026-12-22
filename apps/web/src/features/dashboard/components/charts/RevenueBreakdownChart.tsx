@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { formatCompactMoney } from '@/lib/utils';
+import { LIQUID_GLASS_CARD } from '../../glass';
 
 interface RevenueBreakdownChartProps {
   cash: string;
@@ -31,7 +32,7 @@ export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakd
   const bankOffset = -(cashDash + cardDash);
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
+    <Card className={`flex h-full flex-col ${LIQUID_GLASS_CARD}`}>
       <CardHeader className="pb-2">
         <CardTitle className="text-base font-semibold">Payment Channels</CardTitle>
         <CardDescription>Collection breakdown by settlement method</CardDescription>

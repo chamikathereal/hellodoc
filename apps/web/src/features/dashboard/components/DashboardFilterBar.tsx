@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { formatSessionTime } from '@/features/sessions/utils/session-formatters';
 import { cn } from '@/lib/utils';
+import { LIQUID_GLASS_CARD } from '../glass';
 import type { DashboardFilters } from '../types';
 
 type DoctorOption = {
@@ -230,7 +231,7 @@ export function DashboardFilterBar({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-xs">
+    <div className={cn(LIQUID_GLASS_CARD, 'p-4')}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         {/* Left: Doctor and Consultation Session */}
         <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:flex-1 lg:grid-cols-[minmax(0,18rem)_minmax(0,18rem)]">

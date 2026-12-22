@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '../glass';
 import type { DashboardSessionItem } from '../types';
 
 interface DashboardLiveSessionsProps {
@@ -27,13 +28,13 @@ export function DashboardLiveSessions({ sessions }: DashboardLiveSessionsProps) 
   };
 
   return (
-    <Card className="shadow-xs">
+    <Card className={LIQUID_GLASS_CARD}>
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
           <CardTitle className="text-base font-semibold">Active & Upcoming Sessions</CardTitle>
           <CardDescription>Live consultation capacity and queue progress</CardDescription>
         </div>
-        <Button asChild variant="outline" size="sm" className="h-8 text-xs cursor-pointer">
+        <Button asChild variant="outline" size="sm" className="h-8 rounded-full border-white/70 bg-white/70 text-xs backdrop-blur-md cursor-pointer dark:border-white/15 dark:bg-white/10">
           <Link to="/sessions">
             All Sessions
             <ArrowRight className="ml-1.5 size-3.5" />
@@ -60,7 +61,7 @@ export function DashboardLiveSessions({ sessions }: DashboardLiveSessionsProps) 
               return (
                 <div
                   key={session.id}
-                  className="rounded-lg border border-border bg-card p-3.5 transition-all hover:border-primary/40 hover:shadow-xs"
+                  className={cn(LIQUID_GLASS_SUBCARD, 'p-3.5 hover:border-primary/40')}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
