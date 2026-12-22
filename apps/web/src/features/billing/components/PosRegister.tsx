@@ -156,6 +156,7 @@ type CompletedSale = {
   patientName: string;
   grandTotal: string;
   paidAmount: string;
+  tenderedAmount: string;
   changeAmount: string;
   method: string;
 };
@@ -917,6 +918,7 @@ export function PosRegister({
         patientName: selectedPatient?.fullName ?? 'Patient',
         grandTotal: grandTotal.toFixed(2),
         paidAmount: grandTotal.toFixed(2),
+        tenderedAmount: tenderedNumber.toFixed(2),
         changeAmount: changeDue.toFixed(2),
         method: paymentMethod,
       });
@@ -1347,77 +1349,87 @@ export function PosRegister({
             ) : (
               <>
                 {/* Services Catalog table */}
-                <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-                  <Table containerClassName="max-h-[420px] overflow-y-auto">
-                    <TableHeader className="sticky top-0 z-10 border-b border-border/70 bg-muted/60 backdrop-blur-xs">
-                      <TableRow className="border-b-0 hover:bg-transparent">
-                        <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                          Service / Item
-                        </TableHead>
-                        <TableHead className="hidden h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
-                          Code
-                        </TableHead>
-                        <TableHead className="h-10 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                          Price (LKR)
-                        </TableHead>
-                        <TableHead className="h-10 w-24 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                          <span className="sr-only">Add to bill</span>
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredServices.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
-                            No services found
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        servicesPager.pagedItems.map((svc) => {
-                          const isInCart = cart.some((c) => c.itemType === 'SERVICE' && c.serviceId === svc.id);
-                          const alreadyAdded = isInCart;
-                          const rowAccent = serviceAccentMap.get(svc.id) ?? serviceRowAccent(svc.id);
-                          return (
-                            <TableRow
-                              key={svc.id}
-                              className={`border-b border-border/50 last:border-b-0 transition-colors ${rowAccent}`}
-                            >
-                              <TableCell className="px-4 py-2.5 whitespace-normal" title={svc.description ?? undefined}>
-                                <div className="flex items-center gap-2.5">
-                                  <span className="shrink-0">{getServiceIcon(getCategory(svc))}</span>
-                                  <span className="text-xs font-medium text-foreground">{svc.name}</span>
-                                </div>
-                              </TableCell>
-                              <TableCell className="hidden px-4 py-2.5 font-mono text-[11px] text-muted-foreground sm:table-cell">
-                                {svc.code}
-                              </TableCell>
-                              <TableCell className="px-4 py-2.5 text-right text-xs font-semibold tabular-nums">
-                                {Number(svc.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
-                              </TableCell>
-                              <TableCell className="px-4 py-2.5 text-right">
-                                {alreadyAdded ? (
-                                  <span className="inline-flex items-center rounded-full bg-muted/90 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                                    Added
-                                  </span>
-                                ) : (
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="xs"
-                                    onClick={() => addToCart(svc)}
-                                    aria-label={`Add ${svc.name}`}
-                                    className="cursor-pointer rounded-full px-2.5 text-primary hover:bg-primary/10"
-                                  >
-                                    <Plus className="size-3" /> Add
-                                  </Button>
-                                )}
+                <div className="space-y-1.5">
+                  <div className="pr-3.5">
+                    <div className="overflow-hidden rounded-xl border border-border/70 bg-muted/60">
+                      <Table className="table-fixed">
+                        <TableHeader className="border-b-0 bg-transparent [&_tr]:border-b-0">
+                          <TableRow className="border-b-0 hover:bg-transparent">
+                            <TableHead className="h-9 w-[46%] px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                              Service / Item
+                            </TableHead>
+                            <TableHead className="hidden h-9 w-[22%] px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
+                              Code
+                            </TableHead>
+                            <TableHead className="h-9 w-[18%] px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                              Price (LKR)
+                            </TableHead>
+                            <TableHead className="h-9 w-[14%] px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                              <span className="sr-only">Add to bill</span>
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
+                      </Table>
+                    </div>
+                  </div>
+                  <div className="max-h-[380px] overflow-y-auto pr-2">
+                    <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
+                      <Table className="table-fixed">
+                        <TableBody>
+                          {filteredServices.length === 0 ? (
+                            <TableRow>
+                              <TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">
+                                No services found
                               </TableCell>
                             </TableRow>
-                          );
-                        })
-                      )}
-                    </TableBody>
-                  </Table>
+                          ) : (
+                            servicesPager.pagedItems.map((svc) => {
+                              const isInCart = cart.some((c) => c.itemType === 'SERVICE' && c.serviceId === svc.id);
+                              const alreadyAdded = isInCart;
+                              const rowAccent = serviceAccentMap.get(svc.id) ?? serviceRowAccent(svc.id);
+                              return (
+                                <TableRow
+                                  key={svc.id}
+                                  className={`border-b border-border/50 last:border-b-0 transition-colors ${rowAccent}`}
+                                >
+                                  <TableCell className="w-[46%] px-4 py-2.5 whitespace-normal" title={svc.description ?? undefined}>
+                                    <div className="flex items-center gap-2.5">
+                                      <span className="shrink-0">{getServiceIcon(getCategory(svc))}</span>
+                                      <span className="text-xs font-medium text-foreground">{svc.name}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell className="hidden w-[22%] px-4 py-2.5 font-mono text-[11px] text-muted-foreground sm:table-cell">
+                                    {svc.code}
+                                  </TableCell>
+                                  <TableCell className="w-[18%] px-4 py-2.5 text-right text-xs font-semibold tabular-nums">
+                                    {Number(svc.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                  </TableCell>
+                                  <TableCell className="w-[14%] px-4 py-2.5 text-right">
+                                    {alreadyAdded ? (
+                                      <span className="inline-flex items-center rounded-full bg-muted/90 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                                        Added
+                                      </span>
+                                    ) : (
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        onClick={() => addToCart(svc)}
+                                        aria-label={`Add ${svc.name}`}
+                                        className="cursor-pointer rounded-full px-2.5 text-primary hover:bg-primary/10"
+                                      >
+                                        <Plus className="size-3" /> Add
+                                      </Button>
+                                    )}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
                 </div>
                 <div className="mt-3">
                   <TablePagination
@@ -1439,9 +1451,9 @@ export function PosRegister({
       {/* ======================================================== */}
       {/* RIGHT PANEL: Live POS Order Slip & Checkout              */}
       {/* ======================================================== */}
-      <div className="min-w-0 space-y-4">
-        <Card className="flex flex-col overflow-hidden border-border shadow-none lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)]">
-          <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b pb-3">
+      <div className="min-w-0 space-y-4 lg:sticky lg:top-[4.5rem] lg:self-start">
+        <Card className="flex flex-col overflow-hidden border-border shadow-none lg:h-[calc(100vh-5.5rem)] lg:max-h-[calc(100vh-5.5rem)]">
+          <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b pb-2.5">
             <div className="flex items-center gap-2">
               <CardTitle className="flex items-center gap-1.5 text-sm font-semibold">
                 <Receipt className="size-4 text-primary" />
@@ -1468,7 +1480,7 @@ export function PosRegister({
             ) : null}
           </CardHeader>
 
-          <CardContent className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto pt-4">
+          <CardContent className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden pt-3">
             {error ? (
               <div className="shrink-0 rounded-md border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
                 <AlertCircle className="size-4 shrink-0" />
@@ -1477,7 +1489,7 @@ export function PosRegister({
             ) : null}
 
             {/* Fixed standard fees + independently scrollable additional services */}
-            <div className="flex shrink-0 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col">
               {cart.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/15 py-10 text-center text-muted-foreground">
                   <Receipt className="mb-1.5 size-8 opacity-40" />
@@ -1485,10 +1497,10 @@ export function PosRegister({
                   <p className="mt-0.5 text-[11px]">Click items from the catalog to add them.</p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div className="flex min-h-0 flex-1 flex-col gap-2.5">
                   {standardLines.length > 0 ? (
                     <div className="shrink-0 overflow-hidden rounded-xl border border-border/70 bg-card">
-                      <div className="flex items-center justify-between border-b border-border/70 bg-muted/60 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                      <div className="flex items-center justify-between border-b border-border/70 bg-muted/60 px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
                         <span>Standard Visit Fees</span>
                         <span>Price (LKR)</span>
                       </div>
@@ -1505,7 +1517,7 @@ export function PosRegister({
                       </div>
                     </div>
                   ) : null}
-                  <div className="flex flex-col space-y-1.5">
+                  <div className="flex min-h-0 flex-1 flex-col space-y-1.5">
                     <div className="flex shrink-0 items-center justify-between text-xs font-medium text-muted-foreground">
                       <span>
                         Additional services &amp; items
@@ -1517,21 +1529,23 @@ export function PosRegister({
                         Add services or items from the catalog.
                       </p>
                     ) : (
-                      <div className="flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card">
-                        <div className="flex shrink-0 items-center justify-between border-b border-border/70 bg-muted/60 px-3 py-2 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+                      <div className="flex min-h-0 flex-1 flex-col gap-1.5">
+                        <div className="flex shrink-0 items-center justify-between rounded-lg border border-border/70 bg-muted/60 px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
                           <span>Item</span>
                           <span>Price (LKR)</span>
                         </div>
-                        <div className="max-h-56 divide-y divide-border/50 overflow-y-auto">
-                          {additionalLines.map((item) => (
-                            <CartLine
-                              key={item.clientId}
-                              item={item}
-                              accentClass={getItemAccent(item)}
-                              onUpdate={updateCartItem}
-                              onRemove={removeCartItem}
-                            />
-                          ))}
+                        <div className="min-h-0 flex-1 overflow-y-auto pr-2">
+                          <div className="divide-y divide-border/50 overflow-hidden rounded-xl border border-border/70 bg-card">
+                            {additionalLines.map((item) => (
+                              <CartLine
+                                key={item.clientId}
+                                item={item}
+                                accentClass={getItemAccent(item)}
+                                onUpdate={updateCartItem}
+                                onRemove={removeCartItem}
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
                     )}
@@ -1541,7 +1555,7 @@ export function PosRegister({
             </div>
 
             {/* Financial Summary */}
-            <div className="shrink-0 rounded-xl border border-border bg-muted/25 p-3 space-y-1.5 text-xs">
+            <div className="shrink-0 rounded-xl border border-border bg-muted/25 px-3 py-2 space-y-1 text-xs">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
                 <span className="font-mono font-medium text-foreground">LKR {subtotal.toFixed(2)}</span>
@@ -1577,16 +1591,16 @@ export function PosRegister({
                       key={m}
                       type="button"
                       onClick={() => setPaymentMethod(m)}
-                      className={`relative flex flex-col items-center justify-center gap-1 rounded-xl border p-2.5 text-xs transition-all cursor-pointer ${active
+                      className={`relative flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs transition-all cursor-pointer ${active
                         ? 'border-primary bg-primary/10 font-semibold text-primary'
                         : 'border-border text-muted-foreground hover:bg-muted/50'
                         }`}
                     >
+                      <Icon className="size-3.5 shrink-0" />
+                      <span className="truncate">{label}</span>
                       {active ? (
-                        <CheckCircle2 className="absolute top-1.5 right-1.5 size-3.5 text-primary" />
+                        <CheckCircle2 className="size-3.5 shrink-0 text-primary" />
                       ) : null}
-                      <Icon className="size-4" />
-                      <span>{label}</span>
                     </button>
                   );
                 })}
@@ -1595,54 +1609,27 @@ export function PosRegister({
               {/* Cash Tender & Change Due Helper */}
               {paymentMethod === 'CASH' ? (
                 <div className="space-y-2">
-                  <div className="space-y-2 rounded-xl border border-border bg-muted/25 p-2.5">
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="shrink-0 text-muted-foreground">Cash Tendered (LKR)</span>
-                      <Input
-                        type="number"
-                        value={tenderedInput}
-                        onChange={(e) => setTenderedInput(e.target.value)}
-                        placeholder={grandTotal.toFixed(2)}
-                        className="h-7 w-32 text-right font-mono text-xs"
-                      />
-                    </div>
-
-                    {/* Quick Tender Pills */}
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant={tenderedInput === grandTotal.toFixed(2) ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => setTenderedInput(grandTotal.toFixed(2))}
-                        className="h-6 px-2.5 text-[10px]"
-                      >
-                        Exact
-                      </Button>
-                      {[500, 1000, 2000, 5000].map((val) => (
-                        <Button
-                          key={val}
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setTenderedInput(String(val))}
-                          className="h-6 px-2.5 font-mono text-[10px]"
-                        >
-                          +{val}
-                        </Button>
-                      ))}
-                    </div>
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/25 px-3 py-1.5 text-xs">
+                    <span className="shrink-0 text-muted-foreground">Amount Payable (LKR)</span>
+                    <Input
+                      type="number"
+                      value={tenderedInput}
+                      onChange={(e) => setTenderedInput(e.target.value)}
+                      placeholder={grandTotal.toFixed(2)}
+                      className="h-7 w-32 text-right font-mono text-xs"
+                    />
                   </div>
 
                   {/* Change Due Display */}
                   <div
-                    className={`flex items-center justify-between rounded-xl border px-3 py-2.5 ${isShortCash
+                    className={`flex items-center justify-between rounded-xl border px-3 py-1.5 ${isShortCash
                       ? 'border-destructive/30 bg-destructive/5'
                       : 'border-emerald-500/25 bg-emerald-500/8'
                       }`}
                   >
                     <span className="text-xs font-medium text-muted-foreground">Change Due</span>
                     <span
-                      className={`font-mono text-base font-bold ${isShortCash ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
+                      className={`font-mono text-sm font-bold ${isShortCash ? 'text-destructive' : 'text-emerald-600 dark:text-emerald-400'
                         }`}
                     >
                       {isShortCash ? 'Insufficient Cash' : `LKR ${changeDue.toFixed(2)}`}
@@ -1653,25 +1640,27 @@ export function PosRegister({
             </div>
 
             {/* Action Buttons */}
-            <div className="flex shrink-0 flex-col gap-2 pt-1">
+            <div className="grid shrink-0 grid-cols-[1fr_auto] gap-2 pt-0.5">
               <Button
                 type="button"
-                size="lg"
+                size="default"
                 disabled={processing || cart.length === 0 || !patientId}
                 onClick={() => void handleChargeAndIssue()}
-                className="w-full gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                className="h-9 min-w-0 gap-1.5 bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
               >
-                <Printer className="size-4 shrink-0" />
-                {processing ? 'Processing Sale...' : `Charge & Issue Invoice (LKR ${grandTotal.toFixed(2)})`}
+                <Printer className="size-3.5 shrink-0" />
+                <span className="truncate">
+                  {processing ? 'Processing...' : `Charge & Issue (LKR ${grandTotal.toFixed(2)})`}
+                </span>
               </Button>
 
               <Button
                 type="button"
                 variant="outline"
-                size="lg"
+                size="default"
                 disabled={processing || cart.length === 0 || !patientId}
                 onClick={() => void handleSaveDraft()}
-                className="w-full text-xs cursor-pointer"
+                className="h-9 shrink-0 px-3 text-xs cursor-pointer"
               >
                 Save as Draft
               </Button>
@@ -1788,6 +1777,14 @@ export function PosRegister({
         path={printPreview?.path ?? null}
         title={printPreview?.title ?? 'Print preview'}
         description="Preview this bill on this page, then print or save it as a PDF."
+        extraPaymentInfo={
+          completedSale && completedSale.method === 'CASH'
+            ? {
+                cashTendered: completedSale.tenderedAmount,
+                changeDue: completedSale.changeAmount,
+              }
+            : undefined
+        }
       />
     </div>
   );

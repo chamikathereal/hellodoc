@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  ArrowRight,
   Calendar,
   CheckCircle2,
+  ChevronRight,
   Info,
   Pause,
   PauseCircle,
@@ -301,6 +301,16 @@ export function SessionQueuePage() {
 
   const nowPrimary = board.currentInService ?? board.currentCalled;
   const nowPrimaryLabel = board.currentInService ? 'IN SERVICE' : board.currentCalled ? 'CALLED' : null;
+  const currentStage = board.inService.length > 0
+    ? 'In Service'
+    : board.called.length > 0
+      ? 'Called'
+      : board.waiting.length > 0
+        ? 'Waiting'
+        : null;
+  const otherActiveEntries = [...board.called, ...board.inService].filter(
+    (entry) => entry.id !== nowPrimary?.id,
+  );
   const secondaryList =
     secondaryTab === 'booked'
       ? board.reserved
@@ -425,66 +435,102 @@ export function SessionQueuePage() {
         </div>
       </div>
 
-      {/* Patient Flow Strip */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/80 bg-card px-4 py-2.5 text-xs">
-        <span className="mr-1 flex items-center gap-1.5 font-medium text-muted-foreground">
-          <Users className="size-3.5" />
-          Patient Flow:
-        </span>
-        <span
-          className={
-            board.reserved.length > 0
-              ? 'inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 font-medium text-foreground'
-              : 'inline-flex items-center gap-1.5 rounded-md bg-muted/50 px-2.5 py-1 text-muted-foreground'
-          }
-        >
-          <Calendar className="size-3.5" />
-          Booked ({board.reserved.length})
-        </span>
-        <ArrowRight className="size-3.5 text-muted-foreground" />
-        <span
-          className={
-            board.waiting.length > 0
-              ? 'inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1 font-medium text-foreground'
-              : 'inline-flex items-center gap-1.5 rounded-md bg-muted/50 px-2.5 py-1 text-muted-foreground'
-          }
-        >
-          <Users className="size-3.5" />
-          Waiting ({board.waiting.length})
-        </span>
-        <ArrowRight className="size-3.5 text-muted-foreground" />
-        <span
-          className={
-            board.called.length > 0
-              ? 'inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary'
-              : 'inline-flex items-center gap-1.5 rounded-md bg-muted/50 px-2.5 py-1 text-muted-foreground'
-          }
-        >
-          <PhoneCall className="size-3.5" />
-          Called ({board.called.length})
-        </span>
-        <ArrowRight className="size-3.5 text-muted-foreground" />
-        <span
-          className={
-            board.inService.length > 0
-              ? 'inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2.5 py-1 font-semibold text-primary'
-              : 'inline-flex items-center gap-1.5 rounded-md bg-muted/50 px-2.5 py-1 text-muted-foreground'
-          }
-        >
-          <Stethoscope className="size-3.5" />
-          In service ({board.inService.length})
-        </span>
-        <ArrowRight className="size-3.5 text-muted-foreground" />
-        <span
-          className={
-            board.completed.length > 0
-              ? 'inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 px-2.5 py-1 font-semibold text-emerald-700 dark:text-emerald-300'
-              : 'inline-flex items-center gap-1.5 rounded-md bg-muted/50 px-2.5 py-1 text-muted-foreground'
-          }
-        >
-          <CheckCircle2 className="size-3.5" />
-          Completed ({board.completed.length})
-        </span>
+      {/* Session Pipeline Status Card */}
+      <div className="flex flex-col gap-2 border-b border-border/70 pb-4 sm:flex-row sm:items-center">
+        {(
+          [
+            {
+              label: 'Booked',
+              count: board.reserved.length,
+              icon: Calendar,
+              activeClass: 'border-indigo-500/25 bg-indigo-500/6 text-indigo-700 dark:text-indigo-300',
+              currentClass:
+                'border-indigo-500/60 bg-indigo-500/12 text-indigo-800 ring-2 ring-indigo-500/25 shadow-xs dark:text-indigo-200',
+              dotClass: 'bg-indigo-500',
+              iconClass: 'text-indigo-600 dark:text-indigo-400',
+            },
+            {
+              label: 'Waiting',
+              count: board.waiting.length,
+              icon: Users,
+              activeClass: 'border-sky-500/25 bg-sky-500/6 text-sky-700 dark:text-sky-300',
+              currentClass:
+                'border-sky-500/60 bg-sky-500/12 text-sky-800 ring-2 ring-sky-500/25 shadow-xs dark:text-sky-200',
+              dotClass: 'bg-sky-500',
+              iconClass: 'text-sky-600 dark:text-sky-400',
+            },
+            {
+              label: 'Called',
+              count: board.called.length,
+              icon: PhoneCall,
+              activeClass: 'border-amber-500/30 bg-amber-500/8 text-amber-700 dark:text-amber-300',
+              currentClass:
+                'border-amber-500/70 bg-amber-500/14 text-amber-900 ring-2 ring-amber-500/30 shadow-xs dark:text-amber-200',
+              dotClass: 'bg-amber-500',
+              iconClass: 'text-amber-600 dark:text-amber-400',
+            },
+            {
+              label: 'In Service',
+              count: board.inService.length,
+              icon: Stethoscope,
+              activeClass: 'border-emerald-500/30 bg-emerald-500/8 text-emerald-700 dark:text-emerald-300',
+              currentClass:
+                'border-emerald-500/70 bg-emerald-500/14 text-emerald-900 ring-2 ring-emerald-500/30 shadow-xs dark:text-emerald-200',
+              dotClass: 'bg-emerald-500',
+              iconClass: 'text-emerald-600 dark:text-emerald-400',
+            },
+            {
+              label: 'Completed',
+              count: board.completed.length,
+              icon: CheckCircle2,
+              activeClass: 'border-teal-500/25 bg-teal-500/6 text-teal-700 dark:text-teal-300',
+              currentClass:
+                'border-teal-500/60 bg-teal-500/12 text-teal-800 ring-2 ring-teal-500/25 shadow-xs dark:text-teal-200',
+              dotClass: 'bg-teal-500',
+              iconClass: 'text-teal-600 dark:text-teal-400',
+            },
+          ] as const
+        ).map(({ label, count, icon: StageIcon, activeClass, currentClass, dotClass, iconClass }, idx) => {
+          const isCurrent = currentStage === label;
+          return (
+            <div key={label} className="flex flex-1 items-center gap-2">
+              {idx > 0 ? (
+                <ChevronRight className="hidden size-4 shrink-0 text-muted-foreground/50 sm:block" />
+              ) : null}
+              <div
+                className={`flex flex-1 items-center justify-between rounded-xl border px-3.5 py-2.5 transition-all ${
+                  isCurrent
+                    ? currentClass
+                    : count > 0
+                      ? activeClass
+                      : 'border-border/80 bg-card text-muted-foreground'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <StageIcon
+                    className={`size-4 shrink-0 ${
+                      isCurrent || count > 0 ? iconClass : 'text-muted-foreground/70'
+                    }`}
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <span className={`text-xs ${isCurrent ? 'font-bold' : 'font-medium'}`}>
+                      {label}
+                    </span>
+                    {isCurrent ? (
+                      <span className="relative flex size-2" title="Current stage">
+                        <span
+                          className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${dotClass}`}
+                        />
+                        <span className={`relative inline-flex size-2 rounded-full ${dotClass}`} />
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <span className="font-mono text-lg font-bold tabular-nums">{count}</span>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       <Dialog open={confirmComplete && canComplete} onOpenChange={setConfirmComplete}>
@@ -528,183 +574,52 @@ export function SessionQueuePage() {
 
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="shadow-none lg:col-span-5 lg:h-[240px]">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pt-4 pb-2.5">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <PhoneCall className="size-4 text-primary" />
-              Now
-            </h2>
-            {board.currentInService ? (
-              <Badge tone="active" className="gap-1.5 font-medium">
-                <span className="size-1.5 rounded-full bg-emerald-500" />
-                In Service
-              </Badge>
-            ) : board.currentCalled ? (
-              <Badge tone="pending" className="gap-1.5 font-medium">
-                <span className="size-1.5 rounded-full bg-amber-500" />
-                Called
-              </Badge>
-            ) : (
-              <Badge tone="default">Idle</Badge>
-            )}
-          </CardHeader>
-          <CardContent className="space-y-2.5 px-5 pt-0 pb-4">
-            <div className="rounded-xl border border-primary/15 bg-primary/5 px-4 py-3">
-              {nowPrimary ? (
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] font-semibold tracking-wider text-primary uppercase">
-                      {nowPrimaryLabel}
-                    </p>
-                    <p className="mt-0.5 font-mono text-3xl font-bold tracking-tight text-primary tabular-nums">
-                      #{nowPrimary.queueDisplay}
-                    </p>
-                  </div>
-                  <div className="min-w-0 text-left sm:text-right">
-                    <p className="truncate text-base font-semibold text-foreground">
-                      {nowPrimary.patientFullName ?? 'Patient'}
-                    </p>
-                    <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
-                      {formatPatientDetails(nowPrimary).map((part, idx) => (
-                        <span
-                          key={part}
-                          className={idx === 0 && nowPrimary.patientNumber ? 'font-mono' : undefined}
-                        >
-                          {idx > 0 ? <span className="mr-1.5 text-border">|</span> : null}
-                          {part}
-                        </span>
-                      ))}
-                    </p>
-                  </div>
-                </div>
+      <div className="grid grid-cols-1 gap-4 pt-1 lg:grid-cols-12">
+        {/* LEFT COLUMN: Waiting Queue + Booked / Held / Skipped */}
+        <div className="min-w-0 space-y-5 lg:col-span-7">
+          <Card className="flex flex-col border-sky-500/30 bg-card shadow-xs">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-border/60 px-5 pt-3.5 pb-2.5">
+              <div className="flex items-center gap-2.5">
+                <h2 className="flex items-center gap-2 text-base font-semibold">
+                  <Users className="size-4 text-sky-600 dark:text-sky-400" />
+                  Waiting ({board.waiting.length})
+                </h2>
+                <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300">
+                  Checked in
+                </span>
+              </div>
+              {board.waiting[0] ? (
+                <Badge tone="default" className="font-mono">
+                  Next: #{board.waiting[0].queueDisplay}
+                </Badge>
+              ) : null}
+            </CardHeader>
+            <CardContent className="max-h-[300px] space-y-2 overflow-y-auto px-5 pt-3 pb-4">
+              {board.waiting.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  No checked-in patients waiting.
+                </p>
               ) : (
-                <div className="py-2 text-center">
-                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    No active patient
-                  </p>
-                  <p className="mt-0.5 font-mono text-2xl font-semibold text-muted-foreground">—</p>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 divide-x divide-border rounded-lg border border-border/80 bg-muted/20">
-              <div className="px-3 py-2 text-center">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                  Called
-                </p>
-                <p className="mt-0.5 font-mono text-base font-semibold text-primary tabular-nums">
-                  {board.currentCalled ? `#${board.currentCalled.queueDisplay}` : '—'}
-                </p>
-              </div>
-              <div className="px-3 py-2 text-center">
-                <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                  In service
-                </p>
-                <p className="mt-0.5 font-mono text-base font-semibold text-foreground tabular-nums">
-                  {board.currentInService ? `#${board.currentInService.queueDisplay}` : '—'}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-none lg:col-span-7 lg:h-[240px]">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pt-4 pb-2.5">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Users className="size-4 text-primary" />
-              Waiting ({board.waiting.length})
-            </h2>
-            {board.waiting[0] ? (
-              <Badge tone="default" className="font-mono">
-                Next: #{board.waiting[0].queueDisplay}
-              </Badge>
-            ) : null}
-          </CardHeader>
-          <CardContent className="flex-1 space-y-2 overflow-y-auto px-5 pt-0 pb-4">
-            {board.waiting.length === 0 ? (
-              <p className="py-3 text-center text-sm text-muted-foreground">
-                No checked-in patients waiting.
-              </p>
-            ) : (
-              board.waiting.map((entry, index) => (
-                <EntryRow
-                  key={entry.id}
-                  entry={entry}
-                  index={index}
-                  actions={
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        className="gap-1.5"
-                        onClick={() => {
-                          setHoldReasonChoice(HOLD_REASONS[0]);
-                          setHoldCustomReason('');
-                          setHoldTarget(entry);
-                        }}
-                      >
-                        <Pause className="size-3.5 text-muted-foreground" />
-                        Hold
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        className="gap-1.5"
-                        onClick={() => {
-                          setSkipReasonChoice(SKIP_REASONS[0]);
-                          setSkipCustomReason('');
-                          setSkipTarget(entry);
-                        }}
-                      >
-                        <SkipForward className="size-3.5 text-muted-foreground" />
-                        Skip
-                      </Button>
-                    </>
-                  }
-                />
-              ))
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="shadow-none lg:col-span-5 lg:h-[270px]">
-          <CardHeader className="px-5 pt-4 pb-2.5">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Stethoscope className="size-4 text-primary" />
-              Called / In service
-              <span className="text-sm font-normal text-muted-foreground">(Current session)</span>
-            </h2>
-          </CardHeader>
-          <CardContent className="flex-1 space-y-2 overflow-y-auto px-5 pt-0 pb-4">
-            {[...board.called, ...board.inService].length === 0 ? (
-              <p className="py-3 text-center text-sm text-muted-foreground">
-                No patient currently called or in service.
-              </p>
-            ) : (
-              [...board.called, ...board.inService].map((entry) => (
-                <EntryRow
-                  key={entry.id}
-                  entry={entry}
-                  actions={
-                    entry.state === 'CALLED' ? (
+                board.waiting.map((entry, index) => (
+                  <EntryRow
+                    key={entry.id}
+                    entry={entry}
+                    index={index}
+                    actions={
                       <>
                         <Button
                           size="sm"
+                          variant="outline"
                           disabled={busy}
                           className="gap-1.5"
-                          onClick={() =>
-                            void run(() =>
-                              api(`/clinic/queue/${entry.id}/start-turn`, { method: 'POST', json: {} }),
-                            )
-                          }
+                          onClick={() => {
+                            setHoldReasonChoice(HOLD_REASONS[0]);
+                            setHoldCustomReason('');
+                            setHoldTarget(entry);
+                          }}
                         >
-                          <Play className="size-3.5" />
-                          Start consultation
+                          <Pause className="size-3.5 text-muted-foreground" />
+                          Hold
                         </Button>
                         <Button
                           size="sm"
@@ -721,147 +636,364 @@ export function SessionQueuePage() {
                           Skip
                         </Button>
                       </>
-                    ) : (
-                      <Button
-                        size="sm"
-                        disabled={busy}
-                        className="gap-1.5"
-                        onClick={() =>
-                          void run(() =>
-                            api(`/clinic/queue/${entry.id}/finish-turn`, { method: 'POST', json: {} }),
-                          )
-                        }
-                      >
-                        <CheckCircle2 className="size-3.5" />
-                        Complete consultation
-                      </Button>
-                    )
-                  }
-                />
-              ))
-            )}
-          </CardContent>
-        </Card>
+                    }
+                  />
+                ))
+              )}
+            </CardContent>
+          </Card>
 
-        <Card className="shadow-none lg:col-span-7 lg:h-[270px]">
-          <CardHeader className="space-y-2.5 px-5 pt-4 pb-2.5">
-            <h2 className="flex items-center gap-2 text-base font-semibold">
-              <Calendar className="size-4 text-primary" />
-              Booked (not checked in) / Held / Skipped
-            </h2>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1 rounded-lg bg-muted/60 p-1">
-                <button
-                  type="button"
-                  onClick={() => setSecondaryTab('booked')}
-                  className={
-                    secondaryTab === 'booked'
-                      ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
-                      : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
-                  }
-                >
-                  Booked ({board.reserved.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSecondaryTab('held')}
-                  className={
-                    secondaryTab === 'held'
-                      ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
-                      : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
-                  }
-                >
-                  Hold ({board.held.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSecondaryTab('skipped')}
-                  className={
-                    secondaryTab === 'skipped'
-                      ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
-                      : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
-                  }
-                >
-                  Skipped ({board.skipped.length})
-                </button>
+          <div className="flex items-center gap-3 px-1">
+            <div className="h-px flex-1 bg-border/80" />
+            <span className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+              Off-Queue · Arrivals &amp; Hold
+            </span>
+            <div className="h-px flex-1 bg-border/80" />
+          </div>
+
+          <Card className="flex flex-col border-dashed border-border bg-muted/40 shadow-none">
+            <CardHeader className="space-y-2.5 border-b border-border/60 px-5 pt-3.5 pb-2.5">
+              <div className="flex items-center gap-2.5">
+                <h2 className="flex items-center gap-2 text-base font-semibold text-foreground/90">
+                  <Calendar className="size-4 text-indigo-600 dark:text-indigo-400" />
+                  Booked / Held / Skipped
+                </h2>
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  Not in queue
+                </span>
               </div>
-              <Badge
-                tone="active"
-                className="gap-1 font-medium"
-                title={
-                  board.completed.length
-                    ? `Completed: ${board.completed.map((c) => `#${c.queueDisplay}`).join(', ')}`
-                    : undefined
-                }
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex items-center gap-1 rounded-lg bg-muted/60 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryTab('booked')}
+                    className={
+                      secondaryTab === 'booked'
+                        ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
+                        : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    Booked ({board.reserved.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryTab('held')}
+                    className={
+                      secondaryTab === 'held'
+                        ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
+                        : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    Hold ({board.held.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSecondaryTab('skipped')}
+                    className={
+                      secondaryTab === 'skipped'
+                        ? 'cursor-pointer rounded-md bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground shadow-xs'
+                        : 'cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
+                    }
+                  >
+                    Skipped ({board.skipped.length})
+                  </button>
+                </div>
+                <Badge
+                  tone="active"
+                  className="gap-1 font-medium"
+                  title={
+                    board.completed.length
+                      ? `Completed: ${board.completed.map((c) => `#${c.queueDisplay}`).join(', ')}`
+                      : undefined
+                  }
+                >
+                  <CheckCircle2 className="size-3" />
+                  Completed ({board.completed.length})
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent className="max-h-[300px] space-y-2 overflow-y-auto px-5 pt-0 pb-4">
+              {secondaryList.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">
+                  {secondaryTab === 'booked'
+                    ? 'No booked patients waiting to check in.'
+                    : secondaryTab === 'held'
+                      ? 'No patients currently on hold.'
+                      : 'No skipped patients.'}
+                </p>
+              ) : (
+                secondaryList.map((entry) => (
+                  <EntryRow
+                    key={entry.id}
+                    entry={entry}
+                    actions={
+                      <>
+                        {entry.state === 'RESERVED' ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy}
+                            className="gap-1.5"
+                            onClick={() =>
+                              void run(() =>
+                                api(`/clinic/appointments/${entry.appointmentId}/check-in`, {
+                                  method: 'POST',
+                                  json: {},
+                                }),
+                              )
+                            }
+                          >
+                            <CheckCircle2 className="size-3.5 text-primary" />
+                            Check in
+                          </Button>
+                        ) : null}
+                        {entry.state === 'HELD' || entry.state === 'SKIPPED' ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy}
+                            className="gap-1.5"
+                            onClick={() =>
+                              void run(() =>
+                                api(`/clinic/queue/${entry.id}/restore`, { method: 'POST', json: {} }),
+                              )
+                            }
+                          >
+                            <RotateCcw className="size-3.5 text-muted-foreground" />
+                            Restore
+                          </Button>
+                        ) : null}
+                      </>
+                    }
+                  />
+                ))
+              )}
+              {board.completed.length ? (
+                <p className="pt-2 text-xs text-muted-foreground">
+                  Completed: {board.completed.map((c) => `#${c.queueDisplay}`).join(', ')}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* RIGHT COLUMN: Unified Now Spotlight Card */}
+        <div className="min-w-0 lg:sticky lg:top-[4.5rem] lg:col-span-5 lg:self-start">
+          <Card
+            className={`shadow-sm ${
+              board.currentInService
+                ? 'border-emerald-500/40'
+                : board.currentCalled
+                  ? 'border-amber-500/40'
+                  : 'border-border'
+            }`}
+          >
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 px-5 pt-4 pb-3">
+              <h2 className="flex items-center gap-2 text-base font-semibold">
+                <Stethoscope className="size-4 text-primary" />
+                Now
+              </h2>
+              {board.currentInService ? (
+                <Badge tone="active" className="gap-1.5 font-medium">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  In Service
+                </Badge>
+              ) : board.currentCalled ? (
+                <Badge tone="pending" className="gap-1.5 font-medium">
+                  <span className="size-1.5 rounded-full bg-amber-500" />
+                  Called
+                </Badge>
+              ) : (
+                <Badge tone="default">Idle</Badge>
+              )}
+            </CardHeader>
+            <CardContent className="space-y-3 px-5 pt-0 pb-5">
+              <div
+                className={`rounded-xl border px-4 py-4 ${
+                  board.currentInService
+                    ? 'border-emerald-500/25 bg-emerald-500/8'
+                    : board.currentCalled
+                      ? 'border-amber-500/25 bg-amber-500/8'
+                      : 'border-border/80 bg-muted/20'
+                }`}
               >
-                <CheckCircle2 className="size-3" />
-                Completed ({board.completed.length})
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="flex-1 space-y-2 overflow-y-auto px-5 pt-0 pb-4">
-            {secondaryList.length === 0 ? (
-              <p className="py-3 text-center text-sm text-muted-foreground">
-                {secondaryTab === 'booked'
-                  ? 'No booked patients waiting to check in.'
-                  : secondaryTab === 'held'
-                    ? 'No patients currently on hold.'
-                    : 'No skipped patients.'}
-              </p>
-            ) : (
-              secondaryList.map((entry) => (
-                <EntryRow
-                  key={entry.id}
-                  entry={entry}
-                  actions={
-                    <>
-                      {entry.state === 'RESERVED' ? (
+                {nowPrimary ? (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p
+                          className={`text-[11px] font-semibold tracking-wider uppercase ${
+                            board.currentInService
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          {nowPrimaryLabel}
+                        </p>
+                        <p
+                          className={`mt-0.5 font-mono text-3xl font-bold tracking-tight tabular-nums ${
+                            board.currentInService
+                              ? 'text-emerald-700 dark:text-emerald-300'
+                              : 'text-amber-700 dark:text-amber-300'
+                          }`}
+                        >
+                          #{nowPrimary.queueDisplay}
+                        </p>
+                      </div>
+                      <div className="min-w-0 text-left sm:text-right">
+                        <p className="truncate text-base font-semibold text-foreground">
+                          {nowPrimary.patientFullName ?? 'Patient'}
+                        </p>
+                        <p className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground sm:justify-end">
+                          {formatPatientDetails(nowPrimary).map((part, idx) => (
+                            <span
+                              key={part}
+                              className={idx === 0 && nowPrimary.patientNumber ? 'font-mono' : undefined}
+                            >
+                              {idx > 0 ? <span className="mr-1.5 text-border">|</span> : null}
+                              {part}
+                            </span>
+                          ))}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border/50 pt-3">
+                      {nowPrimary.state === 'CALLED' ? (
+                        <>
+                          <Button
+                            size="sm"
+                            disabled={busy}
+                            className="flex-1 gap-1.5"
+                            onClick={() =>
+                              void run(() =>
+                                api(`/clinic/queue/${nowPrimary.id}/start-turn`, {
+                                  method: 'POST',
+                                  json: {},
+                                }),
+                              )
+                            }
+                          >
+                            <Play className="size-3.5" />
+                            Start consultation
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy}
+                            className="gap-1.5 bg-background"
+                            onClick={() => {
+                              setSkipReasonChoice(SKIP_REASONS[0]);
+                              setSkipCustomReason('');
+                              setSkipTarget(nowPrimary);
+                            }}
+                          >
+                            <SkipForward className="size-3.5 text-muted-foreground" />
+                            Skip
+                          </Button>
+                        </>
+                      ) : (
                         <Button
                           size="sm"
-                          variant="outline"
                           disabled={busy}
-                          className="gap-1.5"
+                          className="w-full gap-1.5"
                           onClick={() =>
                             void run(() =>
-                              api(`/clinic/appointments/${entry.appointmentId}/check-in`, {
+                              api(`/clinic/queue/${nowPrimary.id}/finish-turn`, {
                                 method: 'POST',
                                 json: {},
                               }),
                             )
                           }
                         >
-                          <CheckCircle2 className="size-3.5 text-primary" />
-                          Check in
+                          <CheckCircle2 className="size-3.5" />
+                          Complete consultation
                         </Button>
-                      ) : null}
-                      {entry.state === 'HELD' || entry.state === 'SKIPPED' ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy}
-                          className="gap-1.5"
-                          onClick={() =>
-                            void run(() =>
-                              api(`/clinic/queue/${entry.id}/restore`, { method: 'POST', json: {} }),
-                            )
-                          }
-                        >
-                          <RotateCcw className="size-3.5 text-muted-foreground" />
-                          Restore
-                        </Button>
-                      ) : null}
-                    </>
-                  }
-                />
-              ))
-            )}
-            {board.completed.length ? (
-              <p className="pt-2 text-xs text-muted-foreground">
-                Completed: {board.completed.map((c) => `#${c.queueDisplay}`).join(', ')}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="py-5 text-center">
+                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                      No active patient
+                    </p>
+                    <p className="mt-1 font-mono text-2xl font-semibold text-muted-foreground">—</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Click Call Next when ready for the next patient.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {otherActiveEntries.length > 0 ? (
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    Also active ({otherActiveEntries.length})
+                  </p>
+                  {otherActiveEntries.map((entry) => (
+                    <EntryRow
+                      key={entry.id}
+                      entry={entry}
+                      actions={
+                        entry.state === 'CALLED' ? (
+                          <>
+                            <Button
+                              size="sm"
+                              disabled={busy}
+                              className="gap-1.5"
+                              onClick={() =>
+                                void run(() =>
+                                  api(`/clinic/queue/${entry.id}/start-turn`, {
+                                    method: 'POST',
+                                    json: {},
+                                  }),
+                                )
+                              }
+                            >
+                              <Play className="size-3.5" />
+                              Start
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busy}
+                              className="gap-1.5"
+                              onClick={() => {
+                                setSkipReasonChoice(SKIP_REASONS[0]);
+                                setSkipCustomReason('');
+                                setSkipTarget(entry);
+                              }}
+                            >
+                              <SkipForward className="size-3.5 text-muted-foreground" />
+                              Skip
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            size="sm"
+                            disabled={busy}
+                            className="gap-1.5"
+                            onClick={() =>
+                              void run(() =>
+                                api(`/clinic/queue/${entry.id}/finish-turn`, {
+                                  method: 'POST',
+                                  json: {},
+                                }),
+                              )
+                            }
+                          >
+                            <CheckCircle2 className="size-3.5" />
+                            Complete
+                          </Button>
+                        )
+                      }
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* Skip Patient Reason Dialog */}

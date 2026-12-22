@@ -178,15 +178,7 @@ export function InvoicesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl md:text-3xl">Invoicing &amp; POS</h1>
-        <p className="mt-0.5 hidden text-sm text-muted-foreground sm:block">
-          Review clinic invoices, track settlements, or process rapid front-desk point-of-sale checkouts.
-        </p>
-      </div>
-
+    <div className="space-y-4">
       {/* Tabs Container */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <TabsList className="inline-flex h-auto gap-1 bg-muted/60 p-1">

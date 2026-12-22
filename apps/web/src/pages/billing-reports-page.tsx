@@ -163,6 +163,7 @@ function collectionsToExport(report: CollectionsReport, clinicName?: string | nu
     summary: [
       { label: 'Invoices issued', value: String(report.invoicesIssued) },
       { label: 'Payments recorded', value: String(report.paymentsRecorded) },
+      { label: 'Total collections', value: formatDisplayMoney(report.collections) },
     ],
   };
 }
