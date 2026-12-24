@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { CheckCircle2, ChevronDown, FlaskConical, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { Activity, CheckCircle2, ChevronDown, FileText, FlaskConical, History, Pill, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '@/features/dashboard/glass';
 import { SearchableSelect } from '@/features/inventory/components/searchable-select';
 import type { StockItem } from '@/features/inventory/types';
 import type { LabService } from '@/features/lab/types';
@@ -228,7 +229,7 @@ type Encounter = {
 };
 
 const noteClass =
-  'min-h-14 w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60';
+  'min-h-14 w-full rounded-2xl border border-white/75 bg-white/60 px-3 py-2 text-sm text-foreground backdrop-blur-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/12 dark:bg-white/[0.05]';
 
 function allergyLabel(status: string) {
   if (status === 'NO_KNOWN_ALLERGIES') return 'No known allergies';
@@ -764,11 +765,22 @@ export function ConsultationPage() {
   };
 
   const actions = !locked ? (
-    <div className="flex flex-wrap gap-2">
-      <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveDraft()}>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        disabled={busy}
+        onClick={() => void saveDraft()}
+        className="h-9 cursor-pointer rounded-full border-white/80 bg-white/70 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/90 dark:border-white/15 dark:bg-white/[0.08]"
+      >
         Save draft
       </Button>
-      <Button type="button" disabled={busy} className="text-white hover:text-white" onClick={() => void signEncounter()}>
+      <Button
+        type="button"
+        disabled={busy}
+        className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
+        onClick={() => void signEncounter()}
+      >
         Review & sign
       </Button>
     </div>
@@ -795,30 +807,60 @@ export function ConsultationPage() {
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Tabs defaultValue="note" className="w-full space-y-3">
-          <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:inline-flex">
-            <TabsTrigger value="note">Clinical Note</TabsTrigger>
-            <TabsTrigger value="prescription">
-              Prescription
-              {medicines.some((m) => m.medicineName.trim() !== '') ? (
-                <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary">
-                  {medicines.filter((m) => m.medicineName.trim() !== '').length}
-                </span>
-              ) : null}
-            </TabsTrigger>
-            <TabsTrigger value="lab">
-              Lab Tests
-              {labRequests.length > 0 ? (
-                <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary">
-                  {labRequests.length}
-                </span>
-              ) : null}
-            </TabsTrigger>
-          </TabsList>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
+              <TabsTrigger
+                value="note"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+              >
+                Clinical Note
+              </TabsTrigger>
+              <TabsTrigger
+                value="prescription"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+              >
+                Prescription
+                {medicines.some((m) => m.medicineName.trim() !== '') ? (
+                  <span className="ml-1.5 rounded-full bg-current/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+                    {medicines.filter((m) => m.medicineName.trim() !== '').length}
+                  </span>
+                ) : null}
+              </TabsTrigger>
+              <TabsTrigger
+                value="lab"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+              >
+                Lab Tests
+                {labRequests.length > 0 ? (
+                  <span className="ml-1.5 rounded-full bg-current/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+                    {labRequests.length}
+                  </span>
+                ) : null}
+              </TabsTrigger>
+            </TabsList>
+
+            <Button
+              asChild
+              type="button"
+              variant="outline"
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md hover:bg-white/90 hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]"
+            >
+              <Link to={`/patients/${encounter.patient_id}`}>
+                <History className="mr-1.5 size-3.5" />
+                Patient History
+              </Link>
+            </Button>
+          </div>
 
           <TabsContent value="note" className="mt-0">
-          <Card>
+          <Card className={LIQUID_GLASS_CARD}>
             <CardHeader>
-              <CardTitle>Clinical note</CardTitle>
+              <div className="flex items-center gap-2.5">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <FileText className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                </div>
+                <CardTitle>Clinical note</CardTitle>
+              </div>
             </CardHeader>
             <CardContent className="grid gap-3.5 md:grid-cols-2">
               <div>
@@ -842,14 +884,14 @@ export function ConsultationPage() {
                         searchPlaceholder="Search complaint..."
                         displayText={encounter.chief_complaint?.trim() || undefined}
                         onClear={() => setNote('chief_complaint', '')}
-                        triggerClassName="h-8 text-xs"
+                        triggerClassName="h-8 rounded-full border-white/75 bg-white/65 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                       />
                     </div>
                     <Button
                       type="button"
                       variant={customNoteFields.chief ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-8 shrink-0 px-2.5 text-xs"
+                      className="h-8 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                       onClick={() => setCustomNoteFields((prev) => ({ ...prev, chief: !prev.chief }))}
                     >
                       {customNoteFields.chief ? (
@@ -900,14 +942,14 @@ export function ConsultationPage() {
                         searchPlaceholder="Search examination finding..."
                         displayText={encounter.examination_findings?.trim() || undefined}
                         onClear={() => setNote('examination_findings', '')}
-                        triggerClassName="h-8 text-xs"
+                        triggerClassName="h-8 rounded-full border-white/75 bg-white/65 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                       />
                     </div>
                     <Button
                       type="button"
                       variant={customNoteFields.exam ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-8 shrink-0 px-2.5 text-xs"
+                      className="h-8 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                       onClick={() => setCustomNoteFields((prev) => ({ ...prev, exam: !prev.exam }))}
                     >
                       {customNoteFields.exam ? (
@@ -945,7 +987,7 @@ export function ConsultationPage() {
                       <button
                         type="button"
                         onClick={() => setConditionDropdownOpen((prev) => !prev)}
-                        className="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-xs shadow-xs transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex h-8 w-full items-center justify-between gap-2 rounded-full border border-white/75 bg-white/65 px-3 text-left text-xs shadow-xs transition-colors hover:bg-white/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-white/12 dark:bg-white/[0.06]"
                       >
                         <span
                           className={`truncate ${
@@ -1031,7 +1073,7 @@ export function ConsultationPage() {
                       type="button"
                       variant={customNoteFields.assessment ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-8 shrink-0 px-2.5 text-xs"
+                      className="h-8 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                       onClick={() => setCustomNoteFields((prev) => ({ ...prev, assessment: !prev.assessment }))}
                     >
                       {customNoteFields.assessment ? (
@@ -1078,10 +1120,10 @@ export function ConsultationPage() {
                           if (val) setNote('follow_up_instructions', val);
                         }}
                       >
-                        <SelectTrigger className="h-8 w-full text-xs">
+                        <SelectTrigger className="h-8 w-full rounded-full border-white/75 bg-white/65 px-3 text-xs dark:border-white/12 dark:bg-white/[0.06]">
                           <SelectValue placeholder="Select follow-up interval..." />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="rounded-2xl">
                           {FOLLOW_UP_CHIPS.map((chip) => (
                             <SelectItem key={chip} value={chip}>
                               {chip}
@@ -1106,7 +1148,7 @@ export function ConsultationPage() {
                       type="button"
                       variant={customNoteFields.followUp ? 'secondary' : 'outline'}
                       size="sm"
-                      className="h-8 shrink-0 px-2.5 text-xs"
+                      className="h-8 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                       onClick={() => setCustomNoteFields((prev) => ({ ...prev, followUp: !prev.followUp }))}
                     >
                       {customNoteFields.followUp ? (
@@ -1163,16 +1205,21 @@ export function ConsultationPage() {
           </TabsContent>
 
           <TabsContent value="prescription" className="mt-0">
-          <Card>
+          <Card className={LIQUID_GLASS_CARD}>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <CardTitle>Prescription</CardTitle>
-                  {rxLocked ? (
-                    <CardDescription>
-                      Signed — ready for POS billing and printing.
-                    </CardDescription>
-                  ) : null}
+                <div className="flex items-center gap-2.5">
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <Pill className="size-4 text-sky-600 dark:text-sky-400" />
+                  </div>
+                  <div>
+                    <CardTitle>Prescription</CardTitle>
+                    {rxLocked ? (
+                      <CardDescription>
+                        Signed — ready for POS billing and printing.
+                      </CardDescription>
+                    ) : null}
+                  </div>
                 </div>
                 {prescription ? <Badge tone={prescription.status === 'SIGNED' ? 'active' : 'pending'}>{prescription.status}</Badge> : null}
               </div>
@@ -1221,7 +1268,7 @@ export function ConsultationPage() {
                       : null;
 
                     return (
-                      <div key={row.key} className="space-y-3 rounded-lg border bg-muted/15 p-3">
+                      <div key={row.key} className={`space-y-3 p-3.5 ${LIQUID_GLASS_SUBCARD}`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-semibold text-foreground">
@@ -1242,7 +1289,7 @@ export function ConsultationPage() {
                               type="button"
                               variant={row.isOutside ? 'secondary' : 'outline'}
                               size="sm"
-                              className="h-7 px-2 text-xs"
+                              className="h-7 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                               disabled={busy || rxLocked}
                               onClick={() =>
                                 updateMedicine(row.key, {
@@ -1258,7 +1305,7 @@ export function ConsultationPage() {
                               type="button"
                               variant="outline"
                               size="icon"
-                              className="h-7 w-7"
+                              className="h-7 w-7 cursor-pointer rounded-full border-white/80 bg-white/75 backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.07]"
                               aria-label={`Remove medicine ${index + 1}`}
                               title="Remove medicine"
                               disabled={busy || medicines.length === 1}
@@ -1280,6 +1327,7 @@ export function ConsultationPage() {
                                 placeholder="Type outside medicine name..."
                                 disabled={busy || rxLocked}
                                 value={row.medicineName}
+                                className="h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                                 onChange={(event) =>
                                   updateMedicine(row.key, { medicineName: event.target.value })
                                 }
@@ -1288,6 +1336,7 @@ export function ConsultationPage() {
                               <SearchableSelect
                                 value={row.stockItemId ?? ''}
                                 disabled={busy || rxLocked}
+                                triggerClassName="h-9 rounded-full border-white/75 bg-white/65 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                                 onValueChange={(val) => {
                                   const item = medicineCatalog.find((m) => m.id === val);
                                   if (!item) return;
@@ -1328,10 +1377,10 @@ export function ConsultationPage() {
                                 updateMedicine(row.key, { dose: val === '__custom__' ? '' : val })
                               }
                             >
-                              <SelectTrigger className="w-full">
+                              <SelectTrigger className="h-9 w-full rounded-full border-white/75 bg-white/65 px-3 text-xs dark:border-white/12 dark:bg-white/[0.06]">
                                 <SelectValue placeholder="Select dose" />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="rounded-2xl">
                                 {DOSE_PRESETS.map((d) => (
                                   <SelectItem key={d} value={d}>
                                     {d}
@@ -1365,10 +1414,10 @@ export function ConsultationPage() {
                                 updateMedicine(row.key, { frequency: val === '__custom__' ? '' : val })
                               }
                             >
-                              <SelectTrigger className="w-full">
+                              <SelectTrigger className="h-9 w-full rounded-full border-white/75 bg-white/65 px-3 text-xs dark:border-white/12 dark:bg-white/[0.06]">
                                 <SelectValue placeholder="Select frequency" />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="rounded-2xl">
                                 {FREQUENCY_PRESETS.map((f) => (
                                   <SelectItem key={f.code} value={f.code}>
                                     {f.label}
@@ -1404,10 +1453,10 @@ export function ConsultationPage() {
                                 updateMedicine(row.key, { duration: val === '__custom__' ? '' : val })
                               }
                             >
-                              <SelectTrigger className="w-full">
+                              <SelectTrigger className="h-9 w-full rounded-full border-white/75 bg-white/65 px-3 text-xs dark:border-white/12 dark:bg-white/[0.06]">
                                 <SelectValue placeholder="Select duration" />
                               </SelectTrigger>
-                              <SelectContent>
+                              <SelectContent className="rounded-2xl">
                                 {DURATION_PRESETS.map((dur) => (
                                   <SelectItem key={dur.value} value={dur.value}>
                                     {dur.value}
@@ -1440,6 +1489,7 @@ export function ConsultationPage() {
                               placeholder="10"
                               disabled={busy || rxLocked}
                               value={row.quantity}
+                              className="h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                               onChange={(event) =>
                                 updateMedicine(row.key, { quantity: event.target.value })
                               }
@@ -1454,7 +1504,7 @@ export function ConsultationPage() {
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                             <Input
                               id={`instructions-${row.key}`}
-                              className="sm:w-64"
+                              className="h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs sm:w-64 dark:border-white/12 dark:bg-white/[0.06]"
                               placeholder="After meals"
                               disabled={busy || rxLocked}
                               value={row.instructions}
@@ -1462,17 +1512,17 @@ export function ConsultationPage() {
                                 updateMedicine(row.key, { instructions: event.target.value })
                               }
                             />
-                            <div className="flex flex-wrap gap-1">
+                            <div className="flex flex-wrap gap-1.5">
                               {INSTRUCTION_PRESETS.map((inst) => (
                                 <button
                                   key={inst}
                                   type="button"
                                   disabled={busy || rxLocked}
                                   onClick={() => updateMedicine(row.key, { instructions: inst })}
-                                  className={`rounded border px-2 py-1 text-[11px] transition-colors ${
+                                  className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] transition-colors ${
                                     row.instructions === inst
-                                      ? 'border-primary bg-primary/10 font-semibold text-primary'
-                                      : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                      ? 'border-[var(--doctor-accent,#2563EB)] bg-[var(--doctor-accent,#2563EB)] font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]'
+                                      : 'border-white/80 bg-white/70 text-muted-foreground hover:bg-white/95 hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]'
                                   }`}
                                 >
                                   {inst}
@@ -1489,6 +1539,7 @@ export function ConsultationPage() {
                     variant="outline"
                     size="sm"
                     disabled={busy || rxLocked}
+                    className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.08]"
                     onClick={() => setMedicines((rows) => [...rows, blankMedicine()])}
                   >
                     <Plus className="mr-1.5 size-4" />
@@ -1512,7 +1563,7 @@ export function ConsultationPage() {
                   <>
                     <Button
                       type="button"
-                      className="text-white hover:text-white"
+                      className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                       disabled={busy || medicines.every((row) => row.medicineName.trim() === '')}
                       onClick={() => void saveAndSignPrescription()}
                     >
@@ -1520,7 +1571,8 @@ export function ConsultationPage() {
                     </Button>
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant="outline"
+                      className="h-9 cursor-pointer rounded-full border-white/80 bg-white/70 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/90 dark:border-white/15 dark:bg-white/[0.08]"
                       disabled={busy || medicines.every((row) => row.medicineName.trim() === '')}
                       onClick={() => void savePrescription()}
                     >
@@ -1531,6 +1583,7 @@ export function ConsultationPage() {
                 <Button
                   type="button"
                   variant="outline"
+                  className="h-9 cursor-pointer rounded-full border-white/80 bg-white/70 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/90 dark:border-white/15 dark:bg-white/[0.08]"
                   disabled={!prescription || prescription.status !== 'SIGNED'}
                   onClick={async () => {
                     if (!prescription) return;
@@ -1560,18 +1613,22 @@ export function ConsultationPage() {
           </TabsContent>
 
           <TabsContent value="lab" className="mt-0">
-          <Card>
+          <Card className={LIQUID_GLASS_CARD}>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  <FlaskConical className="size-4 text-violet-600 dark:text-violet-400" />
-                  Lab Test Orders
-                </CardTitle>
+                <div className="flex items-center gap-2.5">
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <FlaskConical className="size-4 text-violet-600 dark:text-violet-400" />
+                  </div>
+                  <div>
+                    <CardTitle>Lab Test Orders</CardTitle>
+                    <CardDescription>Sent to Billing / POS when saved.</CardDescription>
+                  </div>
+                </div>
                 <Badge tone={labRequests.length > 0 ? 'info' : 'pending'}>
                   {labRequests.length} ordered
                 </Badge>
               </div>
-              <CardDescription>Sent to Billing / POS when saved.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div ref={labContainerRef} className="relative">
@@ -1585,7 +1642,7 @@ export function ConsultationPage() {
                         ? 'Search lab test by name or code...'
                         : 'No active lab tests'
                     }
-                    className="pl-9 pr-8"
+                    className="h-9 rounded-full border-white/75 bg-white/65 pr-8 pl-9 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                     onFocus={() => setLabDropdownOpen(true)}
                     onChange={(e) => {
                       setLabQuery(e.target.value);
@@ -1600,14 +1657,14 @@ export function ConsultationPage() {
                         setLabQuery('');
                         setLabDropdownOpen(true);
                       }}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <X className="size-3.5" />
                     </button>
                   ) : null}
                 </div>
                 {labDropdownOpen && labCatalog.length > 0 ? (
-                  <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-md">
+                  <div className="absolute z-30 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-white/80 bg-popover/95 p-1.5 shadow-lg backdrop-blur-xl dark:border-white/15">
                     {filteredLabCatalog.length === 0 ? (
                       <p className="px-3 py-2 text-xs text-muted-foreground">
                         No lab tests match &ldquo;{labQuery}&rdquo;
@@ -1644,7 +1701,7 @@ export function ConsultationPage() {
                   {labRequests.map((req) => (
                     <div
                       key={req.labServiceId}
-                      className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-2.5 sm:flex-row sm:items-center"
+                      className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center ${LIQUID_GLASS_SUBCARD}`}
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium">{req.name}</p>
@@ -1653,7 +1710,7 @@ export function ConsultationPage() {
                         </p>
                       </div>
                       <Input
-                        className="h-8 sm:w-52"
+                        className="h-8 rounded-full border-white/75 bg-white/65 px-3 text-xs sm:w-52 dark:border-white/12 dark:bg-white/[0.06]"
                         placeholder="Clinical note (optional)"
                         value={req.notes}
                         onChange={(e) =>
@@ -1691,6 +1748,7 @@ export function ConsultationPage() {
                   type="button"
                   onClick={() => void saveLabRequests()}
                   disabled={savingLabRequests}
+                  className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 >
                   {savingLabRequests ? 'Saving...' : 'Save Lab Orders'}
                 </Button>
@@ -1704,18 +1762,24 @@ export function ConsultationPage() {
           <Card
             className={
               encounter.allergies.items.length > 0
-                ? 'border-destructive/40 bg-destructive/5'
-                : undefined
+                ? 'rounded-3xl border border-red-500/60 bg-red-500/[0.22] backdrop-blur-xl shadow-[0_8px_32px_rgba(220,38,38,0.16)] dark:border-red-500/50 dark:bg-red-500/[0.26]'
+                : 'rounded-3xl border border-rose-400/55 bg-rose-500/[0.16] backdrop-blur-xl shadow-[0_8px_32px_rgba(225,29,72,0.10)] dark:border-rose-500/40 dark:bg-rose-500/[0.20]'
             }
           >
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  {encounter.allergies.items.length > 0 && (
-                    <ShieldAlert className="size-4 text-destructive" />
-                  )}
-                  Allergies
-                </CardTitle>
+                <div className="flex items-center gap-2.5">
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <ShieldAlert
+                      className={
+                        encounter.allergies.items.length > 0
+                          ? 'size-4 text-destructive'
+                          : 'size-4 text-amber-600 dark:text-amber-400'
+                      }
+                    />
+                  </div>
+                  <CardTitle>Allergies</CardTitle>
+                </div>
                 <Badge
                   tone={
                     encounter.allergies.items.length > 0
@@ -1742,7 +1806,7 @@ export function ConsultationPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full justify-center border-emerald-500/40 bg-emerald-500/5 text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
+                  className="h-9 w-full cursor-pointer justify-center rounded-full border-emerald-500/35 bg-emerald-500/10 text-xs font-semibold text-emerald-700 backdrop-blur-md hover:bg-emerald-500/15 dark:text-emerald-300"
                   disabled={busy}
                   onClick={() => setNkdaConfirmOpen(true)}
                 >
@@ -1817,10 +1881,10 @@ export function ConsultationPage() {
                             key={item}
                             type="button"
                             onClick={() => setAllergySubstance(item)}
-                            className={`rounded border px-2 py-0.5 text-[11px] transition-colors ${
+                            className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
                               allergySubstance === item
-                                ? 'border-primary bg-primary/10 font-semibold text-primary'
-                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                ? 'border-[var(--doctor-accent,#2563EB)] bg-[var(--doctor-accent,#2563EB)] font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]'
+                                : 'border-white/80 bg-white/70 text-muted-foreground hover:bg-white/95 hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]'
                             }`}
                           >
                             {item}
@@ -1832,6 +1896,7 @@ export function ConsultationPage() {
                         placeholder="Or type allergen (e.g. Penicillin)"
                         value={allergySubstance}
                         onChange={(event) => setAllergySubstance(event.target.value)}
+                        className="h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                       />
                     </div>
 
@@ -1845,10 +1910,10 @@ export function ConsultationPage() {
                             key={rxn}
                             type="button"
                             onClick={() => setAllergyReaction(rxn)}
-                            className={`rounded border px-2 py-0.5 text-[11px] transition-colors ${
+                            className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
                               allergyReaction === rxn
-                                ? 'border-primary bg-primary/10 font-semibold text-primary'
-                                : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                                ? 'border-[var(--doctor-accent,#2563EB)] bg-[var(--doctor-accent,#2563EB)] font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]'
+                                : 'border-white/80 bg-white/70 text-muted-foreground hover:bg-white/95 hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]'
                             }`}
                           >
                             {rxn}
@@ -1860,6 +1925,7 @@ export function ConsultationPage() {
                         placeholder="e.g. Rash, swelling"
                         value={allergyReaction}
                         onChange={(event) => setAllergyReaction(event.target.value)}
+                        className="h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]"
                       />
                     </div>
 
@@ -1872,7 +1938,11 @@ export function ConsultationPage() {
                             type="button"
                             size="sm"
                             variant={allergySeverity === sev.value ? 'default' : 'outline'}
-                            className="h-8 text-xs"
+                            className={
+                              allergySeverity === sev.value
+                                ? 'h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
+                                : 'h-8 cursor-pointer rounded-full border-white/80 bg-white/70 text-xs hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.06]'
+                            }
                             onClick={() =>
                               setAllergySeverity((prev) => (prev === sev.value ? '' : sev.value))
                             }
@@ -1885,8 +1955,7 @@ export function ConsultationPage() {
 
                     <Button
                       type="button"
-                      variant="secondary"
-                      className="w-full"
+                      className="h-9 w-full cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                       disabled={busy || allergySubstance.trim() === ''}
                       onClick={() => void addAllergy()}
                     >
@@ -1899,7 +1968,7 @@ export function ConsultationPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="w-full"
+                    className="h-9 w-full cursor-pointer rounded-full border-white/80 bg-white/75 text-xs font-medium backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.08]"
                     disabled={busy}
                     onClick={() => setShowAddAllergy(true)}
                   >
@@ -1924,9 +1993,14 @@ export function ConsultationPage() {
             }}
           />
 
-          <Card>
+          <Card className={LIQUID_GLASS_CARD}>
             <CardHeader>
-              <CardTitle>Vitals</CardTitle>
+              <div className="flex items-center gap-2.5">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Activity className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                </div>
+                <CardTitle>Vitals</CardTitle>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {latestVitals ? (
@@ -1954,22 +2028,27 @@ export function ConsultationPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="systolic">Systolic</Label>
-                      <Input id="systolic" className="mt-1.5" inputMode="numeric" placeholder="120" value={systolic} onChange={(event) => { setSystolic(event.target.value); setVitalsDirty(true); }} />
+                      <Input id="systolic" className="mt-1.5 h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]" inputMode="numeric" placeholder="120" value={systolic} onChange={(event) => { setSystolic(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="diastolic">Diastolic</Label>
-                      <Input id="diastolic" className="mt-1.5" inputMode="numeric" placeholder="80" value={diastolic} onChange={(event) => { setDiastolic(event.target.value); setVitalsDirty(true); }} />
+                      <Input id="diastolic" className="mt-1.5 h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]" inputMode="numeric" placeholder="80" value={diastolic} onChange={(event) => { setDiastolic(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="pulse">Pulse</Label>
-                      <Input id="pulse" className="mt-1.5" inputMode="numeric" placeholder="72" value={pulse} onChange={(event) => { setPulse(event.target.value); setVitalsDirty(true); }} />
+                      <Input id="pulse" className="mt-1.5 h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]" inputMode="numeric" placeholder="72" value={pulse} onChange={(event) => { setPulse(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="temperature">Temp °C</Label>
-                      <Input id="temperature" className="mt-1.5" inputMode="decimal" placeholder="36.8" value={temperature} onChange={(event) => { setTemperature(event.target.value); setVitalsDirty(true); }} />
+                      <Input id="temperature" className="mt-1.5 h-9 rounded-full border-white/75 bg-white/65 px-3.5 text-xs dark:border-white/12 dark:bg-white/[0.06]" inputMode="decimal" placeholder="36.8" value={temperature} onChange={(event) => { setTemperature(event.target.value); setVitalsDirty(true); }} />
                     </div>
                   </div>
-                  <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveVitals()}>
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void saveVitals()}
+                    className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
+                  >
                     Save vitals
                   </Button>
                 </>

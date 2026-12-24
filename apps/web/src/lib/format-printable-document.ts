@@ -520,3 +520,331 @@ export function formatPrintableBillingHtml(
     return rawHtml;
   }
 }
+
+export function formatPrintablePrescriptionHtml(rawHtml: string): string {
+  try {
+    const doc = new DOMParser().parseFromString(rawHtml, 'text/html');
+    const sheet = doc.querySelector('.sheet');
+    if (!sheet) return rawHtml;
+
+    const clinicName = sheet.querySelector('h1')?.textContent?.trim() || 'HelloDoc Clinic';
+    const isDraft = Boolean(sheet.querySelector('.draft'));
+
+    const metaParagraphs = Array.from(sheet.querySelectorAll('p.meta')).map(
+      (p) => p.textContent?.trim() ?? '',
+    );
+    const patientRaw =
+      metaParagraphs.find((t) => t.startsWith('Patient:'))?.replace(/^Patient:\s*/i, '') ?? '—';
+    const prescriberRaw =
+      metaParagraphs.find((t) => t.startsWith('Prescriber:'))?.replace(/^Prescriber:\s*/i, '') ??
+      '—';
+    const statusRaw =
+      metaParagraphs.find((t) => t.startsWith('Status:'))?.replace(/^Status:\s*/i, '') ?? '—';
+
+    const statusParts = statusRaw.split('·').map((s) => s.trim());
+    const statusLabel = statusParts[0] || 'SIGNED';
+    const rawDateStr = statusParts.slice(1).join(' · ');
+    const parsedDate = rawDateStr ? new Date(rawDateStr) : null;
+    const formattedDate =
+      parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? parsedDate.toLocaleString('en-GB', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : rawDateStr || '—';
+
+    const rows = Array.from(sheet.querySelectorAll('tbody tr')).map((tr, idx) => {
+      const cells = Array.from(tr.querySelectorAll('td')).map((td) => td.textContent?.trim() ?? '');
+      return {
+        num: cells[0] || String(idx + 1),
+        medicine: cells[1] || '—',
+        strength: cells[2] || '—',
+        dose: cells[3] || '—',
+        frequency: cells[4] || '—',
+        duration: cells[5] || '—',
+        instructions: cells[6] || '—',
+      };
+    });
+
+    const notesParagraph = Array.from(sheet.querySelectorAll('p')).find((p) =>
+      p.textContent?.trim().startsWith('Additional notes:'),
+    );
+    const additionalNotes = notesParagraph
+      ? notesParagraph.textContent?.trim().replace(/^Additional notes:\s*/i, '') ?? ''
+      : '';
+
+    const footerNote =
+      sheet.querySelector('p.footer')?.textContent?.trim() ||
+      'This document is an authenticated clinic record, not a qualified digital signature.';
+
+    const rowsHtml =
+      rows.length > 0
+        ? rows
+            .map(
+              (r) => `
+              <tr>
+                <td class="col-num-idx">${escapeHtml(r.num)}</td>
+                <td class="col-med">
+                  <div class="med-name">${escapeHtml(r.medicine)}</div>
+                  ${r.strength && r.strength !== '—' ? `<div class="med-strength">${escapeHtml(r.strength)}</div>` : ''}
+                </td>
+                <td>${escapeHtml(r.dose)}</td>
+                <td>${escapeHtml(r.frequency)}</td>
+                <td>${escapeHtml(r.duration)}</td>
+                <td>${escapeHtml(r.instructions)}</td>
+              </tr>`,
+            )
+            .join('')
+        : `<tr><td colspan="6" class="empty-row">No medicines prescribed</td></tr>`;
+
+    return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PRESCRIPTION — ${escapeHtml(clinicName)}</title>
+  <style>
+    @page { size: A4; margin: 0; background: #f8f5ef; }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: #f8f5ef;
+      color: #322c24;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body { padding: 20px; }
+    .sheet {
+      position: relative;
+      max-width: 740px;
+      margin: 0 auto;
+      background: #f8f5ef;
+      padding: 40px 44px 36px;
+    }
+    .watermark {
+      position: fixed;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-24deg);
+      font-size: 82px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: rgba(185, 28, 28, 0.1);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .doc-heading {
+      margin: 0 0 28px;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #332c22;
+      line-height: 1;
+    }
+    .meta-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      margin-bottom: 34px;
+    }
+    .meta-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      color: #332c22;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .meta-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #332c22;
+      margin-bottom: 2px;
+    }
+    .meta-muted {
+      font-size: 12px;
+      color: #6b6357;
+    }
+    .meta-right {
+      text-align: right;
+      min-width: 200px;
+    }
+    .meta-right-block { margin-bottom: 10px; }
+    .meta-right-label { font-size: 11px; color: #6b6357; }
+    .meta-right-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #332c22;
+      font-variant-numeric: tabular-nums;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 22px;
+    }
+    thead th {
+      padding: 10px 6px;
+      border-bottom: 1.5px solid #d9d0c1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #332c22;
+      text-align: left;
+    }
+    thead th.col-num-idx { width: 32px; text-align: center; }
+    tbody td {
+      padding: 13px 6px;
+      border-bottom: 1px solid #e6dfd3;
+      vertical-align: top;
+      color: #4f473d;
+      font-size: 12.5px;
+    }
+    tbody td.col-num-idx {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: #6b6357;
+    }
+    .med-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #332c22;
+    }
+    .med-strength {
+      font-size: 11.5px;
+      color: #6b6357;
+      margin-top: 2px;
+    }
+    .empty-row {
+      text-align: center;
+      color: #6b6357;
+      padding: 20px 6px;
+    }
+    .notes-box {
+      margin-top: 8px;
+      margin-bottom: 28px;
+      padding-top: 12px;
+      border-top: 1px solid #e6dfd3;
+    }
+    .notes-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #332c22;
+      margin-bottom: 4px;
+    }
+    .notes-text {
+      font-size: 12.5px;
+      color: #4f473d;
+    }
+    .thank-you {
+      margin: 18px 0 28px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 38px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      color: #332c22;
+      line-height: 1.05;
+      text-transform: lowercase;
+    }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #dfd7c9;
+      font-size: 11.5px;
+      color: #6b6357;
+    }
+    .footer-brand {
+      font-weight: 700;
+      color: #332c22;
+      margin-bottom: 2px;
+    }
+    .footer-right {
+      text-align: right;
+      max-width: 340px;
+    }
+    @media print {
+      body { padding: 0; background: #f8f5ef; }
+      .sheet { max-width: none; width: 100%; padding: 18mm 18mm 14mm; background: #f8f5ef; }
+    }
+  </style>
+</head>
+<body>
+  ${isDraft ? '<div class="watermark">DRAFT</div>' : ''}
+  <div class="sheet">
+    <h1 class="doc-heading">PRESCRIPTION</h1>
+
+    <div class="meta-grid">
+      <div>
+        <div class="meta-kicker">Patient</div>
+        <div class="meta-name">${escapeHtml(patientRaw)}</div>
+        <div class="meta-kicker" style="margin-top: 12px;">Prescriber</div>
+        <div class="meta-muted">${escapeHtml(prescriberRaw)}</div>
+      </div>
+
+      <div class="meta-right">
+        <div class="meta-right-block">
+          <div class="meta-right-label">Status</div>
+          <div class="meta-right-val">${escapeHtml(statusLabel)}</div>
+        </div>
+        <div class="meta-right-block">
+          <div class="meta-right-label">Issued</div>
+          <div class="meta-right-val">${escapeHtml(formattedDate)}</div>
+        </div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-num-idx">#</th>
+          <th>Medicine</th>
+          <th>Dose</th>
+          <th>Frequency</th>
+          <th>Duration</th>
+          <th>Instructions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+      </tbody>
+    </table>
+
+    ${
+      additionalNotes
+        ? `<div class="notes-box">
+             <div class="notes-kicker">Additional Notes</div>
+             <div class="notes-text">${escapeHtml(additionalNotes)}</div>
+           </div>`
+        : ''
+    }
+
+    <div class="thank-you">get well soon</div>
+
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">${escapeHtml(clinicName)}</div>
+        <div>HelloDoc Clinic Platform</div>
+      </div>
+      <div class="footer-right">
+        <div>${escapeHtml(footerNote)}</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+  } catch {
+    return rawHtml;
+  }
+}

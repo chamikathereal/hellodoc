@@ -1,3 +1,5 @@
+import { formatPrintablePrescriptionHtml } from '@/lib/format-printable-document';
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api';
 
 let csrfToken: string | null = null;
@@ -142,6 +144,9 @@ export async function openProtectedDocument(
   options: { autoPrint?: boolean } = {},
 ) {
   let html = await fetchProtectedDocumentHtml(path);
+  if (path.includes('/prescriptions/')) {
+    html = formatPrintablePrescriptionHtml(html);
+  }
   if (options.autoPrint) {
     const printScript =
       "<script>window.addEventListener('load',function(){window.focus();setTimeout(function(){window.print();},250);});</script>";

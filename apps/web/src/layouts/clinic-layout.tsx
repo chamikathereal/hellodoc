@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { AppSidebar } from '@/components/app-sidebar';
@@ -18,6 +18,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from '@/components/ui/sidebar';
+import { useDoctorTheme } from '@/features/doctor/doctor-theme';
 import { api } from '@/lib/api';
 import { useClinicAuth } from '@/lib/auth';
 
@@ -206,6 +207,8 @@ function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
 
 export function ClinicLayout({ title }: { title?: string }) {
   const { user, loading } = useClinicAuth();
+  const { theme: doctorTheme } = useDoctorTheme();
+  const isDoctor = user?.role === 'clinic_doctor';
   const location = useLocation();
   const navigate = useNavigate();
   const [clinicName, setClinicName] = useState<string | null>(null);
@@ -256,22 +259,66 @@ export function ClinicLayout({ title }: { title?: string }) {
     return <Navigate to="/change-password" replace />;
   }
 
+  const doctorStyle: CSSProperties | undefined = isDoctor
+    ? ({
+        '--doctor-accent': doctorTheme.accent,
+        '--doctor-accent-hover': doctorTheme.accentHover,
+        '--doctor-accent-fg': doctorTheme.accentForeground,
+        '--doctor-accent-soft': doctorTheme.accentSoft,
+        '--doctor-hero-bg': doctorTheme.heroGradient,
+        '--doctor-hero-fg': doctorTheme.heroForeground,
+        '--doctor-hero-shadow': doctorTheme.heroShadow,
+      } as CSSProperties)
+    : undefined;
+
   return (
+    <div style={doctorStyle} className="contents">
     <SidebarProvider>
       <AppSidebar clinicName={clinicName} />
       {/* min-w-0: wide tables scroll inside their own container instead of widening the page on tablets. */}
       <SidebarInset className="relative min-w-0 bg-background">
-        {location.pathname === '/dashboard' ? (
+        {location.pathname === '/dashboard' ||
+        location.pathname === '/doctor/worklist' ||
+        location.pathname === '/doctor/calendar' ||
+        location.pathname.startsWith('/consultations/') ||
+        (isDoctor && location.pathname.startsWith('/patients/')) ? (
           <div
             aria-hidden="true"
             className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
           >
-            <div className="absolute -top-20 -right-20 h-[540px] w-[540px] rounded-full bg-sky-300/35 blur-3xl dark:bg-sky-500/20" />
-            <div className="absolute -right-16 -bottom-24 h-[620px] w-[660px] rounded-full bg-blue-500/25 blur-3xl dark:bg-blue-600/22" />
-            <div className="absolute top-1/3 right-[12%] h-[420px] w-[420px] rounded-full bg-blue-300/25 blur-3xl dark:bg-indigo-500/15" />
+            <div
+              className="absolute -top-20 -right-20 h-[540px] w-[540px] rounded-full blur-3xl transition-colors duration-300"
+              style={{
+                backgroundColor: isDoctor ? doctorTheme.glowTopRight : 'rgba(125, 211, 252, 0.35)',
+              }}
+            />
+            <div
+              className="absolute -right-16 -bottom-24 h-[620px] w-[660px] rounded-full blur-3xl transition-colors duration-300"
+              style={{
+                backgroundColor: isDoctor ? doctorTheme.glowBottomRight : 'rgba(59, 130, 246, 0.25)',
+              }}
+            />
+            <div
+              className="absolute top-1/3 right-[12%] h-[420px] w-[420px] rounded-full blur-3xl transition-colors duration-300"
+              style={{
+                backgroundColor: isDoctor ? doctorTheme.glowMid : 'rgba(147, 197, 253, 0.25)',
+              }}
+            />
+            {isDoctor ? (
+              <div
+                className="absolute -bottom-24 -left-20 h-[360px] w-[380px] rounded-full blur-3xl transition-colors duration-300"
+                style={{ backgroundColor: doctorTheme.glowBottomLeft }}
+              />
+            ) : null}
           </div>
         ) : null}
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/75 bg-white/52 px-4 backdrop-blur-xl md:px-6 dark:border-white/12 dark:bg-slate-900/45">
+        <header
+          className={
+            user?.role === 'clinic_doctor'
+              ? 'sticky top-3 z-20 mx-4 mt-2.5 flex h-13 shrink-0 items-center gap-2 rounded-full border border-white/80 bg-white/60 px-4 shadow-[0_8px_28px_rgba(15,23,42,0.05)] backdrop-blur-xl md:mx-6 lg:mx-8 dark:border-white/15 dark:bg-slate-900/55'
+              : 'sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-white/75 bg-white/52 px-4 backdrop-blur-xl md:px-6 dark:border-white/12 dark:bg-slate-900/45'
+          }
+        >
           <SidebarTrigger className="-ml-1" />
           {showBack ? (
             <Button
@@ -286,7 +333,9 @@ export function ClinicLayout({ title }: { title?: string }) {
               <ArrowLeft className="size-4" />
             </Button>
           ) : null}
-          <Separator orientation="vertical" className="mr-1 h-4" />
+          {user?.role !== 'clinic_doctor' ? (
+            <Separator orientation="vertical" className="mr-1 h-4" />
+          ) : null}
           <Breadcrumb className="min-w-0">
             <BreadcrumbList className="flex-nowrap">
               {crumbs.map((crumb, idx) => {
@@ -334,5 +383,6 @@ export function ClinicLayout({ title }: { title?: string }) {
         </main>
       </SidebarInset>
     </SidebarProvider>
+    </div>
   );
 }

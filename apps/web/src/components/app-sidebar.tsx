@@ -8,6 +8,7 @@ import {
   CalendarCheck2,
   CalendarClock,
   CalendarDays,
+  Check,
   ChevronRight,
   ChevronsUpDown,
   ClipboardList,
@@ -23,6 +24,8 @@ import {
   Tag,
   Users,
 } from 'lucide-react';
+import { HelloDocPatternOverlay } from '@/components/hellodoc-pattern-overlay';
+import { DOCTOR_THEME_LIST, useDoctorTheme } from '@/features/doctor/doctor-theme';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   Collapsible,
@@ -185,13 +188,36 @@ export function AppSidebar({ clinicName }: { clinicName?: string | null }) {
     prevPathRef.current = location.pathname;
   }, [location.pathname]);
 
+  const isDoctor = user?.role === 'clinic_doctor';
+  const { themeId: doctorThemeId, theme: doctorTheme, setDoctorTheme } = useDoctorTheme();
+
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-14 justify-center border-b border-sidebar-border/60 px-2">
+    <Sidebar
+      collapsible="icon"
+      variant={isDoctor ? 'floating' : 'sidebar'}
+      className={
+        isDoctor
+          ? '[&_[data-slot=sidebar-inner]]:rounded-3xl [&_[data-slot=sidebar-inner]]:border-white/80 [&_[data-slot=sidebar-inner]]:bg-white/60 [&_[data-slot=sidebar-inner]]:backdrop-blur-xl [&_[data-slot=sidebar-inner]]:shadow-[0_8px_32px_rgba(15,23,42,0.06)] dark:[&_[data-slot=sidebar-inner]]:border-white/15 dark:[&_[data-slot=sidebar-inner]]:bg-slate-900/55'
+          : undefined
+      }
+    >
+      <SidebarHeader
+        className={
+          isDoctor
+            ? 'h-14 justify-center px-2'
+            : 'h-14 justify-center border-b border-sidebar-border/60 px-2'
+        }
+      >
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" className="pointer-events-none">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+              <div
+                className={
+                  isDoctor
+                    ? 'flex size-8 shrink-0 items-center justify-center rounded-xl bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] shadow-xs transition-colors'
+                    : 'flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs'
+                }
+              >
                 <HeartPulse className="size-4" />
               </div>
               <div className="grid flex-1 text-left text-sm leading-tight">
@@ -217,7 +243,20 @@ export function AppSidebar({ clinicName }: { clinicName?: string | null }) {
                 return (
                   <SidebarMenuItem key={item.title}>
                     {item.enabled ? (
-                      <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={active}
+                        tooltip={item.title}
+                        className={isDoctor ? 'rounded-full' : undefined}
+                        style={
+                          isDoctor && active
+                            ? {
+                                backgroundColor: doctorTheme.accent,
+                                color: doctorTheme.accentForeground,
+                              }
+                            : undefined
+                        }
+                      >
                         <Link to={item.to}>
                           <item.icon />
                           <span>{item.title}</span>
@@ -360,37 +399,78 @@ export function AppSidebar({ clinicName }: { clinicName?: string | null }) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border/60 p-2">
+      <SidebarFooter className={isDoctor ? 'p-2' : 'border-t border-sidebar-border/60 p-2'}>
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  className={
+                    isDoctor
+                      ? 'relative cursor-pointer overflow-hidden rounded-full border border-white/80 bg-white/65 px-2.5 shadow-2xs transition-colors hover:bg-white/90 data-[state=open]:bg-white/90 dark:border-white/15 dark:bg-white/[0.06] dark:hover:bg-white/[0.12]'
+                      : 'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+                  }
                 >
-                  <Avatar className="size-8 rounded-lg">
-                    <AvatarFallback className="rounded-lg bg-primary/12 font-semibold text-primary">
+                  {isDoctor ? <HelloDocPatternOverlay /> : null}
+                  <Avatar
+                    className={
+                      isDoctor
+                        ? 'relative z-10 size-8 rounded-full'
+                        : 'size-8 rounded-lg'
+                    }
+                  >
+                    <AvatarFallback
+                      className={
+                        isDoctor
+                          ? 'rounded-full bg-[var(--doctor-accent,#2563EB)] font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]'
+                          : 'rounded-lg bg-primary/12 font-semibold text-primary'
+                      }
+                      style={
+                        isDoctor
+                          ? { backgroundColor: doctorTheme.accent, color: doctorTheme.accentForeground }
+                          : undefined
+                      }
+                    >
                       {initials(user?.name ?? 'U')}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
+                  <div className="relative z-10 grid flex-1 text-left text-sm leading-tight">
                     <span className="truncate font-medium">{user?.name}</span>
                     <span className="truncate text-xs text-muted-foreground">{user?.email}</span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+                  {isDoctor ? (
+                    <Settings className="relative z-10 ml-auto size-4 text-muted-foreground" />
+                  ) : (
+                    <ChevronsUpDown className="ml-auto size-4 text-muted-foreground" />
+                  )}
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+                className={
+                  isDoctor
+                    ? 'w-[--radix-dropdown-menu-trigger-width] min-w-60 rounded-3xl border border-white/80 bg-white/85 p-2 shadow-[0_16px_44px_rgba(15,23,42,0.14)] backdrop-blur-2xl dark:border-white/15 dark:bg-slate-900/85'
+                    : 'w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg'
+                }
                 side="bottom"
                 align="end"
                 sideOffset={4}
               >
                 <DropdownMenuLabel className="p-0 font-normal">
                   <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                    <Avatar className="size-8 rounded-lg">
-                      <AvatarFallback className="rounded-lg bg-primary/12 font-semibold text-primary">
+                    <Avatar className={isDoctor ? 'size-8 rounded-full' : 'size-8 rounded-lg'}>
+                      <AvatarFallback
+                        className={
+                          isDoctor
+                            ? 'rounded-full bg-[var(--doctor-accent,#2563EB)] font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]'
+                            : 'rounded-lg bg-primary/12 font-semibold text-primary'
+                        }
+                        style={
+                          isDoctor
+                            ? { backgroundColor: doctorTheme.accent, color: doctorTheme.accentForeground }
+                            : undefined
+                        }
+                      >
                         {initials(user?.name ?? 'U')}
                       </AvatarFallback>
                     </Avatar>
@@ -400,9 +480,53 @@ export function AppSidebar({ clinicName }: { clinicName?: string | null }) {
                     </div>
                   </div>
                 </DropdownMenuLabel>
+                {isDoctor ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <div className="px-2 py-2">
+                      <div className="mb-2 flex items-center justify-between text-[11px]">
+                        <span className="font-semibold uppercase tracking-wider text-muted-foreground">
+                          Color Theme
+                        </span>
+                        <span className="font-medium text-foreground">{doctorTheme.label}</span>
+                      </div>
+                      <div className="grid grid-cols-4 gap-2">
+                        {DOCTOR_THEME_LIST.map((opt) => {
+                          const selected = opt.id === doctorThemeId;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              title={opt.label}
+                              aria-label={opt.label}
+                              onClick={() => setDoctorTheme(opt.id)}
+                              className={
+                                selected
+                                  ? 'flex h-8 w-full cursor-pointer items-center justify-center rounded-full border border-black/15 ring-2 ring-foreground/25 ring-offset-2 ring-offset-background transition-transform dark:border-white/20 dark:ring-white/40'
+                                  : 'flex h-8 w-full cursor-pointer items-center justify-center rounded-full border border-black/10 opacity-85 transition-all hover:scale-105 hover:opacity-100 dark:border-white/15'
+                              }
+                              style={{ backgroundColor: opt.swatch }}
+                            >
+                              {selected ? (
+                                <Check
+                                  className="size-3.5"
+                                  style={{ color: opt.accentForeground }}
+                                />
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </>
+                ) : null}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
-                  className="text-destructive focus:text-destructive"
+                  className={
+                    isDoctor
+                      ? 'cursor-pointer rounded-full px-3 text-destructive focus:text-destructive'
+                      : 'text-destructive focus:text-destructive'
+                  }
                   onClick={async () => {
                     await logout();
                     navigate('/login', { replace: true });

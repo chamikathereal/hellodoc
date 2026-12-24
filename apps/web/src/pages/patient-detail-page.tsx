@@ -31,12 +31,21 @@ import {
 } from 'lucide-react';
 import { AppointmentBookingDialog } from '@/components/appointment-booking-dialog';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
+import { HelloDocPatternOverlay } from '@/components/hellodoc-pattern-overlay';
 import { PatientAvatar } from '@/components/patient-avatar';
 import { PatientFormDialog } from '@/components/patient-form-dialog';
 import type { LabOrder, LabOrdersResponse } from '@/features/lab/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '@/features/dashboard/glass';
 import {
   Dialog,
   DialogContent,
@@ -521,10 +530,10 @@ export function PatientDetailPage() {
 
       {/* Registry Tabs */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="flex flex-wrap h-auto gap-1 p-1 bg-muted/60">
+        <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="overview"
-            className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <User className="size-3.5" /> Overview
           </TabsTrigger>
@@ -532,20 +541,20 @@ export function PatientDetailPage() {
           {!isDoctor ? (
             <TabsTrigger
               value="visits"
-              className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
             >
               <Calendar className="size-3.5" /> Visits ({appointments.length})
             </TabsTrigger>
           ) : null}
           <TabsTrigger
             value="medical"
-            className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <Stethoscope className="size-3.5" /> Medical History
           </TabsTrigger>
           <TabsTrigger
             value="lab"
-            className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <FlaskConical className="size-3.5" /> Lab History ({labOrders.length})
           </TabsTrigger>
@@ -553,19 +562,19 @@ export function PatientDetailPage() {
             <>
               <TabsTrigger
                 value="billing"
-                className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <Receipt className="size-3.5" /> Invoices ({invoices.length})
               </TabsTrigger>
               <TabsTrigger
                 value="sms"
-                className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <MessageSquare className="size-3.5" /> SMS Logs ({sms.length})
               </TabsTrigger>
               <TabsTrigger
                 value="audit"
-                className="gap-1.5 text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <Shield className="size-3.5" /> Audit Trail
               </TabsTrigger>
@@ -576,11 +585,12 @@ export function PatientDetailPage() {
         {/* TAB 1: OVERVIEW */}
         <TabsContent value="overview" className="space-y-4">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <Card className="flex h-full flex-col">
-              <CardHeader className="pb-2">
+            <Card className={`relative flex h-full flex-col overflow-hidden ${LIQUID_GLASS_CARD}`}>
+              <HelloDocPatternOverlay />
+              <CardHeader className="relative z-10 pb-2">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <User className="size-4" />
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <User className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                   </div>
                   <div>
                     <CardTitle className="text-base">Personal details</CardTitle>
@@ -588,7 +598,7 @@ export function PatientDetailPage() {
                   </div>
                 </div>
               </CardHeader>
-              <CardContent className="flex flex-1 flex-col">
+              <CardContent className="relative z-10 flex flex-1 flex-col">
                 <dl className="flex flex-1 flex-col justify-between py-1">
                   <DetailRow label="Full name" value={patient.fullName} icon={<User className="size-4" />} />
                   <DetailRow
@@ -596,7 +606,11 @@ export function PatientDetailPage() {
                     value={patient.preferredName ?? '—'}
                     icon={<IdCard className="size-4" />}
                   />
-                  <DetailRow label="Age / DOB" value={displayPatientAge(patient)} icon={<Calendar className="size-4" />} />
+                  <DetailRow
+                    label="Age / DOB"
+                    value={displayPatientAge(patient, { dobMonthFormat: isDoctor ? 'short' : 'numeric' })}
+                    icon={<Calendar className="size-4" />}
+                  />
                   <DetailRow label="Sex" value={patient.sex ?? '—'} icon={<Users className="size-4" />} />
                   <DetailRow label="Address" value={patient.address ?? '—'} icon={<MapPin className="size-4" />} />
                 </dl>
@@ -604,11 +618,11 @@ export function PatientDetailPage() {
             </Card>
 
             <div className="space-y-4">
-              <Card>
+              <Card className={LIQUID_GLASS_CARD}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Phone className="size-4" />
+                    <div className={GLASS_ICON_CIRCLE}>
+                      <Phone className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                     </div>
                     <div>
                       <CardTitle className="text-base">Contact information</CardTitle>
@@ -618,7 +632,13 @@ export function PatientDetailPage() {
                 </CardHeader>
                 <CardContent className="space-y-2.5">
                   {patient.contacts.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-border bg-muted/30 px-3 py-3 text-sm text-muted-foreground">
+                    <div
+                      className={
+                        isDoctor
+                          ? 'rounded-2xl border border-dashed border-white/60 bg-white/30 px-4 py-3 text-sm text-muted-foreground dark:border-white/15 dark:bg-slate-800/25'
+                          : 'rounded-lg border border-dashed border-border bg-muted/30 px-3 py-3 text-sm text-muted-foreground'
+                      }
+                    >
                       No phone on file.
                       {patient.contactExceptionReason
                         ? ` Exception: ${patient.contactExceptionReason}`
@@ -628,16 +648,30 @@ export function PatientDetailPage() {
                     patient.contacts.map((c) => (
                       <div
                         key={c.id}
-                        className="rounded-xl border border-border bg-muted/20 px-3.5 py-2.5"
+                        className={
+                          isDoctor
+                            ? 'rounded-2xl border border-white/60 bg-white/40 px-4 py-3 backdrop-blur-sm dark:border-white/10 dark:bg-slate-800/35'
+                            : 'rounded-xl border border-border bg-muted/20 px-3.5 py-2.5'
+                        }
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
-                            <Badge tone={c.isPrimary ? 'active' : 'default'} className="gap-1">
+                            <Badge
+                              tone={c.isPrimary ? 'active' : 'default'}
+                              className={isDoctor ? 'gap-1.5 rounded-full px-2.5 py-0.5' : 'gap-1'}
+                            >
                               <Phone className="size-3" />
                               {c.contactType}
                             </Badge>
                             {c.isPrimary ? (
-                              <Badge tone="default" className="rounded-md">
+                              <Badge
+                                tone="default"
+                                className={
+                                  isDoctor
+                                    ? 'rounded-full border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-2.5 py-0.5 text-[var(--doctor-accent,#2563EB)]'
+                                    : 'rounded-md'
+                                }
+                              >
                                 Primary
                               </Badge>
                             ) : null}
@@ -659,11 +693,11 @@ export function PatientDetailPage() {
               </Card>
 
               {!isDoctor ? (
-                <Card>
+                <Card className={LIQUID_GLASS_CARD}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <FileText className="size-4" />
+                      <div className={GLASS_ICON_CIRCLE}>
+                        <FileText className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                       </div>
                       <div>
                         <CardTitle className="text-base">Administrative details</CardTitle>
@@ -708,12 +742,12 @@ export function PatientDetailPage() {
           </div>
 
           {!isDoctor ? (
-            <Card>
+            <Card className={LIQUID_GLASS_CARD}>
               <CardHeader className="pb-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                      <Users className="size-4" />
+                    <div className={GLASS_ICON_CIRCLE}>
+                      <Users className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                     </div>
                     <div>
                       <CardTitle className="text-base">Related patients</CardTitle>
@@ -916,15 +950,15 @@ export function PatientDetailPage() {
 
           {/* 4 Summary Stat Cards */}
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <Card className="bg-sky-500/[0.03]">
+            <Card className={LIQUID_GLASS_CARD}>
               <CardContent className="flex items-center gap-3.5 py-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                  <Calendar className="size-5" />
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Clinical Consultations</p>
                   <div className="flex items-baseline gap-1.5">
-                    <p className="text-xl font-bold text-foreground">{medicalStats.totalVisits}</p>
+                    <p className="text-xl font-bold text-foreground tabular-nums">{medicalStats.totalVisits}</p>
                     {!isDoctor && appointments.length > medicalStats.totalVisits ? (
                       <span className="text-xs text-muted-foreground">
                         of {appointments.length} visits
@@ -934,32 +968,32 @@ export function PatientDetailPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-emerald-500/[0.03]">
+            <Card className={LIQUID_GLASS_CARD}>
               <CardContent className="flex items-center gap-3.5 py-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
-                  <Pill className="size-5" />
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Pill className="size-4 text-emerald-600 dark:text-emerald-300" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Prescriptions</p>
-                  <p className="text-xl font-bold text-foreground">{medicalStats.prescriptions}</p>
+                  <p className="text-xl font-bold text-foreground tabular-nums">{medicalStats.prescriptions}</p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-violet-500/[0.03]">
+            <Card className={LIQUID_GLASS_CARD}>
               <CardContent className="flex items-center gap-3.5 py-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-300">
-                  <FileText className="size-5" />
+                <div className={GLASS_ICON_CIRCLE}>
+                  <FileText className="size-4 text-violet-600 dark:text-violet-300" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">With Clinical Notes</p>
-                  <p className="text-xl font-bold text-foreground">{medicalStats.withNotes}</p>
+                  <p className="text-xl font-bold text-foreground tabular-nums">{medicalStats.withNotes}</p>
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-amber-500/[0.04]">
+            <Card className={LIQUID_GLASS_CARD}>
               <CardContent className="flex items-center gap-3.5 py-4">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                  <ShieldAlert className="size-5" />
+                <div className={GLASS_ICON_CIRCLE}>
+                  <ShieldAlert className="size-4 text-amber-600 dark:text-amber-300" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Allergies</p>
@@ -978,44 +1012,54 @@ export function PatientDetailPage() {
           {/* Master-Detail Visit History */}
           <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
             {/* Left Sidebar: Visit History List */}
-            <Card className="flex flex-col">
+            <Card className={`flex flex-col ${LIQUID_GLASS_CARD}`}>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">Visit History</CardTitle>
                 <CardDescription>All consultation records for this patient.</CardDescription>
                 <div className="mt-2 space-y-2">
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={medSearch}
                       onChange={(e) => setMedSearch(e.target.value)}
                       placeholder="Search by queue #, notes, or ref..."
-                      className="pl-8 text-xs sm:text-sm"
+                      className="h-9 rounded-full border-white/75 bg-white/65 pl-9 text-xs backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.06]"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <select
-                      aria-label="Filter by time"
+                    <Select
                       value={medTimeFilter}
-                      onChange={(e) => setMedTimeFilter(e.target.value as 'ALL' | '30D' | '6M')}
-                      className="h-9 rounded-md border border-input bg-background px-2.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
+                      onValueChange={(v) => setMedTimeFilter(v as 'ALL' | '30D' | '6M')}
                     >
-                      <option value="ALL">All Time</option>
-                      <option value="30D">Last 30 Days</option>
-                      <option value="6M">Last 6 Months</option>
-                    </select>
-                    <select
-                      aria-label="Filter by doctor"
-                      value={medDoctorFilter}
-                      onChange={(e) => setMedDoctorFilter(e.target.value)}
-                      className="h-9 rounded-md border border-input bg-background px-2.5 text-xs text-foreground outline-none focus:ring-2 focus:ring-ring"
-                    >
-                      <option value="ALL">All Doctors</option>
-                      {medicalStats.doctors.map((doc) => (
-                        <option key={doc} value={doc}>
-                          {doc}
-                        </option>
-                      ))}
-                    </select>
+                      <SelectTrigger
+                        aria-label="Filter by time"
+                        className="h-9 w-full cursor-pointer rounded-full border-white/75 bg-white/65 px-3 text-xs backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.06]"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-2xl">
+                        <SelectItem value="ALL">All Time</SelectItem>
+                        <SelectItem value="30D">Last 30 Days</SelectItem>
+                        <SelectItem value="6M">Last 6 Months</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Select value={medDoctorFilter} onValueChange={setMedDoctorFilter}>
+                      <SelectTrigger
+                        aria-label="Filter by doctor"
+                        className="h-9 w-full cursor-pointer rounded-full border-white/75 bg-white/65 px-3 text-xs backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.06]"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-2xl">
+                        <SelectItem value="ALL">All Doctors</SelectItem>
+                        {medicalStats.doctors.map((doc) => (
+                          <SelectItem key={doc} value={doc}>
+                            {doc}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
               </CardHeader>
@@ -1047,12 +1091,17 @@ export function PatientDetailPage() {
                                 }}
                                 className={
                                   isSelected
-                                    ? 'flex w-full items-center gap-3 rounded-xl border border-primary/40 bg-primary/8 px-3 py-2.5 text-left transition-colors'
-                                    : 'flex w-full items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-left transition-colors hover:bg-muted/40'
+                                    ? 'flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-[var(--doctor-accent,#2563EB)]/45 px-3 py-2.5 text-left backdrop-blur-md transition-colors'
+                                    : `${LIQUID_GLASS_SUBCARD} flex w-full cursor-pointer items-center gap-3 px-3 py-2.5 text-left`
+                                }
+                                style={
+                                  isSelected
+                                    ? { backgroundColor: 'var(--doctor-accent-soft, rgba(59, 130, 246, 0.09))' }
+                                    : undefined
                                 }
                               >
-                                <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                                  <Calendar className="size-4" />
+                                <div className={GLASS_ICON_CIRCLE}>
+                                  <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1124,7 +1173,7 @@ export function PatientDetailPage() {
             </Card>
 
             {/* Right Panel: Selected Encounter Details */}
-            <Card>
+            <Card className={LIQUID_GLASS_CARD}>
               {!selectedEncounter ? (
                 <CardContent className="flex min-h-[340px] flex-col items-center justify-center py-12 text-center">
                   <Stethoscope className="size-8 text-muted-foreground/60" />
@@ -1138,8 +1187,8 @@ export function PatientDetailPage() {
                   <CardHeader className="space-y-3 pb-0">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
-                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                          <Calendar className="size-5" />
+                        <div className={GLASS_ICON_CIRCLE}>
+                          <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -1172,11 +1221,11 @@ export function PatientDetailPage() {
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                      <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1">
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 font-medium text-[var(--doctor-accent-fg,#FFFFFF)] shadow-2xs">
                         <User className="size-3.5" /> Doctor: {selectedEncounter.doctor_name}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 font-medium text-[var(--doctor-accent-fg,#FFFFFF)] shadow-2xs">
                         <Clock className="size-3.5" /> Session:{' '}
                         {selectedEncounter.doctor_specialization
                           ? `${selectedEncounter.doctor_specialization} `
@@ -1184,20 +1233,25 @@ export function PatientDetailPage() {
                         ({formatSessionTime(selectedEncounter.session_start_at)} –{' '}
                         {formatSessionTime(selectedEncounter.session_end_at)})
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2.5 py-1">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 font-medium text-[var(--doctor-accent-fg,#FFFFFF)] shadow-2xs">
                         <Calendar className="size-3.5" /> Appointment: {selectedEncounter.appointment_status}
                       </span>
                     </div>
 
                     {/* Sub-tabs */}
-                    <div className="flex flex-wrap gap-1 border-b border-border pt-1">
+                    <div className="flex flex-wrap gap-2 border-b border-border/60 pb-2.5 pt-1">
                       <button
                         type="button"
                         onClick={() => setMedDetailTab('details')}
                         className={
                           medDetailTab === 'details'
-                            ? 'border-b-2 border-primary px-3 py-2 text-xs font-semibold text-primary sm:text-sm'
-                            : 'px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm'
+                            ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--doctor-accent,#1D4ED8)]'
+                            : 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-white/60 hover:text-foreground dark:hover:bg-white/[0.06]'
+                        }
+                        style={
+                          medDetailTab === 'details'
+                            ? { backgroundColor: 'var(--doctor-accent-soft, rgba(37, 99, 235, 0.12))' }
+                            : undefined
                         }
                       >
                         Consultation Details
@@ -1207,8 +1261,13 @@ export function PatientDetailPage() {
                         onClick={() => setMedDetailTab('addenda')}
                         className={
                           medDetailTab === 'addenda'
-                            ? 'border-b-2 border-primary px-3 py-2 text-xs font-semibold text-primary sm:text-sm'
-                            : 'px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm'
+                            ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--doctor-accent,#1D4ED8)]'
+                            : 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-white/60 hover:text-foreground dark:hover:bg-white/[0.06]'
+                        }
+                        style={
+                          medDetailTab === 'addenda'
+                            ? { backgroundColor: 'var(--doctor-accent-soft, rgba(37, 99, 235, 0.12))' }
+                            : undefined
                         }
                       >
                         Follow-up Notes ({selectedEncounter.addenda?.length ?? 0})
@@ -1218,8 +1277,13 @@ export function PatientDetailPage() {
                         onClick={() => setMedDetailTab('background')}
                         className={
                           medDetailTab === 'background'
-                            ? 'border-b-2 border-primary px-3 py-2 text-xs font-semibold text-primary sm:text-sm'
-                            : 'px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground sm:text-sm'
+                            ? 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--doctor-accent,#1D4ED8)]'
+                            : 'cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground hover:bg-white/60 hover:text-foreground dark:hover:bg-white/[0.06]'
+                        }
+                        style={
+                          medDetailTab === 'background'
+                            ? { backgroundColor: 'var(--doctor-accent-soft, rgba(37, 99, 235, 0.12))' }
+                            : undefined
                         }
                       >
                         Background Notes ({clinical?.history?.length ?? 0})
@@ -1303,7 +1367,7 @@ export function PatientDetailPage() {
                             </div>
                           </div>
                         ) : (
-                          <div className="rounded-lg border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
+                          <div className="rounded-2xl border border-dashed border-border/70 bg-white/40 px-4 py-5 text-center text-sm text-muted-foreground dark:bg-white/[0.03]">
                             No clinical notes were recorded for this visit.
                           </div>
                         )}
@@ -1393,7 +1457,12 @@ export function PatientDetailPage() {
                     <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-3">
                       {user?.role === 'clinic_doctor' &&
                       (selectedEncounter.status === 'SIGNED' || selectedEncounter.status === 'DRAFT') ? (
-                        <Button asChild size="sm" variant="outline">
+                        <Button
+                          asChild
+                          size="sm"
+                          variant="outline"
+                          className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.08]"
+                        >
                           <Link to={`/consultations/${selectedEncounter.id}`}>
                             <Eye className="mr-1.5 size-3.5" />
                             Open consultation
@@ -1404,6 +1473,7 @@ export function PatientDetailPage() {
                         <Button
                           type="button"
                           size="sm"
+                          className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                           onClick={() =>
                             void openProtectedDocument(
                               `/clinic/prescriptions/${selectedEncounter.prescription!.id}/print`,
@@ -1434,15 +1504,19 @@ export function PatientDetailPage() {
 
         {/* TAB: LAB HISTORY */}
         <TabsContent value="lab">
-          <Card>
+          <Card className={LIQUID_GLASS_CARD}>
             <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <FlaskConical className="size-4 text-violet-600 dark:text-violet-400" />
-                Lab Services History
-              </CardTitle>
-              <CardDescription>
-                In-house laboratory tests performed and billed for this patient.
-              </CardDescription>
+              <div className="flex items-center gap-2.5">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <FlaskConical className="size-4 text-violet-600 dark:text-violet-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-base">Lab Services History</CardTitle>
+                  <CardDescription>
+                    In-house laboratory tests performed and billed for this patient.
+                  </CardDescription>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="px-0">
               <Table>
@@ -1465,7 +1539,7 @@ export function PatientDetailPage() {
                     </TableRow>
                   ) : (
                     labOrders.map((lo) => (
-                      <TableRow key={lo.id}>
+                      <TableRow key={lo.id} className="border-border/50 transition-colors hover:bg-white/50 dark:hover:bg-white/[0.04]">
                         <TableCell className="font-mono text-xs">{lo.orderNumber}</TableCell>
                         <TableCell>
                           <div className="font-medium text-foreground">{lo.serviceName}</div>

@@ -50,6 +50,7 @@ export function ConfirmActionDialog({
             variant="outline"
             disabled={busy}
             onClick={() => onOpenChange(false)}
+            className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-medium backdrop-blur-md hover:bg-white/95 dark:border-white/15 dark:bg-white/[0.08]"
           >
             {cancelLabel}
           </Button>
@@ -58,6 +59,11 @@ export function ConfirmActionDialog({
             variant={tone === 'destructive' ? 'destructive' : 'default'}
             disabled={busy}
             onClick={() => void onConfirm()}
+            className={
+              tone === 'destructive'
+                ? 'h-9 cursor-pointer rounded-full px-4 text-xs font-semibold shadow-sm'
+                : 'h-9 cursor-pointer rounded-full bg-blue-600 px-4 text-xs font-semibold text-white! shadow-sm hover:bg-blue-700 hover:text-white!'
+            }
           >
             {busy ? 'Processing…' : confirmLabel}
           </Button>
