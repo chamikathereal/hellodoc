@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { CheckCircle2, Clock } from 'lucide-react';
 import { notify } from '@/lib/notify';
 
 type TrackSnapshot = {
@@ -9,7 +10,10 @@ type TrackSnapshot = {
   localDate: string;
   startAt: string;
   endAt: string;
+  timezone?: string;
   sessionStatus: string;
+  doctorArrived?: boolean;
+  doctorArrivedAt?: string | null;
   yourQueueNumber: number;
   yourQueueDisplay: string;
   yourState: string | null;
@@ -20,10 +24,29 @@ type TrackSnapshot = {
   peopleAhead: number | null;
   estimate: {
     available: boolean;
+    minutesLow?: number | null;
+    minutesHigh?: number | null;
+    estimatedAtLow?: string | null;
+    estimatedAtHigh?: string | null;
+    timeLabel?: string | null;
     label: string;
+    reason?: string | null;
   };
   updatedAt: string;
 };
+
+function formatClock(iso: string, timeZone?: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: timeZone ?? 'Asia/Colombo',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    }).format(new Date(iso));
+  } catch {
+    return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+}
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api';
 
@@ -121,6 +144,8 @@ export function PublicTrackPage() {
     );
   }
 
+  const doctorArrived = data.doctorArrived ?? data.sessionStatus === 'OPEN';
+
   return (
     <div className="min-h-screen bg-background px-4 py-8">
       <div className="mx-auto max-w-md space-y-4">
@@ -129,6 +154,31 @@ export function PublicTrackPage() {
           <h1 className="mt-1 text-xl font-semibold text-foreground">{data.clinicName}</h1>
           <p className="text-sm text-muted-foreground">{data.doctorDisplayName}</p>
         </header>
+
+        {doctorArrived ? (
+          <section className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-800 dark:text-emerald-200">
+            <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="text-sm">
+              <p className="font-semibold">Doctor has arrived</p>
+              <p className="text-xs opacity-90">
+                {data.doctorArrivedAt
+                  ? `Arrived at ${formatClock(data.doctorArrivedAt, data.timezone)}`
+                  : 'Consultation session is active'}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <section className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-amber-800 dark:text-amber-200">
+            <Clock className="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div className="text-sm">
+              <p className="font-semibold">Doctor has not arrived yet</p>
+              <p className="text-xs opacity-90">
+                Scheduled start: {formatClock(data.startAt, data.timezone)}. Your estimated time
+                will update as soon as the doctor arrives.
+              </p>
+            </div>
+          </section>
+        )}
 
         <section className="rounded-2xl border border-teal-500/20 bg-card text-card-foreground p-6 text-center shadow-sm">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Your appointment number</p>
@@ -149,10 +199,21 @@ export function PublicTrackPage() {
               </p>
             </div>
             <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Estimated wait</p>
-              <p className="mt-2 text-sm font-medium text-foreground">
-                {data.estimate.available ? data.estimate.label : 'Estimated time currently unavailable'}
-              </p>
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">Estimated time</p>
+              {data.estimate.available ? (
+                <div className="mt-1">
+                  {data.estimate.timeLabel ? (
+                    <p className="text-lg font-semibold text-foreground">
+                      {data.estimate.timeLabel}
+                    </p>
+                  ) : null}
+                  <p className="text-xs text-muted-foreground">{data.estimate.label}</p>
+                </div>
+              ) : (
+                <p className="mt-2 text-sm font-medium text-muted-foreground">
+                  {data.estimate.label || 'Estimated time currently unavailable'}
+                </p>
+              )}
             </div>
           </div>
           {data.peopleAhead != null ? (

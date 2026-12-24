@@ -45,6 +45,15 @@ type BrandRow = {
   items_count?: string;
 };
 
+type StockItemUnitRow = {
+  id: string;
+  stock_item_id: string;
+  unit_name: string;
+  conversion_factor: string;
+  selling_price: string | null;
+  sort_order: number;
+};
+
 type StockItemRow = {
   id: string;
   brand_id: string;
@@ -52,6 +61,8 @@ type StockItemRow = {
   category: StockItemCategory;
   name: string;
   measurement_type: string;
+  pack_unit?: string | null;
+  units_per_pack?: string;
   buying_price: string;
   selling_price: string;
   current_stock: string;
@@ -59,6 +70,9 @@ type StockItemRow = {
   sellable_stock?: string;
   expired_stock?: string;
   nearest_expiry_date?: string | null;
+  nearest_batch_number?: string | null;
+  nearest_batch_qty?: string | null;
+  units?: StockItemUnitRow[];
   active: boolean;
   created_at: Date;
   updated_at: Date;
@@ -77,7 +91,8 @@ type StockBatchRow = {
   remaining_qty: string;
   buying_price: string;
   selling_price: string;
-  status?: 'ACTIVE' | 'DEPLETED' | 'EXPIRED';
+  active?: boolean;
+  status?: 'ACTIVE' | 'INACTIVE' | 'DEPLETED' | 'EXPIRED';
   created_at: Date;
 };
 
@@ -142,6 +157,14 @@ function serializeStockItem(row: StockItemRow) {
     category: row.category ?? 'MEDICINE',
     name: row.name,
     measurementType: row.measurement_type,
+    packUnit: row.pack_unit ?? null,
+    unitsPerPack: Number(row.units_per_pack ?? 1),
+    units: (row.units ?? []).map((u) => ({
+      id: u.id,
+      unitName: u.unit_name,
+      conversionFactor: Number(u.conversion_factor),
+      sellingPrice: u.selling_price !== null && u.selling_price !== undefined ? Number(u.selling_price).toFixed(2) : null,
+    })),
     buyingPrice: Number(row.buying_price).toFixed(2),
     sellingPrice: Number(row.selling_price).toFixed(2),
     currentStock: Number(row.current_stock),
@@ -150,6 +173,8 @@ function serializeStockItem(row: StockItemRow) {
     sellableStock,
     expiredStock: row.expired_stock !== undefined ? Number(row.expired_stock) : 0,
     nearestExpiryDate: row.nearest_expiry_date ?? null,
+    nearestBatchNumber: row.nearest_batch_number ?? null,
+    nearestBatchQty: row.nearest_batch_qty !== undefined && row.nearest_batch_qty !== null ? Number(row.nearest_batch_qty) : null,
     active: row.active,
     createdAt: row.created_at.toISOString(),
     updatedAt: row.updated_at.toISOString(),
@@ -576,25 +601,140 @@ export class InventoryService {
                 sb.name AS brand_name,
                 COALESCE(batch_agg.sellable_stock, 0)::text AS sellable_stock,
                 COALESCE(batch_agg.expired_stock, 0)::text AS expired_stock,
-                batch_agg.nearest_expiry_date
+                COALESCE(fefo.expiry_date, batch_agg.nearest_expiry_date) AS nearest_expiry_date,
+                fefo.batch_number AS nearest_batch_number,
+                fefo.remaining_qty::text AS nearest_batch_qty
          FROM ${ctx.quotedSchema}.stock_items si
          JOIN ${ctx.quotedSchema}.stock_brands sb ON sb.id = si.brand_id
          LEFT JOIN (
            SELECT stock_item_id,
-                  COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NULL OR expiry_date >= CURRENT_DATE), 0) AS sellable_stock,
+                  COALESCE(SUM(remaining_qty) FILTER (WHERE active = TRUE AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)), 0) AS sellable_stock,
                   COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NOT NULL AND expiry_date < CURRENT_DATE), 0) AS expired_stock,
-                  MIN(expiry_date) FILTER (WHERE remaining_qty > 0 AND expiry_date IS NOT NULL)::text AS nearest_expiry_date
+                  MIN(expiry_date) FILTER (WHERE active = TRUE AND remaining_qty > 0 AND expiry_date IS NOT NULL)::text AS nearest_expiry_date
            FROM ${ctx.quotedSchema}.stock_batches
            WHERE remaining_qty > 0
            GROUP BY stock_item_id
          ) batch_agg ON batch_agg.stock_item_id = si.id
+         LEFT JOIN (
+           SELECT DISTINCT ON (stock_item_id)
+                  stock_item_id,
+                  batch_number,
+                  expiry_date::text AS expiry_date,
+                  remaining_qty
+           FROM ${ctx.quotedSchema}.stock_batches
+           WHERE active = TRUE
+             AND remaining_qty > 0
+             AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)
+           ORDER BY stock_item_id, expiry_date ASC NULLS LAST, created_at ASC
+         ) fefo ON fefo.stock_item_id = si.id
          ${where}
          ORDER BY si.created_at DESC`,
         params,
       );
 
-      return { items: result.rows.map(serializeStockItem) };
+      const unitsMap = await this.fetchStockItemUnitsMap(
+        client,
+        ctx.quotedSchema,
+        result.rows.map((r) => r.id),
+      );
+      return {
+        items: result.rows.map((row) =>
+          serializeStockItem({ ...row, units: unitsMap.get(row.id) ?? [] }),
+        ),
+      };
     });
+  }
+
+  private async fetchStockItemUnitsMap(
+    client: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> },
+    quotedSchema: string,
+    stockItemIds: string[],
+  ): Promise<Map<string, StockItemUnitRow[]>> {
+    const map = new Map<string, StockItemUnitRow[]>();
+    if (stockItemIds.length === 0) return map;
+    const res = await client.query<StockItemUnitRow>(
+      `SELECT id, stock_item_id, unit_name, conversion_factor::text, selling_price::text, sort_order
+       FROM ${quotedSchema}.stock_item_units
+       WHERE stock_item_id = ANY($1::uuid[])
+       ORDER BY sort_order ASC, conversion_factor ASC`,
+      [stockItemIds],
+    );
+    for (const row of res.rows) {
+      const list = map.get(row.stock_item_id) ?? [];
+      list.push(row);
+      map.set(row.stock_item_id, list);
+    }
+    return map;
+  }
+
+  private normalizeUnitsInput(
+    measurementType: string,
+    units?: Array<{ unitName: string; conversionFactor: number; sellingPrice?: number | null }>,
+    packUnit?: string | null,
+    unitsPerPack?: number,
+  ): Array<{ unitName: string; conversionFactor: number; sellingPrice: number | null }> {
+    const baseLower = measurementType.trim().toLowerCase();
+    if (units !== undefined) {
+      const seen = new Set<string>();
+      const cleaned: Array<{ unitName: string; conversionFactor: number; sellingPrice: number | null }> = [];
+      for (const u of units) {
+        const name = u.unitName.trim();
+        const key = name.toLowerCase();
+        if (!name || key === baseLower || seen.has(key)) continue;
+        seen.add(key);
+        cleaned.push({
+          unitName: name,
+          conversionFactor: Math.round(u.conversionFactor * 100) / 100,
+          sellingPrice:
+            u.sellingPrice !== undefined && u.sellingPrice !== null
+              ? Math.round(u.sellingPrice * 100) / 100
+              : null,
+        });
+      }
+      return cleaned;
+    }
+    const cleanPack = cleanOptional(packUnit);
+    if (cleanPack && cleanPack.toLowerCase() !== baseLower && (unitsPerPack ?? 1) > 1) {
+      return [
+        {
+          unitName: cleanPack,
+          conversionFactor: Math.round((unitsPerPack ?? 1) * 100) / 100,
+          sellingPrice: null,
+        },
+      ];
+    }
+    return [];
+  }
+
+  private async syncStockItemUnits(
+    client: { query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> },
+    quotedSchema: string,
+    stockItemId: string,
+    units: Array<{ unitName: string; conversionFactor: number; sellingPrice: number | null }>,
+  ): Promise<StockItemUnitRow[]> {
+    await client.query(`DELETE FROM ${quotedSchema}.stock_item_units WHERE stock_item_id = $1`, [
+      stockItemId,
+    ]);
+    const saved: StockItemUnitRow[] = [];
+    for (let i = 0; i < units.length; i += 1) {
+      const u = units[i]!;
+      const res = await client.query<StockItemUnitRow>(
+        `INSERT INTO ${quotedSchema}.stock_item_units
+           (id, stock_item_id, unit_name, conversion_factor, selling_price, sort_order)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, stock_item_id, unit_name, conversion_factor::text, selling_price::text, sort_order`,
+        [
+          randomUUID(),
+          stockItemId,
+          u.unitName,
+          u.conversionFactor.toFixed(2),
+          u.sellingPrice !== null ? u.sellingPrice.toFixed(2) : null,
+          i,
+        ],
+      );
+      if (res.rows[0]) saved.push(res.rows[0]);
+    }
+    return saved;
   }
 
   async createStockItem(ctx: ClinicContext, dto: CreateStockItemDto) {
@@ -614,10 +754,19 @@ export class InventoryService {
       const id = randomUUID();
       const category = dto.category ?? 'MEDICINE';
       const reorderLevel = dto.reorderLevel ?? 0;
+      const normalizedUnits = this.normalizeUnitsInput(
+        dto.measurementType,
+        dto.units,
+        dto.packUnit,
+        dto.unitsPerPack,
+      );
+      const primaryPack = normalizedUnits[0];
+      const packUnit = primaryPack?.unitName ?? cleanOptional(dto.packUnit);
+      const unitsPerPack = primaryPack?.conversionFactor ?? (packUnit ? (dto.unitsPerPack ?? 1) : 1);
       const result = await client.query<Omit<StockItemRow, 'brand_name'>>(
         `INSERT INTO ${ctx.quotedSchema}.stock_items
-           (id, brand_id, category, name, measurement_type, buying_price, selling_price, current_stock, reorder_level, active, created_by)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8, TRUE, $9)
+           (id, brand_id, category, name, measurement_type, pack_unit, units_per_pack, buying_price, selling_price, current_stock, reorder_level, active, created_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0, $10, TRUE, $11)
          RETURNING *`,
         [
           id,
@@ -625,6 +774,8 @@ export class InventoryService {
           category,
           dto.name.trim(),
           dto.measurementType.trim(),
+          packUnit,
+          unitsPerPack.toFixed(2),
           dto.buyingPrice.toFixed(2),
           dto.sellingPrice.toFixed(2),
           reorderLevel.toFixed(2),
@@ -632,7 +783,8 @@ export class InventoryService {
         ],
       );
 
-      return serializeStockItem({ ...result.rows[0], brand_name: brand.name });
+      const savedUnits = await this.syncStockItemUnits(client, ctx.quotedSchema, id, normalizedUnits);
+      return serializeStockItem({ ...result.rows[0], brand_name: brand.name, units: savedUnits });
     });
   }
 
@@ -660,16 +812,40 @@ export class InventoryService {
         throw new BadRequestException('Selected brand is inactive');
       }
 
+      const nextMeasurementType =
+        dto.measurementType !== undefined ? dto.measurementType.trim() : current.measurement_type;
+      const shouldSyncUnits =
+        dto.units !== undefined || dto.packUnit !== undefined || dto.unitsPerPack !== undefined;
+      const normalizedUnits = shouldSyncUnits
+        ? this.normalizeUnitsInput(
+            nextMeasurementType,
+            dto.units,
+            dto.packUnit !== undefined ? dto.packUnit : current.pack_unit,
+            dto.unitsPerPack !== undefined ? dto.unitsPerPack : Number(current.units_per_pack ?? 1),
+          )
+        : undefined;
+
+      const nextPackUnit =
+        normalizedUnits !== undefined
+          ? (normalizedUnits[0]?.unitName ?? null)
+          : (current.pack_unit ?? null);
+      const nextUnitsPerPack =
+        normalizedUnits !== undefined
+          ? (normalizedUnits[0]?.conversionFactor.toFixed(2) ?? '1.00')
+          : (current.units_per_pack ?? '1.00');
+
       const result = await client.query<Omit<StockItemRow, 'brand_name'>>(
         `UPDATE ${ctx.quotedSchema}.stock_items
          SET brand_id = $2,
              category = $3,
              name = $4,
              measurement_type = $5,
-             buying_price = $6,
-             selling_price = $7,
-             reorder_level = $8,
-             active = $9,
+             pack_unit = $6,
+             units_per_pack = $7,
+             buying_price = $8,
+             selling_price = $9,
+             reorder_level = $10,
+             active = $11,
              updated_at = NOW()
          WHERE id = $1
          RETURNING *`,
@@ -678,9 +854,9 @@ export class InventoryService {
           brandId,
           dto.category ?? current.category ?? 'MEDICINE',
           dto.name !== undefined ? dto.name.trim() : current.name,
-          dto.measurementType !== undefined
-            ? dto.measurementType.trim()
-            : current.measurement_type,
+          nextMeasurementType,
+          nextPackUnit,
+          nextUnitsPerPack,
           dto.buyingPrice !== undefined ? dto.buyingPrice.toFixed(2) : current.buying_price,
           dto.sellingPrice !== undefined ? dto.sellingPrice.toFixed(2) : current.selling_price,
           dto.reorderLevel !== undefined ? dto.reorderLevel.toFixed(2) : current.reorder_level ?? '0',
@@ -688,7 +864,12 @@ export class InventoryService {
         ],
       );
 
-      return serializeStockItem({ ...result.rows[0], brand_name: brand.name });
+      const units =
+        normalizedUnits !== undefined
+          ? await this.syncStockItemUnits(client, ctx.quotedSchema, id, normalizedUnits)
+          : ((await this.fetchStockItemUnitsMap(client, ctx.quotedSchema, [id])).get(id) ?? []);
+
+      return serializeStockItem({ ...result.rows[0], brand_name: brand.name, units });
     });
   }
 
@@ -767,6 +948,9 @@ export class InventoryService {
         batch_number: string | null;
         manufacture_date: string | null;
         expiry_date: string | null;
+        entered_unit: string | null;
+        entered_quantity: string | null;
+        conversion_factor: string;
       }>(
         `SELECT gi.id,
                 gi.stock_item_id,
@@ -779,7 +963,10 @@ export class InventoryService {
                 gi.line_total,
                 gi.batch_number,
                 gi.manufacture_date::text AS manufacture_date,
-                gi.expiry_date::text AS expiry_date
+                gi.expiry_date::text AS expiry_date,
+                gi.entered_unit,
+                gi.entered_quantity,
+                gi.conversion_factor
          FROM ${ctx.quotedSchema}.grn_items gi
          JOIN ${ctx.quotedSchema}.stock_items si ON si.id = gi.stock_item_id
          JOIN ${ctx.quotedSchema}.stock_brands sb ON sb.id = si.brand_id
@@ -812,6 +999,9 @@ export class InventoryService {
           batchNumber: row.batch_number,
           manufactureDate: row.manufacture_date,
           expiryDate: row.expiry_date,
+          enteredUnit: row.entered_unit ?? row.measurement_type,
+          enteredQuantity: row.entered_quantity !== null ? Number(row.entered_quantity) : Number(row.quantity),
+          conversionFactor: Number(row.conversion_factor ?? 1),
         })),
       };
     });
@@ -878,9 +1068,10 @@ export class InventoryService {
             id: string;
             name: string;
             category: StockItemCategory;
+            measurement_type: string;
             current_stock: string;
           }>(
-            `SELECT id, name, category, current_stock
+            `SELECT id, name, category, measurement_type, current_stock
              FROM ${ctx.quotedSchema}.stock_items
              WHERE id = $1
              FOR UPDATE`,
@@ -917,26 +1108,35 @@ export class InventoryService {
             );
           }
 
+          const conversionFactor = line.conversionFactor ?? 1;
+          const enteredQuantity = line.quantity;
+          const enteredUnit = cleanOptional(line.enteredUnit) ?? stockItem.measurement_type;
+          const baseQuantity = Math.round(enteredQuantity * conversionFactor * 100) / 100;
+          const baseBuyingPrice = Math.round((line.buyingPrice / conversionFactor) * 100) / 100;
+
           const batchNumber = rawBatch ?? grnNumber;
-          const newStock = Math.round((Number(stockItem.current_stock) + line.quantity) * 100) / 100;
+          const newStock = Math.round((Number(stockItem.current_stock) + baseQuantity) * 100) / 100;
           const grnItemId = randomUUID();
           const batchId = randomUUID();
 
           await client.query(
             `INSERT INTO ${ctx.quotedSchema}.grn_items
-               (id, grn_id, stock_item_id, quantity, buying_price, selling_price, line_total, batch_number, manufacture_date, expiry_date)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date, $10::date)`,
+               (id, grn_id, stock_item_id, quantity, buying_price, selling_price, line_total, batch_number, manufacture_date, expiry_date, entered_unit, entered_quantity, conversion_factor)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::date, $10::date, $11, $12, $13)`,
             [
               grnItemId,
               grnId,
               line.stockItemId,
-              line.quantity,
-              line.buyingPrice.toFixed(2),
+              baseQuantity,
+              baseBuyingPrice.toFixed(2),
               line.sellingPrice.toFixed(2),
               line.lineTotal.toFixed(2),
               batchNumber,
               manufactureDate,
               expiryDate,
+              enteredUnit,
+              enteredQuantity,
+              conversionFactor,
             ],
           );
 
@@ -951,9 +1151,9 @@ export class InventoryService {
               batchNumber,
               manufactureDate,
               expiryDate,
-              line.quantity,
-              line.quantity,
-              line.buyingPrice.toFixed(2),
+              baseQuantity,
+              baseQuantity,
+              baseBuyingPrice.toFixed(2),
               line.sellingPrice.toFixed(2),
             ],
           );
@@ -968,7 +1168,7 @@ export class InventoryService {
             [
               line.stockItemId,
               newStock,
-              line.buyingPrice.toFixed(2),
+              baseBuyingPrice.toFixed(2),
               line.sellingPrice.toFixed(2),
             ],
           );
@@ -977,7 +1177,7 @@ export class InventoryService {
             `INSERT INTO ${ctx.quotedSchema}.stock_ledger
                (id, stock_item_id, batch_id, transaction_date, in_out_type, credit_qty, debit_qty, balance_after, reference_id, reference_number)
              VALUES ($1, $2, $3, $4, 'GRN', $5, 0, $6, $7, $8)`,
-            [randomUUID(), line.stockItemId, batchId, grnDate, line.quantity, newStock, grnId, grnNumber],
+            [randomUUID(), line.stockItemId, batchId, grnDate, baseQuantity, newStock, grnId, grnNumber],
           );
         }
 
@@ -1131,10 +1331,12 @@ export class InventoryService {
                 sb.remaining_qty,
                 sb.buying_price,
                 sb.selling_price,
+                sb.active,
                 sb.created_at,
                 CASE
                   WHEN sb.remaining_qty <= 0 THEN 'DEPLETED'
                   WHEN sb.expiry_date IS NOT NULL AND sb.expiry_date < CURRENT_DATE THEN 'EXPIRED'
+                  WHEN sb.active = FALSE THEN 'INACTIVE'
                   ELSE 'ACTIVE'
                 END AS status
          FROM ${ctx.quotedSchema}.stock_batches sb
@@ -1167,9 +1369,30 @@ export class InventoryService {
           remainingQty: Number(row.remaining_qty),
           buyingPrice: Number(row.buying_price).toFixed(2),
           sellingPrice: Number(row.selling_price).toFixed(2),
+          active: row.active ?? true,
           status: row.status ?? 'ACTIVE',
           createdAt: row.created_at.toISOString(),
         })),
+      };
+    });
+  }
+
+  async setBatchActive(ctx: ClinicContext, batchId: string, active: boolean) {
+    return this.sql.withClient(async (client) => {
+      const res = await client.query<{ id: string; batch_number: string; active: boolean }>(
+        `UPDATE ${ctx.quotedSchema}.stock_batches
+         SET active = $2
+         WHERE id = $1
+         RETURNING id, batch_number, active`,
+        [batchId, active],
+      );
+      if ((res.rowCount ?? 0) === 0) {
+        throw new NotFoundException('Stock batch not found');
+      }
+      return {
+        id: res.rows[0]!.id,
+        batchNumber: res.rows[0]!.batch_number,
+        active: res.rows[0]!.active,
       };
     });
   }
@@ -1186,9 +1409,9 @@ export class InventoryService {
          JOIN ${ctx.quotedSchema}.stock_brands sb ON sb.id = si.brand_id
          LEFT JOIN (
            SELECT stock_item_id,
-                  COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NULL OR expiry_date >= CURRENT_DATE), 0) AS sellable_stock,
+                  COALESCE(SUM(remaining_qty) FILTER (WHERE active = TRUE AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)), 0) AS sellable_stock,
                   COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NOT NULL AND expiry_date < CURRENT_DATE), 0) AS expired_stock,
-                  MIN(expiry_date) FILTER (WHERE remaining_qty > 0 AND expiry_date IS NOT NULL)::text AS nearest_expiry_date
+                  MIN(expiry_date) FILTER (WHERE active = TRUE AND remaining_qty > 0 AND expiry_date IS NOT NULL)::text AS nearest_expiry_date
            FROM ${ctx.quotedSchema}.stock_batches
            WHERE remaining_qty > 0
            GROUP BY stock_item_id

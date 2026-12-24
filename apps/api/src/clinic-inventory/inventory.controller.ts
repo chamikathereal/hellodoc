@@ -233,6 +233,26 @@ export class InventoryController {
     return this.inventory.writeOffBatch(ctx, batchId, dto);
   }
 
+  @Roles('clinic_manager')
+  @Post('batches/:batchId/deactivate')
+  async deactivateBatch(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+  ) {
+    const ctx = await this.clinicContext.resolveFinance(session);
+    return this.inventory.setBatchActive(ctx, batchId, false);
+  }
+
+  @Roles('clinic_manager')
+  @Post('batches/:batchId/activate')
+  async activateBatch(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+  ) {
+    const ctx = await this.clinicContext.resolveFinance(session);
+    return this.inventory.setBatchActive(ctx, batchId, true);
+  }
+
   @Roles('clinic_manager', 'clinic_cashier')
   @Get('grns')
   @Header('Cache-Control', 'no-store')

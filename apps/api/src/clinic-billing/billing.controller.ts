@@ -30,6 +30,7 @@ import {
   CreditNoteDto,
   InviteCashierDto,
   ListQueryDto,
+  PendingPrescriptionsQueryDto,
   RecordPaymentDto,
   RefundDto,
   SaveInvoiceDraftDto,
@@ -124,8 +125,26 @@ export class BillingController {
   @Roles('clinic_manager', 'clinic_cashier')
   @Get('clinic/billing/billable-appointments')
   @Header('Cache-Control', 'no-store')
-  billableAppointments(@CurrentSession() session: AuthenticatedSession) {
-    return this.clinicContext.resolveFinance(session).then((ctx) => this.billing.listBillableAppointments(ctx));
+  billableAppointments(
+    @CurrentSession() session: AuthenticatedSession,
+    @Query('stage') stage?: string,
+  ) {
+    const normalizedStage = stage?.toUpperCase() === 'RECEPTION' ? 'RECEPTION' : undefined;
+    return this.clinicContext
+      .resolveFinance(session)
+      .then((ctx) => this.billing.listBillableAppointments(ctx, normalizedStage));
+  }
+
+  @Roles('clinic_manager', 'clinic_cashier')
+  @Get('clinic/billing/pending-prescriptions')
+  @Header('Cache-Control', 'no-store')
+  pendingPrescriptions(
+    @CurrentSession() session: AuthenticatedSession,
+    @Query() query: PendingPrescriptionsQueryDto,
+  ) {
+    return this.clinicContext
+      .resolveFinance(session)
+      .then((ctx) => this.billing.listPendingPrescriptions(ctx, query.patientId));
   }
 
   @Roles('clinic_manager', 'clinic_cashier')

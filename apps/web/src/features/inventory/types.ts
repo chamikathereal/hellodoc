@@ -72,6 +72,13 @@ export const STOCK_ITEM_CATEGORIES: { value: StockItemCategory; label: string }[
   { value: 'LAB_CONSUMABLE', label: 'Lab Consumable' },
 ];
 
+export type StockItemUnit = {
+  id?: string;
+  unitName: string;
+  conversionFactor: number;
+  sellingPrice?: string | null;
+};
+
 export type StockItem = {
   id: string;
   brandId: string;
@@ -79,6 +86,9 @@ export type StockItem = {
   category: StockItemCategory;
   name: string;
   measurementType: string;
+  packUnit?: string | null;
+  unitsPerPack?: number;
+  units?: StockItemUnit[];
   buyingPrice: string;
   sellingPrice: string;
   currentStock: number;
@@ -105,7 +115,8 @@ export type StockBatch = {
   remainingQty: number;
   buyingPrice: string;
   sellingPrice: string;
-  status: 'ACTIVE' | 'DEPLETED' | 'EXPIRED';
+  active?: boolean;
+  status: 'ACTIVE' | 'INACTIVE' | 'DEPLETED' | 'EXPIRED';
   createdAt: string;
 };
 
@@ -158,9 +169,24 @@ export const MEDICINE_MEASUREMENT_TYPES = [
   'Tablets',
   'Capsules',
   'Bottles',
+  'Tubes',
+  'Vials',
+  'Ampoules',
+  'Sachets',
+  'Syringes',
+  'Drops',
+  'Inhalers',
+  'Sprays',
+  'Patches',
+  'Suppositories',
+  'Pessaries',
   'ml',
+  'mg',
+  'g',
   'Strips',
+  'Packs',
   'Boxes',
+  'Pieces',
   'Units',
 ] as const;
 
@@ -169,6 +195,11 @@ export const LAB_CONSUMABLE_MEASUREMENT_TYPES = [
   'Kits',
   'Tests',
   'Pairs',
+  'Tubes',
+  'Vials',
+  'Syringes',
+  'Swabs',
+  'Slides',
   'ml',
   'Bottles',
   'Boxes',
@@ -178,6 +209,21 @@ export const LAB_CONSUMABLE_MEASUREMENT_TYPES = [
 ] as const;
 
 export const MEASUREMENT_TYPES = MEDICINE_MEASUREMENT_TYPES;
+
+export const PACK_UNIT_TYPES = [
+  'Card',
+  'Strip',
+  'Blister',
+  'Box',
+  'Pack',
+  'Carton',
+  'Case',
+  'Bottle',
+  'Tube',
+  'Jar',
+  'Tray',
+  'Sachet',
+] as const;
 
 export const SUPPLIER_PAYMENT_METHODS = [
   { value: 'CASH', label: 'Cash' },
@@ -211,6 +257,9 @@ export type GrnItemDetail = {
   batchNumber?: string | null;
   manufactureDate?: string | null;
   expiryDate?: string | null;
+  enteredUnit?: string;
+  enteredQuantity?: number;
+  conversionFactor?: number;
 };
 
 export type GrnDetailResponse = {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Layers, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, Layers, Power, Search, Trash2 } from 'lucide-react';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +41,7 @@ export function StockItemBatchesPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | StockBatch['status']>('ALL');
   const [batchToWriteOff, setBatchToWriteOff] = useState<StockBatch | null>(null);
   const [writingOff, setWritingOff] = useState(false);
+  const [togglingBatchId, setTogglingBatchId] = useState<string | null>(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['inventory-stock-item-batches', id],
@@ -89,9 +90,30 @@ export function StockItemBatchesPage() {
     }
   };
 
+  const handleToggleBatchActive = async (batch: StockBatch) => {
+    const nextActive = batch.status === 'INACTIVE';
+    setTogglingBatchId(batch.id);
+    try {
+      await api(`/clinic/inventory/batches/${batch.id}/${nextActive ? 'activate' : 'deactivate'}`, {
+        method: 'POST',
+        toast: false,
+      });
+      notify.success(
+        `Batch ${batch.batchNumber} ${nextActive ? 'activated' : 'deactivated'}`,
+      );
+      void queryClient.invalidateQueries({ queryKey: ['inventory-stock-item-batches'] });
+      void queryClient.invalidateQueries({ queryKey: ['inventory-stock-items'] });
+    } catch (err) {
+      notify.error(err instanceof ApiError ? err.message : 'Failed to update batch status');
+    } finally {
+      setTogglingBatchId(null);
+    }
+  };
+
   const renderStatusBadge = (status: StockBatch['status']) => {
     if (status === 'EXPIRED') return <Badge tone="failed">Expired</Badge>;
     if (status === 'DEPLETED') return <Badge tone="suspended">Depleted</Badge>;
+    if (status === 'INACTIVE') return <Badge tone="pending">Inactive</Badge>;
     return <Badge tone="active">Active</Badge>;
   };
 
@@ -163,6 +185,7 @@ export function StockItemBatchesPage() {
               <SelectContent>
                 <SelectItem value="ALL">All Statuses</SelectItem>
                 <SelectItem value="ACTIVE">Active Only</SelectItem>
+                <SelectItem value="INACTIVE">Inactive Only</SelectItem>
                 <SelectItem value="EXPIRED">Expired Only</SelectItem>
                 <SelectItem value="DEPLETED">Depleted Only</SelectItem>
               </SelectContent>
@@ -224,17 +247,33 @@ export function StockItemBatchesPage() {
                     <TableCell className="text-right font-mono">{batch.sellingPrice}</TableCell>
                     <TableCell>{renderStatusBadge(batch.status)}</TableCell>
                     <TableCell className="text-right">
-                      {isManager && batch.remainingQty > 0 && batch.status === 'EXPIRED' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="destructive"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => setBatchToWriteOff(batch)}
-                        >
-                          <Trash2 className="mr-1 h-3 w-3" />
-                          Write Off
-                        </Button>
+                      {isManager && batch.remainingQty > 0 ? (
+                        batch.status === 'EXPIRED' ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="destructive"
+                            className="h-7 px-2 text-xs"
+                            onClick={() => setBatchToWriteOff(batch)}
+                          >
+                            <Trash2 className="mr-1 h-3 w-3" />
+                            Write Off
+                          </Button>
+                        ) : batch.status === 'ACTIVE' || batch.status === 'INACTIVE' ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={batch.status === 'INACTIVE' ? 'default' : 'outline'}
+                            className="h-7 px-2 text-xs"
+                            disabled={togglingBatchId === batch.id}
+                            onClick={() => void handleToggleBatchActive(batch)}
+                          >
+                            <Power className="mr-1 h-3 w-3" />
+                            {batch.status === 'INACTIVE' ? 'Activate' : 'Deactivate'}
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}

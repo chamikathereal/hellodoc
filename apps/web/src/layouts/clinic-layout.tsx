@@ -127,6 +127,9 @@ function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
     return [{ label: 'Doctor', to: '/doctor/worklist' }, { label: 'Consultation' }];
   }
 
+  if (pathname.startsWith('/pos')) {
+    return [{ label: 'Clinic', to: '/dashboard' }, { label: 'Pharmacy & Lab POS' }];
+  }
   if (pathname.startsWith('/billing/invoices/new')) {
     return [
       { label: 'Clinic', to: '/dashboard' },

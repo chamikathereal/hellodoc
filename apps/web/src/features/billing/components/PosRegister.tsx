@@ -6,7 +6,6 @@ import {
   CreditCard,
   Building2,
   FileText,
-  FlaskConical,
   Pill,
   Plus,
   Printer,
@@ -46,7 +45,6 @@ import {
 import { TablePagination } from '@/components/ui/table-pagination';
 import { PrintDocumentDialog } from '@/components/print-document-button';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
-import type { LabService } from '@/features/lab/types';
 import { formatSessionDate, formatSessionTime } from '@/features/sessions/utils/session-formatters';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
@@ -67,43 +65,12 @@ type Service = {
   active: boolean;
 };
 
-type StockItem = {
-  id: string;
-  brandId: string;
-  brandName: string;
-  name: string;
-  measurementType: string;
-  buyingPrice: string;
-  sellingPrice: string;
-  currentStock: number;
-  sellableStock?: number;
-  expiredStock?: number;
-  nearestExpiryDate?: string | null;
-  active: boolean;
-};
-
-type PrescriptionItem = {
-  stock_item_id?: string | null;
-  medicine_name: string;
-  strength?: string | null;
-  dose?: string | null;
-  frequency?: string | null;
-  duration?: string | null;
-  quantity?: string | null;
-  instructions?: string | null;
-};
-
-type Prescription = {
-  id: string;
-  status: string;
-  items: PrescriptionItem[];
-};
-
-/** An appointment whose prescription is signed and that has not been billed yet. */
+/** An appointment in the selected doctor's session awaiting reception billing. */
 type BillableAppointment = {
   appointmentId: string;
   bookingReference: string;
   queueDisplay: string;
+  queueState?: string;
   patientId: string;
   patientName: string;
   patientNumber: string;
@@ -113,8 +80,6 @@ type BillableAppointment = {
   localDate: string;
   startAt: string;
   endAt: string;
-  signedAt: string | null;
-  medicines: Array<{ medicine_name: string; dose: string | null; frequency: string | null }>;
 };
 
 function sessionOptionLabel(a: BillableAppointment): string {
@@ -366,8 +331,6 @@ export function PosRegister({
 }) {
   const [patients, setPatients] = useState<Patient[]>([]);
   const [services, setServices] = useState<Service[]>([]);
-  const [stockItems, setStockItems] = useState<StockItem[]>([]);
-  const [labServices, setLabServices] = useState<LabService[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Active selections
@@ -376,19 +339,17 @@ export function PosRegister({
   const [patientDropdownOpen, setPatientDropdownOpen] = useState(false);
   const patientPickerRef = useRef<HTMLDivElement>(null);
   const [appointmentId, setAppointmentId] = useState('');
-  const [rx, setRx] = useState<Prescription | null>(null);
-  const [labRequests, setLabRequests] = useState<
-    Array<{ id: string; labServiceId: string; serviceCode: string; name: string; sellingPrice: string; notes: string | null }>
-  >([]);
   const [billable, setBillable] = useState<BillableAppointment[]>([]);
   // Doctor -> session -> queue number narrow the appointment list step by step.
   const [visitDoctorId, setVisitDoctorId] = useState('');
   const [visitSessionId, setVisitSessionId] = useState('');
   const [visitQueue, setVisitQueue] = useState('');
 
-  // Signed-prescription appointments waiting for billing (the cashier bills them here).
+  // Appointments in the doctor's session awaiting reception billing.
   const loadBillable = () => {
-    void api<{ items: BillableAppointment[] }>('/clinic/billing/billable-appointments', { toast: false })
+    void api<{ items: BillableAppointment[] }>('/clinic/billing/billable-appointments?stage=RECEPTION', {
+      toast: false,
+    })
       .then((data) => setBillable(data.items ?? []))
       .catch(() => setBillable([]));
   };
@@ -494,32 +455,18 @@ export function PosRegister({
   const [completedSale, setCompletedSale] = useState<CompletedSale | null>(null);
   const [printPreview, setPrintPreview] = useState<{ path: string; title: string } | null>(null);
 
-  const loadStockItems = () => {
-    void api<{ items: StockItem[] }>('/clinic/inventory/stock-items?activeOnly=true', { toast: false })
-      .then((data) => setStockItems(data.items ?? []))
-      .catch(() => setStockItems([]));
-  };
-
-  // Load patients, billing services, and stock items on mount
+  // Load patients and billing services on mount
   useEffect(() => {
     async function init() {
       setLoading(true);
       try {
-        const [patientsData, servicesData, stockData, labData] = await Promise.all([
+        const [patientsData, servicesData] = await Promise.all([
           api<{ items: Patient[] }>('/clinic/patients?limit=100&status=ACTIVE'),
           api<{ items: Service[] }>('/clinic/billing/services'),
-          api<{ items: StockItem[] }>('/clinic/inventory/stock-items?activeOnly=true', { toast: false }).catch(
-            () => ({ items: [] as StockItem[] }),
-          ),
-          api<{ items: LabService[] }>('/clinic/lab/services?activeOnly=true', { toast: false }).catch(
-            () => ({ items: [] as LabService[] }),
-          ),
         ]);
         setPatients(patientsData.items ?? []);
         const active = (servicesData.items ?? []).filter((s) => s.active);
         setServices(active);
-        setStockItems(stockData.items ?? []);
-        setLabServices(labData.items ?? []);
 
         // Pre-seed cart with the standard visit fees if empty
         const initial = standardVisitCart(active);
@@ -527,137 +474,13 @@ export function PosRegister({
           setCart(initial);
         }
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : 'Failed to load POS data');
+        setError(err instanceof ApiError ? err.message : 'Failed to load reception billing data');
       } finally {
         setLoading(false);
       }
     }
     void init();
   }, []);
-
-  const autoFilledApptRef = useRef<string | null>(null);
-  const [rxLoadedApptId, setRxLoadedApptId] = useState<string | null>(null);
-  const [labLoadedApptId, setLabLoadedApptId] = useState<string | null>(null);
-
-  // Check for prescriptions & doctor-ordered lab requests whenever appointmentId is entered
-  useEffect(() => {
-    const trimmed = appointmentId.trim();
-    if (!trimmed || trimmed.length < 32) {
-      autoFilledApptRef.current = null;
-      setRxLoadedApptId(null);
-      setLabLoadedApptId(null);
-      setRx(null);
-      setLabRequests([]);
-      return;
-    }
-    let cancelled = false;
-    void api<Prescription | null>(`/clinic/appointments/${trimmed}/prescription`, { toast: false })
-      .then((data) => {
-        if (!cancelled) {
-          setRx(data);
-          setRxLoadedApptId(trimmed);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setRx(null);
-          setRxLoadedApptId(trimmed);
-        }
-      });
-    void api<{
-      items: Array<{ id: string; labServiceId: string; serviceCode: string; name: string; sellingPrice: string; notes: string | null }>;
-    }>(`/clinic/lab/appointments/${trimmed}/requests`, { toast: false })
-      .then((data) => {
-        if (!cancelled) {
-          setLabRequests(data.items ?? []);
-          setLabLoadedApptId(trimmed);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLabRequests([]);
-          setLabLoadedApptId(trimmed);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [appointmentId]);
-
-  // Auto-fill POS cart with prescribed clinic stock medicines and doctor-ordered lab tests for the selected appointment
-  useEffect(() => {
-    const trimmed = appointmentId.trim();
-    if (
-      loading ||
-      !trimmed ||
-      trimmed.length < 32 ||
-      rxLoadedApptId !== trimmed ||
-      labLoadedApptId !== trimmed ||
-      autoFilledApptRef.current === trimmed
-    ) {
-      return;
-    }
-    autoFilledApptRef.current = trimmed;
-
-    const addedStockCount = { count: 0 };
-    const addedLabCount = { count: 0 };
-
-    setCart((prev) => {
-      const next = [...prev];
-
-      for (const req of labRequests) {
-        if (next.some((c) => c.itemType === 'LAB' && c.labServiceId === req.labServiceId)) continue;
-        const found = labServices.find((ls) => ls.id === req.labServiceId);
-        next.push({
-          clientId: crypto.randomUUID(),
-          itemType: 'LAB',
-          labServiceId: req.labServiceId,
-          name: `${found?.name ?? req.name} (${found?.serviceCode ?? req.serviceCode})`,
-          code: found?.serviceCode ?? req.serviceCode,
-          quantity: 1,
-          unitPrice: found?.sellingPrice ?? req.sellingPrice,
-          discount: '0.00',
-        });
-        addedLabCount.count += 1;
-      }
-
-      if (rx?.items?.length) {
-        for (const item of rx.items) {
-          if (!item.stock_item_id) continue;
-          if (next.some((c) => c.itemType === 'STOCK' && c.stockItemId === item.stock_item_id)) {
-            continue;
-          }
-          const stock = stockItems.find((s) => s.id === item.stock_item_id);
-          if (!stock) continue;
-          const avail = stock.sellableStock ?? stock.currentStock;
-          const parsedQty = parseInt(item.quantity ?? '1', 10);
-          const qty = Number.isFinite(parsedQty) && parsedQty >= 1 ? parsedQty : 1;
-          next.push({
-            clientId: crypto.randomUUID(),
-            itemType: 'STOCK',
-            stockItemId: stock.id,
-            name: `${stock.name} (${stock.measurementType})`,
-            code: stock.brandName,
-            measurementType: stock.measurementType,
-            availableStock: avail,
-            quantity: qty,
-            unitPrice: stock.sellingPrice,
-            discount: '0.00',
-          });
-          addedStockCount.count += 1;
-        }
-      }
-
-      return next;
-    });
-
-    if (addedStockCount.count > 0 || addedLabCount.count > 0) {
-      const parts: string[] = [];
-      if (addedStockCount.count > 0) parts.push(`${addedStockCount.count} prescribed medicine(s)`);
-      if (addedLabCount.count > 0) parts.push(`${addedLabCount.count} lab test(s)`);
-      notify.success(`Auto-filled ${parts.join(' and ')} from doctor's order`);
-    }
-  }, [appointmentId, rxLoadedApptId, labLoadedApptId, loading, rx, labRequests, labServices, stockItems]);
 
   // Selected patient details
   const selectedPatient = useMemo(
@@ -700,33 +523,6 @@ export function PosRegister({
     serviceRowAccent(item.serviceId ?? item.stockItemId ?? item.labServiceId ?? item.clientId);
 
   const servicesPager = useClientPagination(filteredServices, 10);
-
-  const addLabServiceToCart = (labSvc: LabService) => {
-    setError(null);
-    setCart((prev) => {
-      const existing = prev.find((item) => item.itemType === 'LAB' && item.labServiceId === labSvc.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.clientId === existing.clientId
-            ? { ...item, quantity: Math.min(99, item.quantity + 1) }
-            : item,
-        );
-      }
-      return [
-        ...prev,
-        {
-          clientId: crypto.randomUUID(),
-          itemType: 'LAB',
-          labServiceId: labSvc.id,
-          name: labSvc.name,
-          code: labSvc.serviceCode,
-          quantity: 1,
-          unitPrice: labSvc.sellingPrice,
-          discount: '0.00',
-        },
-      ];
-    });
-  };
 
   // Cart operations
   const addToCart = (svc: Service) => {
@@ -880,6 +676,7 @@ export function PosRegister({
         json: {
           patientId,
           appointmentId: appointmentId.trim() || undefined,
+          invoiceType: appointmentId.trim() ? 'RECEPTION' : 'WALK_IN',
           items: buildInvoiceItemsPayload(),
         },
       });
@@ -925,7 +722,6 @@ export function PosRegister({
 
       onInvoiceCreated?.();
       loadBillable();
-      loadStockItems();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to process POS checkout');
     } finally {
@@ -961,6 +757,7 @@ export function PosRegister({
         json: {
           patientId,
           appointmentId: appointmentId.trim() || undefined,
+          invoiceType: appointmentId.trim() ? 'RECEPTION' : 'WALK_IN',
           items: buildInvoiceItemsPayload(),
         },
       });
@@ -979,10 +776,8 @@ export function PosRegister({
     setCompletedSale(null);
     setPatientId('');
     resetVisit();
-    setRx(null);
     setTenderedInput('');
     loadStandardVisit();
-    loadStockItems();
   };
 
   return (
@@ -1133,12 +928,12 @@ export function PosRegister({
               ) : null}
             </div>
 
-            {/* Appointment with a signed prescription, waiting for billing */}
+            {/* Appointments in the doctor's session awaiting reception billing */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label className="text-xs text-muted-foreground">
                   Appointment (Optional) ·{' '}
-                  {billable.length ? `${billable.length} ready for billing` : 'no completed appointments waiting'}
+                  {billable.length ? `${billable.length} awaiting reception billing` : 'no appointments awaiting billing'}
                 </Label>
                 <button
                   type="button"
@@ -1189,7 +984,7 @@ export function PosRegister({
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="pos-visit-queue" className="text-xs text-muted-foreground">
-                    Queue Number
+                    Queue / Appointment
                   </Label>
                   <select
                     id="pos-visit-queue"
@@ -1201,85 +996,13 @@ export function PosRegister({
                     <option value="">-- Select Queue Number --</option>
                     {queueOptions.map((a) => (
                       <option key={a.queueDisplay} value={a.queueDisplay}>
-                        {a.queueDisplay}
+                        {a.queueDisplay} · {a.patientName} ({a.queueState ?? 'BOOKED'})
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
             </div>
-
-            {/* Doctor-Ordered Lab Requests Notice Pill if Detected */}
-            {labRequests.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-violet-500/30 bg-violet-500/10 p-2.5 text-xs text-violet-950 dark:text-violet-200">
-                <div className="flex items-center gap-2">
-                  <FlaskConical className="size-4 text-violet-600 dark:text-violet-400" />
-                  <span>
-                    <strong className="font-semibold">{labRequests.length} Doctor Ordered Lab Test{labRequests.length === 1 ? '' : 's'}</strong>:{' '}
-                    {labRequests.map((r) => r.name).join(', ')}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs bg-background/80"
-                  onClick={() => {
-                    for (const req of labRequests) {
-                      const found = labServices.find((ls) => ls.id === req.labServiceId);
-                      if (found) {
-                        addLabServiceToCart(found);
-                      } else {
-                        addLabServiceToCart({
-                          id: req.labServiceId,
-                          serviceCode: req.serviceCode,
-                          name: req.name,
-                          sellingPrice: req.sellingPrice,
-                          active: true,
-                          items: [],
-                          additionalCosts: [],
-                          itemsCost: '0.00',
-                          additionalCostTotal: '0.00',
-                          totalServiceCost: '0.00',
-                          estimatedProfit: req.sellingPrice,
-                          createdAt: '',
-                          updatedAt: '',
-                        });
-                      }
-                    }
-                  }}
-                >
-                  Include Lab Tests in Bill
-                </Button>
-              </div>
-            ) : null}
-
-            {/* Prescriptions Notice Pill if Detected */}
-            {rx && rx.items.length > 0 ? (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-teal-500/30 bg-teal-500/10 p-2.5 text-xs text-teal-950 dark:text-teal-200">
-                <div className="flex items-center gap-2">
-                  <Pill className="size-4 text-teal-600 dark:text-teal-400" />
-                  <span>
-                    <strong className="font-semibold">{rx.items.length} Doctor Prescribed Medicines</strong> detected for this visit:{' '}
-                    {rx.items
-                      .map((item) => [item.medicine_name, item.dose, item.frequency].filter(Boolean).join(' '))
-                      .join(', ')}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs bg-background/80"
-                  onClick={() => {
-                    const medSvc = services.find((s) => s.code === 'MEDICINES');
-                    if (medSvc) addToCart(medSvc);
-                  }}
-                >
-                  Include Medicines in Bill
-                </Button>
-              </div>
-            ) : null}
           </CardContent>
         </Card>
 

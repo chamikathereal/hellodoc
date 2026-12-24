@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -26,6 +27,7 @@ import { notify } from '@/lib/notify';
 import {
   LAB_CONSUMABLE_MEASUREMENT_TYPES,
   MEDICINE_MEASUREMENT_TYPES,
+  PACK_UNIT_TYPES,
   STOCK_ITEM_CATEGORIES,
   type StockBrand,
   type StockItem,
@@ -37,6 +39,8 @@ const stockItemSchema = z.object({
   category: z.enum(['MEDICINE', 'LAB_CONSUMABLE']),
   name: z.string().trim().min(1, 'Item name is required').max(200),
   measurementType: z.string().min(1, 'Measurement type is required'),
+  packUnit: z.string().trim().max(50).optional().default(''),
+  unitsPerPack: z.coerce.number().positive('Units per pack must be greater than 0').optional().default(1),
   buyingPrice: z.coerce.number().min(0, 'Buying price cannot be negative'),
   sellingPrice: z.coerce.number().min(0, 'Selling price cannot be negative'),
   reorderLevel: z.coerce.number().min(0, 'Reorder level cannot be negative').optional().default(0),
@@ -78,11 +82,17 @@ export function AddStockItemDialog({
       category: 'MEDICINE',
       name: '',
       measurementType: 'Tablets',
+      packUnit: '',
+      unitsPerPack: 1,
       buyingPrice: 0,
       sellingPrice: 0,
       reorderLevel: 0,
     },
   });
+
+  const [units, setUnits] = useState<
+    Array<{ key: string; unitName: string; conversionFactor: string; sellingPrice: string }>
+  >([]);
 
   useEffect(() => {
     if (open) {
@@ -92,20 +102,46 @@ export function AddStockItemDialog({
           category: item.category ?? 'MEDICINE',
           name: item.name,
           measurementType: item.measurementType,
+          packUnit: item.packUnit ?? '',
+          unitsPerPack: Number(item.unitsPerPack ?? 1),
           buyingPrice: Number(item.buyingPrice),
           sellingPrice: Number(item.sellingPrice),
           reorderLevel: Number(item.reorderLevel ?? 0),
         });
+        if (item.units && item.units.length > 0) {
+          setUnits(
+            item.units.map((u) => ({
+              key: u.id ?? crypto.randomUUID(),
+              unitName: u.unitName,
+              conversionFactor: String(u.conversionFactor),
+              sellingPrice: u.sellingPrice ?? '',
+            })),
+          );
+        } else if (item.packUnit && Number(item.unitsPerPack ?? 1) > 1) {
+          setUnits([
+            {
+              key: crypto.randomUUID(),
+              unitName: item.packUnit,
+              conversionFactor: String(item.unitsPerPack),
+              sellingPrice: '',
+            },
+          ]);
+        } else {
+          setUnits([]);
+        }
       } else {
         reset({
           brandId: availableBrands[0]?.id ?? '',
           category: 'MEDICINE',
           name: '',
           measurementType: 'Tablets',
+          packUnit: '',
+          unitsPerPack: 1,
           buyingPrice: 0,
           sellingPrice: 0,
           reorderLevel: 0,
         });
+        setUnits([]);
       }
     }
   }, [open, item, brands, reset]);
@@ -113,6 +149,7 @@ export function AddStockItemDialog({
   const brandId = watch('brandId');
   const category = watch('category');
   const measurementType = watch('measurementType');
+  const packUnit = watch('packUnit');
 
   const categoryMeasurementTypes: readonly string[] =
     category === 'LAB_CONSUMABLE'
@@ -124,17 +161,37 @@ export function AddStockItemDialog({
       : categoryMeasurementTypes;
 
   const onSubmit = async (values: StockItemFormValues) => {
+    const normalizedUnits = units
+      .map((u) => ({
+        unitName: u.unitName.trim(),
+        conversionFactor: Number(u.conversionFactor),
+        sellingPrice: u.sellingPrice.trim() ? Number(u.sellingPrice) : null,
+      }))
+      .filter(
+        (u) =>
+          u.unitName.length > 0 &&
+          u.unitName.toLowerCase() !== values.measurementType.trim().toLowerCase() &&
+          Number.isFinite(u.conversionFactor) &&
+          u.conversionFactor > 0,
+      );
+    const primaryPack = normalizedUnits[0];
+    const payload = {
+      ...values,
+      packUnit: primaryPack?.unitName ?? '',
+      unitsPerPack: primaryPack?.conversionFactor ?? 1,
+      units: normalizedUnits,
+    };
     try {
       const saved = isEdit && item
         ? await api<StockItem>(`/clinic/inventory/stock-items/${item.id}`, {
             method: 'PATCH',
             toast: false,
-            json: values,
+            json: payload,
           })
         : await api<StockItem>('/clinic/inventory/stock-items', {
             method: 'POST',
             toast: false,
-            json: values,
+            json: payload,
           });
       notify.success(
         isEdit
@@ -156,7 +213,7 @@ export function AddStockItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Stock Item' : 'Add Stock Item'}</DialogTitle>
           <DialogDescription>
@@ -167,109 +224,238 @@ export function AddStockItemDialog({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <Label>
+                  Brand <span className="text-destructive">*</span>
+                </Label>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={onOpenAddBrand}
+                >
+                  + New Brand
+                </Button>
+              </div>
+              <SearchableSelect
+                value={brandId}
+                onValueChange={(v) => setValue('brandId', v, { shouldValidate: true })}
+                options={availableBrands.map((b) => ({
+                  value: b.id,
+                  label: b.active ? b.name : `${b.name} (Inactive)`,
+                }))}
+                placeholder={availableBrands.length ? 'Select brand' : 'No active brands yet'}
+                searchPlaceholder="Search brand..."
+              />
+              {errors.brandId && (
+                <p className="text-xs text-destructive">{errors.brandId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
               <Label>
-                Brand <span className="text-destructive">*</span>
+                Item Category <span className="text-destructive">*</span>
               </Label>
+              <Select
+                value={category}
+                onValueChange={(v) => {
+                  const nextCategory = v as StockItemCategory;
+                  setValue('category', nextCategory, { shouldValidate: true });
+                  const nextList: readonly string[] =
+                    nextCategory === 'LAB_CONSUMABLE'
+                      ? LAB_CONSUMABLE_MEASUREMENT_TYPES
+                      : MEDICINE_MEASUREMENT_TYPES;
+                  if (!nextList.includes(measurementType)) {
+                    setValue('measurementType', nextList[0], { shouldValidate: true });
+                  }
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Select item category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {STOCK_ITEM_CATEGORIES.map((c) => (
+                    <SelectItem key={c.value} value={c.value}>
+                      {c.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.category && (
+                <p className="text-xs text-destructive">{errors.category.message}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="item-name">
+                Item Name <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="item-name"
+                placeholder="e.g. Paracetamol 500mg"
+                {...register('name')}
+              />
+              {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>
+                Base / Dispense Unit <span className="text-destructive">*</span>
+              </Label>
+              <SearchableSelect
+                value={measurementType}
+                onValueChange={(v) => setValue('measurementType', v, { shouldValidate: true })}
+                options={measurementOptions.map((m) => ({ value: m, label: m }))}
+                placeholder="Select measurement type"
+                searchPlaceholder="Search unit (e.g. Tablets, ml, Tubes)..."
+                listClassName="max-h-[152px]"
+              />
+              <p className="text-[11px] text-muted-foreground">
+                Smallest unit dispensed in prescriptions &amp; POS (prices &amp; stock tracked in this unit).
+              </p>
+              {errors.measurementType && (
+                <p className="text-xs text-destructive">{errors.measurementType.message}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <Label className="text-xs">Packaging Units (Optional — e.g. Card, Box)</Label>
+                <p className="text-[11px] text-muted-foreground">
+                  Define how many {measurementType || 'base units'} are in each pack for GRN &amp; POS.
+                </p>
+              </div>
               <Button
                 type="button"
-                variant="link"
+                variant="outline"
                 size="sm"
-                className="h-auto p-0 text-xs"
-                onClick={onOpenAddBrand}
+                className="h-7 gap-1 text-xs"
+                onClick={() => {
+                  const used = new Set(units.map((u) => u.unitName));
+                  const nextName =
+                    PACK_UNIT_TYPES.find((t) => !used.has(t) && t !== measurementType) ?? 'Box';
+                  setUnits((prev) => [
+                    ...prev,
+                    {
+                      key: crypto.randomUUID(),
+                      unitName: nextName,
+                      conversionFactor: nextName === 'Box' ? '100' : '10',
+                      sellingPrice: '',
+                    },
+                  ]);
+                }}
               >
-                + New Brand
+                <Plus className="size-3.5" />
+                Add Unit
               </Button>
             </div>
-            <SearchableSelect
-              value={brandId}
-              onValueChange={(v) => setValue('brandId', v, { shouldValidate: true })}
-              options={availableBrands.map((b) => ({
-                value: b.id,
-                label: b.active ? b.name : `${b.name} (Inactive)`,
-              }))}
-              placeholder={availableBrands.length ? 'Select brand' : 'No active brands yet'}
-              searchPlaceholder="Search brand..."
-            />
-            {errors.brandId && (
-              <p className="text-xs text-destructive">{errors.brandId.message}</p>
-            )}
-          </div>
 
-          <div className="space-y-1.5">
-            <Label>
-              Item Category <span className="text-destructive">*</span>
-            </Label>
-            <Select
-              value={category}
-              onValueChange={(v) => {
-                const nextCategory = v as StockItemCategory;
-                setValue('category', nextCategory, { shouldValidate: true });
-                const nextList: readonly string[] =
-                  nextCategory === 'LAB_CONSUMABLE'
-                    ? LAB_CONSUMABLE_MEASUREMENT_TYPES
-                    : MEDICINE_MEASUREMENT_TYPES;
-                if (!nextList.includes(measurementType)) {
-                  setValue('measurementType', nextList[0], { shouldValidate: true });
-                }
-              }}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select item category" />
-              </SelectTrigger>
-              <SelectContent>
-                {STOCK_ITEM_CATEGORIES.map((c) => (
-                  <SelectItem key={c.value} value={c.value}>
-                    {c.label}
-                  </SelectItem>
+            {units.length === 0 ? (
+              <p className="text-[11px] italic text-muted-foreground">
+                Base unit only ({measurementType || 'Unit'}). Click &ldquo;+ Add Unit&rdquo; to add Card, Box, etc.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {units.map((u, idx) => (
+                  <div
+                    key={u.key}
+                    className="grid grid-cols-1 gap-2 rounded-md border bg-background p-2 sm:grid-cols-[1.2fr_1fr_1fr_auto]"
+                  >
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Pack Unit</Label>
+                      <Select
+                        value={u.unitName}
+                        onValueChange={(v) =>
+                          setUnits((prev) =>
+                            prev.map((row) => (row.key === u.key ? { ...row, unitName: v } : row)),
+                          )
+                        }
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(u.unitName && !(PACK_UNIT_TYPES as readonly string[]).includes(u.unitName)
+                            ? [u.unitName, ...PACK_UNIT_TYPES]
+                            : PACK_UNIT_TYPES
+                          ).map((opt) => (
+                            <SelectItem key={opt} value={opt}>
+                              {opt}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">
+                        {measurementType || 'Units'} / {u.unitName || `Unit ${idx + 1}`}
+                      </Label>
+                      <Input
+                        type="number"
+                        step="1"
+                        min="1"
+                        className="h-8 text-xs"
+                        value={u.conversionFactor}
+                        onChange={(e) =>
+                          setUnits((prev) =>
+                            prev.map((row) =>
+                              row.key === u.key ? { ...row, conversionFactor: e.target.value } : row,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Pack Sell Price (Optional)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Auto (Base × Qty)"
+                        className="h-8 text-xs"
+                        value={u.sellingPrice}
+                        onChange={(e) =>
+                          setUnits((prev) =>
+                            prev.map((row) =>
+                              row.key === u.key ? { ...row, sellingPrice: e.target.value } : row,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+
+                    <div className="flex items-end">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        onClick={() => setUnits((prev) => prev.filter((row) => row.key !== u.key))}
+                        aria-label={`Remove ${u.unitName}`}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </div>
+                  </div>
                 ))}
-              </SelectContent>
-            </Select>
-            {errors.category && (
-              <p className="text-xs text-destructive">{errors.category.message}</p>
+              </div>
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="item-name">
-              Item Name <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="item-name"
-              placeholder="e.g. Paracetamol 500mg"
-              {...register('name')}
-            />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>
-              Measurement Type <span className="text-destructive">*</span>
-            </Label>
-            <Select
-              value={measurementType}
-              onValueChange={(v) => setValue('measurementType', v, { shouldValidate: true })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select measurement type" />
-              </SelectTrigger>
-              <SelectContent>
-                {measurementOptions.map((m) => (
-                  <SelectItem key={m} value={m}>
-                    {m}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {errors.measurementType && (
-              <p className="text-xs text-destructive">{errors.measurementType.message}</p>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="buying-price">Buying Price (LKR)</Label>
+              <Label htmlFor="buying-price" className="text-xs">
+                Buying / {measurementType || 'Unit'} (LKR)
+              </Label>
               <Input
                 id="buying-price"
                 type="number"
@@ -283,7 +469,9 @@ export function AddStockItemDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="selling-price">Selling Price (LKR)</Label>
+              <Label htmlFor="selling-price" className="text-xs">
+                Selling / {measurementType || 'Unit'} (LKR)
+              </Label>
               <Input
                 id="selling-price"
                 type="number"
@@ -295,24 +483,23 @@ export function AddStockItemDialog({
                 <p className="text-xs text-destructive">{errors.sellingPrice.message}</p>
               )}
             </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="reorder-level">Reorder Level (Low Stock Alert)</Label>
-            <Input
-              id="reorder-level"
-              type="number"
-              step="1"
-              min="0"
-              placeholder="e.g. 50"
-              {...register('reorderLevel')}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Alert when sellable stock drops to or below this amount. Set 0 to disable.
-            </p>
-            {errors.reorderLevel && (
-              <p className="text-xs text-destructive">{errors.reorderLevel.message}</p>
-            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="reorder-level" className="text-xs">
+                Reorder Level (Alert)
+              </Label>
+              <Input
+                id="reorder-level"
+                type="number"
+                step="1"
+                min="0"
+                placeholder="e.g. 50"
+                {...register('reorderLevel')}
+              />
+              {errors.reorderLevel && (
+                <p className="text-xs text-destructive">{errors.reorderLevel.message}</p>
+              )}
+            </div>
           </div>
 
           <DialogFooter>

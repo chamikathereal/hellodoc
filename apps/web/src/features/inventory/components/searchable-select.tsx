@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Search } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +20,10 @@ type SearchableSelectProps = {
   disabled?: boolean;
   className?: string;
   triggerClassName?: string;
+  listClassName?: string;
   ariaLabel?: string;
+  displayText?: string;
+  onClear?: () => void;
 };
 
 export function SearchableSelect({
@@ -33,7 +36,10 @@ export function SearchableSelect({
   disabled = false,
   className,
   triggerClassName,
+  listClassName,
   ariaLabel,
+  displayText,
+  onClear,
 }: SearchableSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -77,12 +83,26 @@ export function SearchableSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
-    return options.filter(
-      (opt) =>
-        opt.label.toLowerCase().includes(q) ||
-        (opt.sublabel ?? '').toLowerCase().includes(q) ||
-        (opt.keywords ?? '').toLowerCase().includes(q),
-    );
+
+    const ranked: Array<{ opt: SearchableSelectOption; rank: number }> = [];
+    for (const opt of options) {
+      const label = opt.label.toLowerCase();
+      const keywords = (opt.keywords ?? '').toLowerCase();
+      const sublabel = (opt.sublabel ?? '').toLowerCase();
+
+      if (label.startsWith(q)) {
+        ranked.push({ opt, rank: 0 });
+      } else if (label.split(/[\s/\-(),]+/).some((w) => w.startsWith(q))) {
+        ranked.push({ opt, rank: 1 });
+      } else if (label.includes(q) || keywords.includes(q)) {
+        ranked.push({ opt, rank: 2 });
+      } else if (q.length >= 2 && sublabel.includes(q)) {
+        ranked.push({ opt, rank: 3 });
+      }
+    }
+
+    ranked.sort((a, b) => a.rank - b.rank || a.opt.label.localeCompare(b.opt.label));
+    return ranked.map((r) => r.opt);
   }, [options, query]);
 
   return (
@@ -98,10 +118,26 @@ export function SearchableSelect({
           triggerClassName,
         )}
       >
-        <span className={cn('truncate text-left', !selected && 'text-muted-foreground')}>
-          {selected ? selected.label : placeholder}
+        <span className={cn('truncate text-left', !(selected || displayText) && 'text-muted-foreground')}>
+          {displayText ? displayText : selected ? selected.label : placeholder}
         </span>
-        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+        <span className="flex shrink-0 items-center gap-1">
+          {onClear && (displayText || selected) ? (
+            <span
+              role="button"
+              tabIndex={-1}
+              aria-label="Clear selection"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClear();
+              }}
+              className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+            >
+              <X className="h-3.5 w-3.5" />
+            </span>
+          ) : null}
+          <ChevronDown className="h-4 w-4 opacity-50" />
+        </span>
       </button>
 
       {open ? (
@@ -118,7 +154,7 @@ export function SearchableSelect({
               />
             </div>
           </div>
-          <div className="max-h-60 overflow-y-auto p-1">
+          <div className={cn('max-h-60 overflow-y-auto p-1', listClassName)}>
             {filtered.length === 0 ? (
               <div className="px-3 py-4 text-center text-xs text-muted-foreground">
                 {emptyText}

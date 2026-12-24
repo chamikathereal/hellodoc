@@ -35,4 +35,16 @@ export class ClinicCatalogController {
   searchConditions(@Query('q') q?: string) {
     return this.catalogs.searchConditionsHybrid(q);
   }
+
+  @Roles('clinic_doctor', 'clinic_manager')
+  @Get('chief-complaints')
+  searchChiefComplaints(@Query('q') q?: string) {
+    return this.catalogs.searchActive('chief-complaint', q, 100);
+  }
+
+  @Roles('clinic_doctor', 'clinic_manager')
+  @Get('exam-findings')
+  searchExamFindings(@Query('q') q?: string) {
+    return this.catalogs.searchActive('exam-finding', q, 100);
+  }
 }
