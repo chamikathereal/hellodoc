@@ -941,16 +941,20 @@ export class QueueService {
       local_date: Date | string;
       start_at: Date;
       end_at: Date;
+      timezone: string;
       session_status: string;
       expected_duration_minutes: number;
       queue_state: QueueState | null;
       session_id: string;
+      opened_at: Date | null;
     }>(
       `SELECT a.queue_number, a.status AS appointment_status,
               d.display_name AS doctor_display_name,
               cp.clinic_name AS clinic_name,
-              s.local_date, s.start_at, s.end_at, s.status AS session_status,
-              s.expected_duration_minutes, q.state AS queue_state, s.id AS session_id
+              s.local_date, s.start_at, s.end_at, s.timezone, s.status AS session_status,
+              s.expected_duration_minutes, q.state AS queue_state, s.id AS session_id,
+              (SELECT MIN(e.created_at) FROM ${quotedSchema}.queue_events e
+               WHERE e.session_id = s.id AND e.event_type = 'SESSION_OPEN') AS opened_at
        FROM ${quotedSchema}.appointments a
        JOIN ${quotedSchema}.consultation_sessions s ON s.id = a.session_id
        JOIN ${quotedSchema}.doctors d ON d.id = s.doctor_id
@@ -976,17 +980,23 @@ export class QueueService {
        LIMIT 1`,
       [data.session_id],
     );
+    const aheadStates = data.queue_state === 'RESERVED' ? ['WAITING', 'RESERVED'] : ['WAITING'];
     const ahead = await client.query<{ c: string }>(
       `SELECT count(*)::text AS c FROM ${quotedSchema}.queue_entries
-       WHERE session_id = $1 AND state = 'WAITING' AND queue_number < $2`,
-      [data.session_id, data.queue_number],
+       WHERE session_id = $1 AND state = ANY($2::text[]) AND queue_number < $3`,
+      [data.session_id, aheadStates, data.queue_number],
     );
     const peopleAhead = Number(ahead.rows[0]?.c ?? 0);
+    const doctorArrived = Boolean(data.opened_at) || data.session_status === 'OPEN';
     const estimate = estimateWaitMinutes({
       sessionStatus: data.session_status,
+      doctorArrived,
+      doctorArrivedAt: data.opened_at,
+      timezone: data.timezone,
       peopleAhead,
       avgMinutes: data.expected_duration_minutes,
       hasActiveTurn: Boolean(current.rows[0]),
+      yourState: data.queue_state,
     });
     const revision = await client.query<{ id: string }>(
       `SELECT COALESCE(MAX(id),0)::text AS id FROM ${quotedSchema}.queue_events WHERE session_id = $1`,
@@ -1004,7 +1014,10 @@ export class QueueService {
       localDate,
       startAt: data.start_at.toISOString(),
       endAt: data.end_at.toISOString(),
+      timezone: data.timezone,
       sessionStatus: data.session_status,
+      doctorArrived,
+      doctorArrivedAt: data.opened_at ? data.opened_at.toISOString() : null,
       yourQueueNumber: data.queue_number,
       yourQueueDisplay: String(data.queue_number).padStart(3, '0'),
       yourState: data.appointment_status !== 'CONFIRMED' ? 'INVALIDATED' : data.queue_state,
@@ -1014,7 +1027,8 @@ export class QueueService {
         ? String(current.rows[0].queue_number).padStart(3, '0')
         : null,
       nowServingState: current.rows[0]?.state ?? null,
-      peopleAhead: data.queue_state === 'WAITING' ? peopleAhead : null,
+      peopleAhead:
+        data.queue_state === 'WAITING' || data.queue_state === 'RESERVED' ? peopleAhead : null,
       estimate,
       schemaHint: schemaName, // internal only for SSE filter — strip in controller response
       sessionId: data.session_id,

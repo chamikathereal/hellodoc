@@ -105,6 +105,12 @@ export class UpdateSupplierDto {
   physicalAddress?: string;
 
   @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockItemUnitDto)
+  units?: StockItemUnitDto[];
+
+  @IsOptional()
   @IsBoolean()
   active?: boolean;
 }
@@ -144,6 +150,24 @@ export class CreateBrandDto {
   name!: string;
 }
 
+export class StockItemUnitDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Unit name is required' })
+  @MaxLength(50)
+  unitName!: string;
+
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive({ message: 'Conversion factor must be greater than 0' })
+  conversionFactor!: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0, { message: 'Unit selling price cannot be negative' })
+  sellingPrice?: number | null;
+}
+
 export class CreateStockItemDto {
   @IsUUID('4', { message: 'Select a valid brand' })
   brandId!: string;
@@ -179,6 +203,24 @@ export class CreateStockItemDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0, { message: 'Reorder level cannot be negative' })
   reorderLevel?: number;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(50)
+  packUnit?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive({ message: 'Units per pack must be greater than 0' })
+  unitsPerPack?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockItemUnitDto)
+  units?: StockItemUnitDto[];
 }
 
 export class UpdateStockItemDto {
@@ -223,6 +265,24 @@ export class UpdateStockItemDto {
   reorderLevel?: number;
 
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' && value.trim() === '' ? '' : value))
+  @IsString()
+  @MaxLength(50)
+  packUnit?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive({ message: 'Units per pack must be greater than 0' })
+  unitsPerPack?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => StockItemUnitDto)
+  units?: StockItemUnitDto[];
+
+  @IsOptional()
   @IsBoolean()
   active?: boolean;
 }
@@ -245,6 +305,18 @@ export class CreateGrnItemDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0, { message: 'Selling price cannot be negative' })
   sellingPrice!: number;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(50)
+  enteredUnit?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive({ message: 'Conversion factor must be greater than 0' })
+  conversionFactor?: number;
 
   @IsOptional()
   @Transform(emptyToUndefined)

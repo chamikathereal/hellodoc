@@ -33,15 +33,38 @@ describe('queue state machine', () => {
     assert.equal(estimate.available, false);
   });
 
-  it('returns a bounded wait range for active sessions', () => {
+  it('returns waiting-for-doctor when doctor has not arrived', () => {
+    const estimate = estimateWaitMinutes({
+      sessionStatus: 'SCHEDULED',
+      doctorArrived: false,
+      peopleAhead: 3,
+      avgMinutes: 10,
+      hasActiveTurn: false,
+    });
+    assert.equal(estimate.available, false);
+    assert.equal(estimate.reason, 'doctor_not_arrived');
+    assert.equal(estimate.timeLabel, null);
+  });
+
+  it('returns a bounded wait range and clock time anchored to doctor arrival', () => {
+    const arrivedAt = new Date('2026-12-21T10:50:00.000Z'); // 4:20 PM Asia/Colombo
+    const now = new Date('2026-12-21T10:50:00.000Z');
     const estimate = estimateWaitMinutes({
       sessionStatus: 'OPEN',
+      doctorArrived: true,
+      doctorArrivedAt: arrivedAt,
+      now,
+      timezone: 'Asia/Colombo',
       peopleAhead: 2,
       avgMinutes: 10,
-      hasActiveTurn: true,
+      hasActiveTurn: false,
     });
     assert.equal(estimate.available, true);
-    assert.ok((estimate.minutesLow ?? 0) >= 0);
-    assert.ok((estimate.minutesHigh ?? 0) >= (estimate.minutesLow ?? 0));
+    assert.equal(estimate.minutesLow, 16);
+    assert.equal(estimate.minutesHigh, 25);
+    assert.equal(estimate.estimatedAtLow, '2026-12-21T11:06:00.000Z');
+    assert.equal(estimate.estimatedAtHigh, '2026-12-21T11:15:00.000Z');
+    assert.ok(estimate.timeLabel?.includes('4:36'));
+    assert.ok(estimate.timeLabel?.includes('4:45'));
   });
 });

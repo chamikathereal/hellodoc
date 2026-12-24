@@ -132,4 +132,54 @@ export class PlatformCatalogsController {
   ) {
     return this.catalogs.update('condition', id, dto, session.userId);
   }
+
+  @Roles('platform_admin')
+  @Get('chief-complaints')
+  listChiefComplaints(@Query() query: ListCatalogQueryDto) {
+    return this.catalogs.listAdmin('chief-complaint', query);
+  }
+
+  @Roles('platform_admin')
+  @Post('chief-complaints')
+  createChiefComplaint(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: CreateCatalogItemDto,
+  ) {
+    return this.catalogs.create('chief-complaint', dto, session.userId);
+  }
+
+  @Roles('platform_admin')
+  @Patch('chief-complaints/:id')
+  updateChiefComplaint(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateCatalogItemDto,
+  ) {
+    return this.catalogs.update('chief-complaint', id, dto, session.userId);
+  }
+
+  @Roles('platform_admin')
+  @Get('exam-findings')
+  listExamFindings(@Query() query: ListCatalogQueryDto) {
+    return this.catalogs.listAdmin('exam-finding', query);
+  }
+
+  @Roles('platform_admin')
+  @Post('exam-findings')
+  createExamFinding(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: CreateCatalogItemDto,
+  ) {
+    return this.catalogs.create('exam-finding', dto, session.userId);
+  }
+
+  @Roles('platform_admin')
+  @Patch('exam-findings/:id')
+  updateExamFinding(
+    @CurrentSession() session: AuthenticatedSession,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateCatalogItemDto,
+  ) {
+    return this.catalogs.update('exam-finding', id, dto, session.userId);
+  }
 }

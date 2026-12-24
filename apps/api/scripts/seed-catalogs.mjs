@@ -174,6 +174,101 @@ const medicalConditions = [
   { name: 'Dehydration', icd10Code: 'E86.0', category: 'General' },
 ];
 
+const chiefComplaints = [
+  // General & Fever
+  { name: 'Fever', category: 'General' },
+  { name: 'Body Ache / Generalized Malaise', category: 'General' },
+  { name: 'Fatigue / Weakness', category: 'General' },
+  { name: 'Loss of Appetite', category: 'General' },
+  { name: 'BP / Diabetes Follow-up', category: 'Follow-up' },
+  { name: 'Medication Refill / Routine Checkup', category: 'Follow-up' },
+
+  // Respiratory & ENT
+  { name: 'Cough & Cold', category: 'Respiratory' },
+  { name: 'Dry Cough', category: 'Respiratory' },
+  { name: 'Productive Cough', category: 'Respiratory' },
+  { name: 'Sore Throat', category: 'ENT' },
+  { name: 'Runny / Blocked Nose', category: 'ENT' },
+  { name: 'Shortness of Breath / Wheezing', category: 'Respiratory' },
+  { name: 'Ear Pain / Discharge', category: 'ENT' },
+  { name: 'Reduced Hearing / Ear Block', category: 'ENT' },
+
+  // Gastrointestinal
+  { name: 'Gastritis / Epigastric Burning', category: 'Gastrointestinal' },
+  { name: 'Abdominal Pain / Cramps', category: 'Gastrointestinal' },
+  { name: 'Nausea / Vomiting', category: 'Gastrointestinal' },
+  { name: 'Loose Stools / Diarrhea', category: 'Gastrointestinal' },
+  { name: 'Constipation', category: 'Gastrointestinal' },
+  { name: 'Heartburn / Acid Reflux', category: 'Gastrointestinal' },
+
+  // Neurology & Eye
+  { name: 'Headache', category: 'Neurology' },
+  { name: 'Dizziness / Vertigo', category: 'Neurology' },
+  { name: 'Numbness / Tingling in Limbs', category: 'Neurology' },
+  { name: 'Insomnia / Poor Sleep', category: 'Neurology' },
+  { name: 'Red / Itchy Eyes', category: 'Ophthalmology' },
+  { name: 'Blurred Vision', category: 'Ophthalmology' },
+
+  // Cardiovascular & Urinary
+  { name: 'Chest Pain / Discomfort', category: 'Cardiovascular' },
+  { name: 'Palpitations', category: 'Cardiovascular' },
+  { name: 'Leg Swelling (Edema)', category: 'Cardiovascular' },
+  { name: 'Burning Micturition / Dysuria', category: 'Urinary' },
+  { name: 'Increased Urinary Frequency', category: 'Urinary' },
+
+  // Dermatology & Musculoskeletal
+  { name: 'Skin Rash / Hives', category: 'Dermatology' },
+  { name: 'Itching / Pruritus', category: 'Dermatology' },
+  { name: 'Wound / Cut / Dressing', category: 'Dermatology' },
+  { name: 'Low Back Pain', category: 'Musculoskeletal' },
+  { name: 'Joint Pain / Knee Pain', category: 'Musculoskeletal' },
+  { name: 'Neck / Shoulder Pain', category: 'Musculoskeletal' },
+];
+
+const examinationFindings = [
+  // General & Vitals
+  { name: 'Alert, oriented & cooperative', category: 'General' },
+  { name: 'Afebrile', category: 'General' },
+  { name: 'Febrile', category: 'General' },
+  { name: 'Well hydrated', category: 'General' },
+  { name: 'Mild dehydration', category: 'General' },
+  { name: 'No pallor / icterus / cyanosis', category: 'General' },
+  { name: 'Mild pallor present', category: 'General' },
+  { name: 'No pedal edema', category: 'General' },
+  { name: 'Bilateral pitting pedal edema present', category: 'General' },
+
+  // ENT & Eye
+  { name: 'Throat congested / erythematous', category: 'ENT' },
+  { name: 'Tonsils enlarged with exudates', category: 'ENT' },
+  { name: 'Nasal mucosa congested', category: 'ENT' },
+  { name: 'Tympanic membrane intact & normal', category: 'ENT' },
+  { name: 'Tympanic membrane hyperemic / bulging', category: 'ENT' },
+  { name: 'Conjunctiva injected / hyperemic', category: 'Ophthalmology' },
+
+  // Respiratory
+  { name: 'Chest clear, bilateral equal air entry', category: 'Respiratory' },
+  { name: 'Bilateral rhonchi / wheeze', category: 'Respiratory' },
+  { name: 'Basal crepitations present', category: 'Respiratory' },
+  { name: 'No respiratory distress', category: 'Respiratory' },
+
+  // Cardiovascular
+  { name: 'CVS: S1 S2 normal, no murmurs', category: 'Cardiovascular' },
+  { name: 'Tachycardia present', category: 'Cardiovascular' },
+
+  // Abdomen
+  { name: 'Abdomen soft & non-tender', category: 'Gastrointestinal' },
+  { name: 'Epigastric tenderness present', category: 'Gastrointestinal' },
+  { name: 'Right iliac fossa tenderness', category: 'Gastrointestinal' },
+  { name: 'Bowel sounds normal', category: 'Gastrointestinal' },
+
+  // Skin, MSK & Neuro
+  { name: 'Maculopapular / erythematous rash', category: 'Dermatology' },
+  { name: 'Local tenderness & swelling present', category: 'Musculoskeletal' },
+  { name: 'Range of motion restricted', category: 'Musculoskeletal' },
+  { name: 'CNS: No focal neurological deficit', category: 'Neurology' },
+  { name: 'Neck supple, no meningeal signs', category: 'Neurology' },
+];
+
 function norm(name) {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -213,8 +308,34 @@ try {
       [randomUUID(), cond.name, norm(cond.name), cond.icd10Code ?? null, cond.category ?? null],
     );
   }
+  for (const item of chiefComplaints) {
+    await client.query(
+      `INSERT INTO platform."ChiefComplaint"
+        (id, name, "nameNormalized", category, active, "createdAt", "updatedAt")
+       VALUES ($1,$2,$3,$4,true,NOW(),NOW())
+       ON CONFLICT ("nameNormalized") DO UPDATE SET
+         name = EXCLUDED.name,
+         category = EXCLUDED.category,
+         active = true,
+         "updatedAt" = NOW()`,
+      [randomUUID(), item.name, norm(item.name), item.category ?? null],
+    );
+  }
+  for (const item of examinationFindings) {
+    await client.query(
+      `INSERT INTO platform."ExaminationFinding"
+        (id, name, "nameNormalized", category, active, "createdAt", "updatedAt")
+       VALUES ($1,$2,$3,$4,true,NOW(),NOW())
+       ON CONFLICT ("nameNormalized") DO UPDATE SET
+         name = EXCLUDED.name,
+         category = EXCLUDED.category,
+         active = true,
+         "updatedAt" = NOW()`,
+      [randomUUID(), item.name, norm(item.name), item.category ?? null],
+    );
+  }
   console.log(
-    `Seeded ${specializations.length} specializations, ${qualifications.length} qualifications, and ${medicalConditions.length} medical conditions`,
+    `Seeded ${specializations.length} specializations, ${qualifications.length} qualifications, ${medicalConditions.length} medical conditions, ${chiefComplaints.length} chief complaints, and ${examinationFindings.length} examination findings`,
   );
 } finally {
   client.release();

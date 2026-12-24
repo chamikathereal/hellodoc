@@ -29,6 +29,7 @@ import { ChangePasswordPage } from '@/pages/change-password-page';
 import { InvoiceDetailPage } from '@/pages/invoice-detail-page';
 import { InvoiceFormPage } from '@/pages/invoice-form-page';
 import { InvoicesPage } from '@/pages/invoices-page';
+import { PosPage } from '@/pages/pos-page';
 import { PaymentsPage } from '@/pages/payments-page';
 import { ServicesPage } from '@/pages/services-page';
 import { GrnsPage } from '@/pages/grns-page';
@@ -136,6 +137,7 @@ export default function App() {
                     <Route path="/doctor/worklist" element={<DoctorWorklistPage />} />
                     <Route path="/doctor/calendar" element={<DoctorCalendarPage />} />
                     <Route path="/consultations/:id" element={<ConsultationPage />} />
+                    <Route path="/pos" element={<PosPage />} />
                     <Route path="/billing/invoices" element={<InvoicesPage />} />
                     <Route path="/billing/invoices/new" element={<InvoiceFormPage />} />
                     <Route path="/billing/invoices/:id" element={<InvoiceDetailPage />} />

@@ -187,7 +187,7 @@ export function InvoicesPage() {
             className="gap-1.5 cursor-pointer text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
           >
             <Store className="size-4" />
-            <span>POS Register</span>
+            <span>Reception Billing</span>
           </TabsTrigger>
           <TabsTrigger
             value="invoices"

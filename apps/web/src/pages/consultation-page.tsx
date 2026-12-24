@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, FlaskConical, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, FlaskConical, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
 import { ConfirmActionDialog } from '@/components/confirm-action-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SearchableSelect } from '@/features/inventory/components/searchable-select';
 import type { StockItem } from '@/features/inventory/types';
 import type { LabService } from '@/features/lab/types';
@@ -227,7 +228,7 @@ type Encounter = {
 };
 
 const noteClass =
-  'min-h-24 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60';
+  'min-h-14 w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60';
 
 function allergyLabel(status: string) {
   if (status === 'NO_KNOWN_ALLERGIES') return 'No known allergies';
@@ -248,6 +249,7 @@ export function ConsultationPage() {
   const [diastolic, setDiastolic] = useState('');
   const [pulse, setPulse] = useState('');
   const [temperature, setTemperature] = useState('');
+  const [vitalsDirty, setVitalsDirty] = useState(false);
   const [allergySubstance, setAllergySubstance] = useState('');
   const [allergyReaction, setAllergyReaction] = useState('');
   const [allergySeverity, setAllergySeverity] = useState('');
@@ -255,15 +257,62 @@ export function ConsultationPage() {
   const [nkdaConfirmOpen, setNkdaConfirmOpen] = useState(false);
   const [labCatalog, setLabCatalog] = useState<LabService[]>([]);
   const [medicineCatalog, setMedicineCatalog] = useState<StockItem[]>([]);
+  const [complaintCatalog, setComplaintCatalog] = useState<Array<{ id: string; name: string; category?: string | null }>>([]);
+  const [examFindingCatalog, setExamFindingCatalog] = useState<Array<{ id: string; name: string; category?: string | null }>>([]);
   const [labRequests, setLabRequests] = useState<
     Array<{ labServiceId: string; serviceCode: string; name: string; sellingPrice: string; notes: string }>
   >([]);
-  const [selectedLabServiceId, setSelectedLabServiceId] = useState('');
+  const [labQuery, setLabQuery] = useState('');
+  const [labDropdownOpen, setLabDropdownOpen] = useState(false);
+  const labContainerRef = useRef<HTMLDivElement>(null);
   const [savingLabRequests, setSavingLabRequests] = useState(false);
   const [conditionQuery, setConditionQuery] = useState('');
   const [conditionOptions, setConditionOptions] = useState<HybridCondition[]>([]);
   const [conditionDropdownOpen, setConditionDropdownOpen] = useState(false);
   const [conditionLoading, setConditionLoading] = useState(false);
+  const [customNoteFields, setCustomNoteFields] = useState({
+    chief: false,
+    exam: false,
+    assessment: false,
+    followUp: false,
+  });
+  const conditionContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!conditionDropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (conditionContainerRef.current && !conditionContainerRef.current.contains(e.target as Node)) {
+        setConditionDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setConditionDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [conditionDropdownOpen]);
+
+  useEffect(() => {
+    if (!labDropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (labContainerRef.current && !labContainerRef.current.contains(e.target as Node)) {
+        setLabDropdownOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLabDropdownOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [labDropdownOpen]);
 
   const load = async () => {
     if (!id) return;
@@ -301,6 +350,16 @@ export function ConsultationPage() {
     })
       .then((res) => setMedicineCatalog(res.items ?? []))
       .catch(() => setMedicineCatalog([]));
+    void api<Array<{ id: string; name: string; category?: string | null }>>('/clinic/catalog/chief-complaints', {
+      toast: false,
+    })
+      .then((res) => setComplaintCatalog(Array.isArray(res) ? res : []))
+      .catch(() => setComplaintCatalog([]));
+    void api<Array<{ id: string; name: string; category?: string | null }>>('/clinic/catalog/exam-findings', {
+      toast: false,
+    })
+      .then((res) => setExamFindingCatalog(Array.isArray(res) ? res : []))
+      .catch(() => setExamFindingCatalog([]));
     if (id) {
       void api<{
         items: Array<{
@@ -378,12 +437,15 @@ export function ConsultationPage() {
         notes: '',
       },
     ]);
-    setSelectedLabServiceId('');
+    setLabQuery('');
+    setLabDropdownOpen(false);
   };
 
-  const addLabRequest = () => {
-    addLabRequestById(selectedLabServiceId);
-  };
+  const filteredLabCatalog = labCatalog.filter((s) => {
+    const q = labQuery.trim().toLowerCase();
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.serviceCode.toLowerCase().includes(q);
+  });
 
   const saveLabRequests = async () => {
     if (!id) return;
@@ -428,23 +490,54 @@ export function ConsultationPage() {
     setEncounter({ ...encounter, [key]: value });
   };
 
+  const hasVitalsInput =
+    systolic.trim() !== '' || diastolic.trim() !== '' || pulse.trim() !== '' || temperature.trim() !== '';
+
+  const persistPendingVitals = async () => {
+    if (!vitalsDirty || !hasVitalsInput) return;
+    await api(`/clinic/encounters/${encounter.id}/vitals`, {
+      method: 'POST',
+      json: {
+        systolicMmhg: systolic === '' ? undefined : Number(systolic),
+        diastolicMmhg: diastolic === '' ? undefined : Number(diastolic),
+        pulseBpm: pulse === '' ? undefined : Number(pulse),
+        temperatureC: temperature === '' ? undefined : Number(temperature),
+      },
+    });
+    setVitalsDirty(false);
+  };
+
+  const persistEncounterDraft = async (): Promise<Encounter> => {
+    await persistPendingVitals();
+    return api<Encounter>(`/clinic/encounters/${encounter.id}/draft`, {
+      method: 'POST',
+      json: {
+        version: encounter.version,
+        chiefComplaint: encounter.chief_complaint,
+        historyPresentIllness: encounter.history_present_illness,
+        examinationFindings: encounter.examination_findings,
+        assessment: encounter.assessment,
+        treatmentPlan: encounter.treatment_plan,
+        followUpInstructions: encounter.follow_up_instructions,
+      },
+    });
+  };
+
+  const persistEncounterSign = async (): Promise<Encounter> => {
+    const saved = await persistEncounterDraft();
+    return api<Encounter>(`/clinic/encounters/${encounter.id}/sign`, {
+      method: 'POST',
+      json: { version: saved.version },
+    });
+  };
+
   const saveDraft = async () => {
     setBusy(true);
     setError(null);
     try {
-      const saved = await api<Encounter>(`/clinic/encounters/${encounter.id}/draft`, {
-        method: 'POST',
-        json: {
-          version: encounter.version,
-          chiefComplaint: encounter.chief_complaint,
-          historyPresentIllness: encounter.history_present_illness,
-          examinationFindings: encounter.examination_findings,
-          assessment: encounter.assessment,
-          treatmentPlan: encounter.treatment_plan,
-          followUpInstructions: encounter.follow_up_instructions,
-        },
-      });
-      setEncounter(saved);
+      const saved = await persistEncounterDraft();
+      const refreshed = await api<Encounter>(`/clinic/encounters/${encounter.id}`);
+      setEncounter({ ...saved, vitals: refreshed.vitals, allergies: refreshed.allergies });
       setMessage('Draft saved');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Save failed');
@@ -458,23 +551,9 @@ export function ConsultationPage() {
     setBusy(true);
     setError(null);
     try {
-      const saved = await api<Encounter>(`/clinic/encounters/${encounter.id}/draft`, {
-        method: 'POST',
-        json: {
-          version: encounter.version,
-          chiefComplaint: encounter.chief_complaint,
-          historyPresentIllness: encounter.history_present_illness,
-          examinationFindings: encounter.examination_findings,
-          assessment: encounter.assessment,
-          treatmentPlan: encounter.treatment_plan,
-          followUpInstructions: encounter.follow_up_instructions,
-        },
-      });
-      const signed = await api<Encounter>(`/clinic/encounters/${encounter.id}/sign`, {
-        method: 'POST',
-        json: { version: saved.version },
-      });
-      setEncounter(signed);
+      const signed = await persistEncounterSign();
+      const refreshed = await api<Encounter>(`/clinic/encounters/${encounter.id}`);
+      setEncounter({ ...signed, vitals: refreshed.vitals, allergies: refreshed.allergies });
       setMessage('Consultation signed');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Sign failed');
@@ -497,6 +576,7 @@ export function ConsultationPage() {
           temperatureC: temperature === '' ? undefined : Number(temperature),
         },
       });
+      setVitalsDirty(false);
       const refreshed = await api<Encounter>(`/clinic/encounters/${encounter.id}`);
       setEncounter((current) =>
         current
@@ -604,6 +684,32 @@ export function ConsultationPage() {
     );
   };
 
+  const persistPrescriptionDraft = async (): Promise<Prescription> => {
+    // Keep editing the same draft; only start a new prescription when there is no draft yet.
+    const target =
+      prescription && prescription.status === 'DRAFT'
+        ? prescription
+        : await api<Prescription>(`/clinic/encounters/${encounter.id}/prescriptions`, {
+            method: 'POST',
+          });
+    return api<Prescription>(`/clinic/prescriptions/${target.id}/draft`, {
+      method: 'POST',
+      json: {
+        version: target.version ?? 1,
+        clinicalInstructions: rxNotes.trim() || undefined,
+        items: medicines.map((row) => ({
+          stockItemId: row.stockItemId || undefined,
+          medicineName: row.medicineName.trim(),
+          dose: row.dose.trim(),
+          frequency: row.frequency.trim(),
+          duration: row.duration.trim() || undefined,
+          quantity: row.quantity.trim() || undefined,
+          instructions: row.instructions.trim() || undefined,
+        })),
+      },
+    });
+  };
+
   const savePrescription = async () => {
     const validationError = validateMedicines(medicines);
     if (validationError) {
@@ -613,31 +719,9 @@ export function ConsultationPage() {
     setBusy(true);
     setError(null);
     try {
-      // Keep editing the same draft; only start a new prescription when there is no draft yet.
-      const target =
-        prescription && prescription.status === 'DRAFT'
-          ? prescription
-          : await api<Prescription>(`/clinic/encounters/${encounter.id}/prescriptions`, {
-              method: 'POST',
-            });
-      const drafted = await api<Prescription>(`/clinic/prescriptions/${target.id}/draft`, {
-        method: 'POST',
-        json: {
-          version: target.version ?? 1,
-          clinicalInstructions: rxNotes.trim() || undefined,
-          items: medicines.map((row) => ({
-            stockItemId: row.stockItemId || undefined,
-            medicineName: row.medicineName.trim(),
-            dose: row.dose.trim(),
-            frequency: row.frequency.trim(),
-            duration: row.duration.trim() || undefined,
-            quantity: row.quantity.trim() || undefined,
-            instructions: row.instructions.trim() || undefined,
-          })),
-        },
-      });
+      const drafted = await persistPrescriptionDraft();
       setPrescription(drafted);
-      setMessage(`Prescription ${drafted.status.toLowerCase()}`);
+      setMessage('Prescription draft saved');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Prescription draft failed');
     } finally {
@@ -645,19 +729,35 @@ export function ConsultationPage() {
     }
   };
 
-  const signPrescription = async () => {
-    if (!prescription) return;
+  const saveAndSignPrescription = async () => {
+    const validationError = validateMedicines(medicines);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const signed = await api<Prescription>(`/clinic/prescriptions/${prescription.id}/sign`, {
+      const wasUnsigned = encounter.status !== 'SIGNED';
+      if (wasUnsigned) {
+        const signedEncounter = await persistEncounterSign();
+        const refreshed = await api<Encounter>(`/clinic/encounters/${encounter.id}`);
+        setEncounter({ ...signedEncounter, vitals: refreshed.vitals, allergies: refreshed.allergies });
+      }
+      const drafted = await persistPrescriptionDraft();
+      const signed = await api<Prescription>(`/clinic/prescriptions/${drafted.id}/sign`, {
         method: 'POST',
-        json: { version: prescription.version },
+        json: { version: drafted.version },
       });
       setPrescription(signed);
-      setMessage('Prescription signed. The cashier can now bill this visit from POS.');
+      setMessage(
+        wasUnsigned
+          ? 'Consultation and prescription signed. The cashier can now bill this visit from POS.'
+          : 'Prescription signed. The cashier can now bill this visit from POS.',
+      );
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Prescription sign failed');
+      await load();
     } finally {
       setBusy(false);
     }
@@ -677,14 +777,9 @@ export function ConsultationPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Consultation</h1>
-            <Badge tone={locked ? 'active' : 'pending'}>{encounter.status}</Badge>
-          </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Record the clinical note, vitals, and prescription. Sign the consultation before signing a prescription.
-          </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Consultation</h1>
+          <Badge tone={locked ? 'active' : 'pending'}>{encounter.status}</Badge>
         </div>
         {actions}
       </div>
@@ -699,41 +794,353 @@ export function ConsultationPage() {
       ) : null}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-4">
+        <Tabs defaultValue="note" className="w-full space-y-3">
+          <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:inline-flex">
+            <TabsTrigger value="note">Clinical Note</TabsTrigger>
+            <TabsTrigger value="prescription">
+              Prescription
+              {medicines.some((m) => m.medicineName.trim() !== '') ? (
+                <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary">
+                  {medicines.filter((m) => m.medicineName.trim() !== '').length}
+                </span>
+              ) : null}
+            </TabsTrigger>
+            <TabsTrigger value="lab">
+              Lab Tests
+              {labRequests.length > 0 ? (
+                <span className="ml-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-primary">
+                  {labRequests.length}
+                </span>
+              ) : null}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="note" className="mt-0">
           <Card>
             <CardHeader>
               <CardTitle>Clinical note</CardTitle>
-              <CardDescription>Chief complaint through follow-up. Save the draft before you leave this page.</CardDescription>
             </CardHeader>
-            <CardContent className="grid gap-4 md:grid-cols-2">
-              <div className="md:col-span-2">
+            <CardContent className="grid gap-3.5 md:grid-cols-2">
+              <div>
                 <Label htmlFor="chief-complaint">Chief complaint</Label>
                 {!locked ? (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {CHIEF_COMPLAINT_CHIPS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() => setNote('chief_complaint', appendNoteChip(encounter.chief_complaint, chip))}
-                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
-                      >
-                        + {chip}
-                      </button>
-                    ))}
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <SearchableSelect
+                        value=""
+                        onValueChange={(val) => {
+                          if (val) setNote('chief_complaint', appendNoteChip(encounter.chief_complaint, val));
+                        }}
+                        options={(complaintCatalog.length > 0
+                          ? complaintCatalog.map((c) => ({
+                              value: c.name,
+                              label: c.name,
+                              ...(c.category ? { sublabel: c.category } : {}),
+                            }))
+                          : CHIEF_COMPLAINT_CHIPS.map((c) => ({ value: c, label: c })))}
+                        placeholder="Select or search complaint..."
+                        searchPlaceholder="Search complaint..."
+                        displayText={encounter.chief_complaint?.trim() || undefined}
+                        onClear={() => setNote('chief_complaint', '')}
+                        triggerClassName="h-8 text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant={customNoteFields.chief ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="h-8 shrink-0 px-2.5 text-xs"
+                      onClick={() => setCustomNoteFields((prev) => ({ ...prev, chief: !prev.chief }))}
+                    >
+                      {customNoteFields.chief ? (
+                        <>
+                          <X className="mr-1 size-3" />
+                          Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="mr-1 size-3" />
+                          Type
+                        </>
+                      )}
+                    </Button>
                   </div>
+                ) : encounter.chief_complaint?.trim() ? (
+                  <p className="mt-1.5 text-sm text-foreground">{encounter.chief_complaint}</p>
                 ) : null}
-                <textarea
-                  id="chief-complaint"
-                  className={`mt-1.5 ${noteClass}`}
-                  disabled={locked}
-                  value={encounter.chief_complaint ?? ''}
-                  onChange={(event) => setNote('chief_complaint', event.target.value)}
-                />
+                {customNoteFields.chief ? (
+                  <textarea
+                    id="chief-complaint"
+                    placeholder="Type chief complaint..."
+                    className={`mt-1.5 ${noteClass}`}
+                    disabled={locked}
+                    value={encounter.chief_complaint ?? ''}
+                    onChange={(event) => setNote('chief_complaint', event.target.value)}
+                  />
+                ) : null}
               </div>
-              <div className="md:col-span-2">
+              <div>
+                <Label htmlFor="examination">Examination findings</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <SearchableSelect
+                        value=""
+                        onValueChange={(val) => {
+                          if (val) setNote('examination_findings', appendNoteChip(encounter.examination_findings, val));
+                        }}
+                        options={(examFindingCatalog.length > 0
+                          ? examFindingCatalog.map((c) => ({
+                              value: c.name,
+                              label: c.name,
+                              ...(c.category ? { sublabel: c.category } : {}),
+                            }))
+                          : EXAM_FINDINGS_CHIPS.map((c) => ({ value: c, label: c })))}
+                        placeholder="Select or search finding..."
+                        searchPlaceholder="Search examination finding..."
+                        displayText={encounter.examination_findings?.trim() || undefined}
+                        onClear={() => setNote('examination_findings', '')}
+                        triggerClassName="h-8 text-xs"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant={customNoteFields.exam ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="h-8 shrink-0 px-2.5 text-xs"
+                      onClick={() => setCustomNoteFields((prev) => ({ ...prev, exam: !prev.exam }))}
+                    >
+                      {customNoteFields.exam ? (
+                        <>
+                          <X className="mr-1 size-3" />
+                          Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="mr-1 size-3" />
+                          Type
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                ) : encounter.examination_findings?.trim() ? (
+                  <p className="mt-1.5 text-sm text-foreground">{encounter.examination_findings}</p>
+                ) : null}
+                {customNoteFields.exam ? (
+                  <textarea
+                    id="examination"
+                    placeholder="Type examination findings..."
+                    className={`mt-1.5 ${noteClass}`}
+                    disabled={locked}
+                    value={encounter.examination_findings ?? ''}
+                    onChange={(event) => setNote('examination_findings', event.target.value)}
+                  />
+                ) : null}
+              </div>
+              <div>
+                <Label htmlFor="assessment">Assessment</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <div ref={conditionContainerRef} className="relative min-w-0 flex-1">
+                      <button
+                        type="button"
+                        onClick={() => setConditionDropdownOpen((prev) => !prev)}
+                        className="flex h-8 w-full items-center justify-between gap-2 rounded-md border border-input bg-background px-3 text-left text-xs shadow-xs transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span
+                          className={`truncate ${
+                            encounter.assessment?.trim() ? 'text-foreground' : 'text-muted-foreground'
+                          }`}
+                        >
+                          {encounter.assessment?.trim()
+                            ? encounter.assessment.trim().replace(/\r?\n/g, ', ')
+                            : 'Search or select diagnosis...'}
+                        </span>
+                        <span className="flex shrink-0 items-center gap-1">
+                          {encounter.assessment?.trim() ? (
+                            <span
+                              role="button"
+                              tabIndex={-1}
+                              aria-label="Clear assessment"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setNote('assessment', '');
+                              }}
+                              className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+                            >
+                              <X className="size-3.5" />
+                            </span>
+                          ) : null}
+                          <ChevronDown className="size-3.5 opacity-60" />
+                        </span>
+                      </button>
+                      {conditionDropdownOpen ? (
+                        <div className="absolute z-30 mt-1 w-full rounded-lg border border-border bg-popover p-1.5 shadow-md">
+                          <div className="relative mb-1.5">
+                            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                              autoFocus
+                              value={conditionQuery}
+                              onChange={(e) => setConditionQuery(e.target.value)}
+                              placeholder="Search condition name or ICD-10..."
+                              className="h-8 pl-8 text-xs"
+                            />
+                          </div>
+                          <div className="max-h-52 overflow-y-auto">
+                            {conditionLoading ? (
+                              <p className="px-2.5 py-2 text-xs text-muted-foreground">Searching conditions…</p>
+                            ) : conditionOptions.length === 0 ? (
+                              <p className="px-2.5 py-2 text-xs text-muted-foreground">
+                                No catalog matches — click Type to enter diagnosis.
+                              </p>
+                            ) : (
+                              conditionOptions.map((cond) => (
+                                <button
+                                  key={cond.id}
+                                  type="button"
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    const label = cond.icd10Code ? `${cond.name} (${cond.icd10Code})` : cond.name;
+                                    setNote('assessment', appendNoteChip(encounter.assessment, label, '\n'));
+                                    setConditionQuery('');
+                                    setConditionDropdownOpen(false);
+                                  }}
+                                  className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-accent"
+                                >
+                                  <span className="truncate font-medium text-foreground">{cond.name}</span>
+                                  <span className="flex shrink-0 items-center gap-1">
+                                    {cond.icd10Code ? (
+                                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                                        {cond.icd10Code}
+                                      </span>
+                                    ) : null}
+                                    {cond.source === 'nlm' ? (
+                                      <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
+                                        NLM
+                                      </span>
+                                    ) : null}
+                                  </span>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                    <Button
+                      type="button"
+                      variant={customNoteFields.assessment ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="h-8 shrink-0 px-2.5 text-xs"
+                      onClick={() => setCustomNoteFields((prev) => ({ ...prev, assessment: !prev.assessment }))}
+                    >
+                      {customNoteFields.assessment ? (
+                        <>
+                          <X className="mr-1 size-3" />
+                          Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="mr-1 size-3" />
+                          Type
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                ) : encounter.assessment?.trim() ? (
+                  <p className="mt-1.5 whitespace-pre-line text-sm text-foreground">{encounter.assessment}</p>
+                ) : null}
+                {customNoteFields.assessment ? (
+                  <textarea
+                    id="assessment"
+                    placeholder="Type diagnosis / assessment..."
+                    className={`mt-1.5 ${noteClass}`}
+                    disabled={locked}
+                    value={encounter.assessment ?? ''}
+                    onChange={(event) => setNote('assessment', event.target.value)}
+                  />
+                ) : null}
+              </div>
+              <div>
+                <Label htmlFor="follow-up">Follow-up</Label>
+                {!locked ? (
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <Select
+                        value={
+                          FOLLOW_UP_CHIPS.includes(
+                            (encounter.follow_up_instructions ?? '').trim() as (typeof FOLLOW_UP_CHIPS)[number],
+                          )
+                            ? (encounter.follow_up_instructions ?? '').trim()
+                            : ''
+                        }
+                        onValueChange={(val) => {
+                          if (val) setNote('follow_up_instructions', val);
+                        }}
+                      >
+                        <SelectTrigger className="h-8 w-full text-xs">
+                          <SelectValue placeholder="Select follow-up interval..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {FOLLOW_UP_CHIPS.map((chip) => (
+                            <SelectItem key={chip} value={chip}>
+                              {chip}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {encounter.follow_up_instructions?.trim() && !customNoteFields.followUp ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
+                        title="Clear follow-up"
+                        onClick={() => setNote('follow_up_instructions', '')}
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    ) : null}
+                    <Button
+                      type="button"
+                      variant={customNoteFields.followUp ? 'secondary' : 'outline'}
+                      size="sm"
+                      className="h-8 shrink-0 px-2.5 text-xs"
+                      onClick={() => setCustomNoteFields((prev) => ({ ...prev, followUp: !prev.followUp }))}
+                    >
+                      {customNoteFields.followUp ? (
+                        <>
+                          <X className="mr-1 size-3" />
+                          Cancel
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="mr-1 size-3" />
+                          Type
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                ) : encounter.follow_up_instructions?.trim() ? (
+                  <p className="mt-1.5 text-sm text-foreground">{encounter.follow_up_instructions}</p>
+                ) : null}
+                {customNoteFields.followUp ? (
+                  <textarea
+                    id="follow-up"
+                    placeholder="Type follow-up instructions..."
+                    className={`mt-1.5 ${noteClass}`}
+                    disabled={locked}
+                    value={encounter.follow_up_instructions ?? ''}
+                    onChange={(event) => setNote('follow_up_instructions', event.target.value)}
+                  />
+                ) : null}
+              </div>
+              <div>
                 <Label htmlFor="history">History of present illness</Label>
                 <textarea
                   id="history"
+                  placeholder="Duration, onset, severity, associated symptoms..."
                   className={`mt-1.5 ${noteClass}`}
                   disabled={locked}
                   value={encounter.history_present_illness ?? ''}
@@ -741,153 +1148,31 @@ export function ConsultationPage() {
                 />
               </div>
               <div>
-                <Label htmlFor="examination">Examination findings</Label>
-                {!locked ? (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {EXAM_FINDINGS_CHIPS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() =>
-                          setNote('examination_findings', appendNoteChip(encounter.examination_findings, chip))
-                        }
-                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
-                      >
-                        + {chip}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <textarea
-                  id="examination"
-                  className={`mt-1.5 ${noteClass}`}
-                  disabled={locked}
-                  value={encounter.examination_findings ?? ''}
-                  onChange={(event) => setNote('examination_findings', event.target.value)}
-                />
-              </div>
-              <div>
-                <Label htmlFor="assessment">Assessment</Label>
-                {!locked ? (
-                  <div className="relative mt-1.5">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                      <Input
-                        value={conditionQuery}
-                        onFocus={() => setConditionDropdownOpen(true)}
-                        onBlur={() => {
-                          window.setTimeout(() => setConditionDropdownOpen(false), 180);
-                        }}
-                        onChange={(e) => {
-                          setConditionQuery(e.target.value);
-                          setConditionDropdownOpen(true);
-                        }}
-                        placeholder="Search OPD condition / ICD-10 (or type below)..."
-                        className="h-8 pl-8 text-xs"
-                      />
-                    </div>
-                    {conditionDropdownOpen ? (
-                      <div className="absolute z-30 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-md">
-                        {conditionLoading ? (
-                          <p className="px-2.5 py-2 text-xs text-muted-foreground">Searching conditions…</p>
-                        ) : conditionOptions.length === 0 ? (
-                          <p className="px-2.5 py-2 text-xs text-muted-foreground">
-                            No catalog matches — you can type your diagnosis directly below.
-                          </p>
-                        ) : (
-                          conditionOptions.map((cond) => (
-                            <button
-                              key={cond.id}
-                              type="button"
-                              onMouseDown={(e) => {
-                                e.preventDefault();
-                                const label = cond.icd10Code ? `${cond.name} (${cond.icd10Code})` : cond.name;
-                                setNote('assessment', appendNoteChip(encounter.assessment, label, '\n'));
-                                setConditionQuery('');
-                                setConditionDropdownOpen(false);
-                              }}
-                              className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs hover:bg-accent"
-                            >
-                              <span className="truncate font-medium text-foreground">{cond.name}</span>
-                              <span className="flex shrink-0 items-center gap-1">
-                                {cond.icd10Code ? (
-                                  <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                                    {cond.icd10Code}
-                                  </span>
-                                ) : null}
-                                {cond.source === 'nlm' ? (
-                                  <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
-                                    NLM
-                                  </span>
-                                ) : null}
-                              </span>
-                            </button>
-                          ))
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                ) : null}
-                <textarea
-                  id="assessment"
-                  className={`mt-1.5 ${noteClass}`}
-                  disabled={locked}
-                  value={encounter.assessment ?? ''}
-                  onChange={(event) => setNote('assessment', event.target.value)}
-                />
-              </div>
-              <div>
                 <Label htmlFor="plan">Treatment plan</Label>
                 <textarea
                   id="plan"
+                  placeholder="Treatment advice, lifestyle, diet..."
                   className={`mt-1.5 ${noteClass}`}
                   disabled={locked}
                   value={encounter.treatment_plan ?? ''}
                   onChange={(event) => setNote('treatment_plan', event.target.value)}
                 />
               </div>
-              <div>
-                <Label htmlFor="follow-up">Follow-up</Label>
-                {!locked ? (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {FOLLOW_UP_CHIPS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        onClick={() =>
-                          setNote('follow_up_instructions', appendNoteChip(encounter.follow_up_instructions, chip))
-                        }
-                        className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
-                      >
-                        + {chip}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-                <textarea
-                  id="follow-up"
-                  className={`mt-1.5 ${noteClass}`}
-                  disabled={locked}
-                  value={encounter.follow_up_instructions ?? ''}
-                  onChange={(event) => setNote('follow_up_instructions', event.target.value)}
-                />
-              </div>
-              {actions ? <div className="md:col-span-2 border-t border-border pt-4">{actions}</div> : null}
             </CardContent>
           </Card>
+          </TabsContent>
 
+          <TabsContent value="prescription" className="mt-0">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <CardTitle>Prescription</CardTitle>
-                  <CardDescription>
-                    {rxLocked
-                      ? 'This prescription is signed and can no longer be changed. You can review and print it.'
-                      : encounter.status === 'SIGNED'
-                        ? 'Add one or more medicines, save a draft, then sign and print.'
-                        : 'Available after the consultation is signed.'}
-                  </CardDescription>
+                  {rxLocked ? (
+                    <CardDescription>
+                      Signed — ready for POS billing and printing.
+                    </CardDescription>
+                  ) : null}
                 </div>
                 {prescription ? <Badge tone={prescription.status === 'SIGNED' ? 'active' : 'pending'}>{prescription.status}</Badge> : null}
               </div>
@@ -958,7 +1243,7 @@ export function ConsultationPage() {
                               variant={row.isOutside ? 'secondary' : 'outline'}
                               size="sm"
                               className="h-7 px-2 text-xs"
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               onClick={() =>
                                 updateMedicine(row.key, {
                                   isOutside: !row.isOutside,
@@ -993,7 +1278,7 @@ export function ConsultationPage() {
                               <Input
                                 id={`medicine-${row.key}`}
                                 placeholder="Type outside medicine name..."
-                                disabled={busy || encounter.status !== 'SIGNED'}
+                                disabled={busy || rxLocked}
                                 value={row.medicineName}
                                 onChange={(event) =>
                                   updateMedicine(row.key, { medicineName: event.target.value })
@@ -1002,7 +1287,7 @@ export function ConsultationPage() {
                             ) : (
                               <SearchableSelect
                                 value={row.stockItemId ?? ''}
-                                disabled={busy || encounter.status !== 'SIGNED'}
+                                disabled={busy || rxLocked}
                                 onValueChange={(val) => {
                                   const item = medicineCatalog.find((m) => m.id === val);
                                   if (!item) return;
@@ -1033,7 +1318,7 @@ export function ConsultationPage() {
                           <div className="md:col-span-2 space-y-1.5">
                             <Label className="text-xs">Dose</Label>
                             <Select
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               value={
                                 DOSE_PRESETS.includes(row.dose as (typeof DOSE_PRESETS)[number])
                                   ? row.dose
@@ -1060,7 +1345,7 @@ export function ConsultationPage() {
                                 id={`dose-${row.key}`}
                                 className="h-8 text-xs"
                                 placeholder="Custom dose..."
-                                disabled={busy || encounter.status !== 'SIGNED'}
+                                disabled={busy || rxLocked}
                                 value={row.dose}
                                 onChange={(event) => updateMedicine(row.key, { dose: event.target.value })}
                               />
@@ -1070,7 +1355,7 @@ export function ConsultationPage() {
                           <div className="md:col-span-2 space-y-1.5">
                             <Label className="text-xs">Frequency</Label>
                             <Select
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               value={
                                 FREQUENCY_PRESETS.some((f) => f.code === row.frequency.toUpperCase())
                                   ? row.frequency.toUpperCase()
@@ -1097,7 +1382,7 @@ export function ConsultationPage() {
                                 id={`frequency-${row.key}`}
                                 className="h-8 text-xs"
                                 placeholder="Custom frequency..."
-                                disabled={busy || encounter.status !== 'SIGNED'}
+                                disabled={busy || rxLocked}
                                 value={row.frequency}
                                 onChange={(event) =>
                                   updateMedicine(row.key, { frequency: event.target.value })
@@ -1109,7 +1394,7 @@ export function ConsultationPage() {
                           <div className="md:col-span-2 space-y-1.5">
                             <Label className="text-xs">Duration</Label>
                             <Select
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               value={
                                 DURATION_PRESETS.some((dur) => dur.value === row.duration)
                                   ? row.duration
@@ -1136,7 +1421,7 @@ export function ConsultationPage() {
                                 id={`duration-${row.key}`}
                                 className="h-8 text-xs"
                                 placeholder="Custom duration..."
-                                disabled={busy || encounter.status !== 'SIGNED'}
+                                disabled={busy || rxLocked}
                                 value={row.duration}
                                 onChange={(event) =>
                                   updateMedicine(row.key, { duration: event.target.value })
@@ -1153,7 +1438,7 @@ export function ConsultationPage() {
                               id={`qty-${row.key}`}
                               inputMode="numeric"
                               placeholder="10"
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               value={row.quantity}
                               onChange={(event) =>
                                 updateMedicine(row.key, { quantity: event.target.value })
@@ -1171,7 +1456,7 @@ export function ConsultationPage() {
                               id={`instructions-${row.key}`}
                               className="sm:w-64"
                               placeholder="After meals"
-                              disabled={busy || encounter.status !== 'SIGNED'}
+                              disabled={busy || rxLocked}
                               value={row.instructions}
                               onChange={(event) =>
                                 updateMedicine(row.key, { instructions: event.target.value })
@@ -1182,7 +1467,7 @@ export function ConsultationPage() {
                                 <button
                                   key={inst}
                                   type="button"
-                                  disabled={busy || encounter.status !== 'SIGNED'}
+                                  disabled={busy || rxLocked}
                                   onClick={() => updateMedicine(row.key, { instructions: inst })}
                                   className={`rounded border px-2 py-1 text-[11px] transition-colors ${
                                     row.instructions === inst
@@ -1203,7 +1488,7 @@ export function ConsultationPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={busy || encounter.status !== 'SIGNED'}
+                    disabled={busy || rxLocked}
                     onClick={() => setMedicines((rows) => [...rows, blankMedicine()])}
                   >
                     <Plus className="mr-1.5 size-4" />
@@ -1216,7 +1501,7 @@ export function ConsultationPage() {
                       className={`${noteClass} mt-1.5`}
                       placeholder="Any other advice for the patient or pharmacist"
                       value={rxNotes}
-                      disabled={encounter.status !== 'SIGNED'}
+                      disabled={rxLocked}
                       onChange={(event) => setRxNotes(event.target.value)}
                     />
                   </div>
@@ -1225,11 +1510,21 @@ export function ConsultationPage() {
               <div className="flex flex-wrap gap-2">
                 {!rxLocked ? (
                   <>
-                    <Button type="button" disabled={busy || encounter.status !== 'SIGNED' || medicines.every((row) => row.medicineName.trim() === '')} onClick={() => void savePrescription()}>
-                      Save prescription draft
+                    <Button
+                      type="button"
+                      className="text-white hover:text-white"
+                      disabled={busy || medicines.every((row) => row.medicineName.trim() === '')}
+                      onClick={() => void saveAndSignPrescription()}
+                    >
+                      {encounter.status !== 'SIGNED' ? 'Sign consultation & prescription' : 'Save & sign prescription'}
                     </Button>
-                    <Button type="button" variant="secondary" disabled={busy || !prescription || prescription.status !== 'DRAFT'} onClick={() => void signPrescription()}>
-                      Sign prescription
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={busy || medicines.every((row) => row.medicineName.trim() === '')}
+                      onClick={() => void savePrescription()}
+                    >
+                      Save draft
                     </Button>
                   </>
                 ) : null}
@@ -1262,7 +1557,9 @@ export function ConsultationPage() {
               </div>
             </CardContent>
           </Card>
+          </TabsContent>
 
+          <TabsContent value="lab" className="mt-0">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
@@ -1274,60 +1571,72 @@ export function ConsultationPage() {
                   {labRequests.length} ordered
                 </Badge>
               </div>
-              <CardDescription>
-                Select in-house lab tests for this patient. They will appear on the Billing / POS
-                screen for payment and lab processing.
-              </CardDescription>
+              <CardDescription>Sent to Billing / POS when saved.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {labCatalog.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {labCatalog.slice(0, 6).map((svc) => {
-                    const alreadyAdded = labRequests.some((r) => r.labServiceId === svc.id);
-                    return (
-                      <button
-                        key={svc.id}
-                        type="button"
-                        disabled={alreadyAdded}
-                        onClick={() => addLabRequestById(svc.id)}
-                        className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                          alreadyAdded
-                            ? 'border-violet-500/40 bg-violet-500/10 font-medium text-violet-700 dark:text-violet-300'
-                            : 'border-border bg-background text-muted-foreground hover:border-violet-500/40 hover:text-foreground'
-                        }`}
-                      >
-                        {alreadyAdded ? '✓ ' : '+ '}
-                        {svc.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="flex-1">
-                  <SearchableSelect
-                    value={selectedLabServiceId}
-                    onValueChange={(val) => {
-                      setSelectedLabServiceId(val);
-                      if (val) addLabRequestById(val);
+              <div ref={labContainerRef} className="relative">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={labQuery}
+                    disabled={labCatalog.length === 0}
+                    placeholder={
+                      labCatalog.length
+                        ? 'Search lab test by name or code...'
+                        : 'No active lab tests'
+                    }
+                    className="pl-9 pr-8"
+                    onFocus={() => setLabDropdownOpen(true)}
+                    onChange={(e) => {
+                      setLabQuery(e.target.value);
+                      setLabDropdownOpen(true);
                     }}
-                    options={labCatalog.map((s) => ({
-                      value: s.id,
-                      label: `${s.name} (${s.serviceCode}) · LKR ${s.sellingPrice}`,
-                    }))}
-                    placeholder={labCatalog.length ? 'Select lab test to order...' : 'No active lab tests'}
-                    searchPlaceholder="Search lab test..."
                   />
+                  {labQuery ? (
+                    <button
+                      type="button"
+                      aria-label="Clear lab test search"
+                      onClick={() => {
+                        setLabQuery('');
+                        setLabDropdownOpen(true);
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <X className="size-3.5" />
+                    </button>
+                  ) : null}
                 </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={addLabRequest}
-                  disabled={!selectedLabServiceId}
-                >
-                  <Plus className="mr-1.5 size-4" />
-                  Add Test
-                </Button>
+                {labDropdownOpen && labCatalog.length > 0 ? (
+                  <div className="absolute z-30 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-popover p-1 shadow-md">
+                    {filteredLabCatalog.length === 0 ? (
+                      <p className="px-3 py-2 text-xs text-muted-foreground">
+                        No lab tests match &ldquo;{labQuery}&rdquo;
+                      </p>
+                    ) : (
+                      filteredLabCatalog.map((svc) => {
+                        const alreadyAdded = labRequests.some((r) => r.labServiceId === svc.id);
+                        return (
+                          <button
+                            key={svc.id}
+                            type="button"
+                            disabled={alreadyAdded}
+                            onClick={() => addLabRequestById(svc.id)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-left text-sm transition-colors ${
+                              alreadyAdded
+                                ? 'cursor-default text-muted-foreground opacity-60'
+                                : 'hover:bg-accent hover:text-accent-foreground'
+                            }`}
+                          >
+                            <span className="truncate font-medium">{svc.name}</span>
+                            <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                              {alreadyAdded ? '✓ Added' : `${svc.serviceCode} · LKR ${svc.sellingPrice}`}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                ) : null}
               </div>
 
               {labRequests.length > 0 ? (
@@ -1388,9 +1697,10 @@ export function ConsultationPage() {
               </div>
             </CardContent>
           </Card>
-        </div>
+          </TabsContent>
+        </Tabs>
 
-        <div className="space-y-4">
+        <div className="space-y-4 xl:sticky xl:top-4">
           <Card
             className={
               encounter.allergies.items.length > 0
@@ -1421,8 +1731,8 @@ export function ConsultationPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               {encounter.allergies.status === 'UNKNOWN' ? (
-                <p className="text-muted-foreground">
-                  Confirm allergies before signing. Not assessed is not the same as no known allergies.
+                <p className="text-xs text-muted-foreground">
+                  Confirm allergy status before signing.
                 </p>
               ) : null}
 
@@ -1617,7 +1927,6 @@ export function ConsultationPage() {
           <Card>
             <CardHeader>
               <CardTitle>Vitals</CardTitle>
-              <CardDescription>Record the reading taken in this visit.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {latestVitals ? (
@@ -1638,26 +1947,26 @@ export function ConsultationPage() {
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">No vitals recorded for this visit.</p>
+                <p className="text-xs text-muted-foreground">No vitals recorded yet.</p>
               )}
               {!locked ? (
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="systolic">Systolic</Label>
-                      <Input id="systolic" className="mt-1.5" inputMode="numeric" placeholder="120" value={systolic} onChange={(event) => setSystolic(event.target.value)} />
+                      <Input id="systolic" className="mt-1.5" inputMode="numeric" placeholder="120" value={systolic} onChange={(event) => { setSystolic(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="diastolic">Diastolic</Label>
-                      <Input id="diastolic" className="mt-1.5" inputMode="numeric" placeholder="80" value={diastolic} onChange={(event) => setDiastolic(event.target.value)} />
+                      <Input id="diastolic" className="mt-1.5" inputMode="numeric" placeholder="80" value={diastolic} onChange={(event) => { setDiastolic(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="pulse">Pulse</Label>
-                      <Input id="pulse" className="mt-1.5" inputMode="numeric" placeholder="72" value={pulse} onChange={(event) => setPulse(event.target.value)} />
+                      <Input id="pulse" className="mt-1.5" inputMode="numeric" placeholder="72" value={pulse} onChange={(event) => { setPulse(event.target.value); setVitalsDirty(true); }} />
                     </div>
                     <div>
                       <Label htmlFor="temperature">Temp °C</Label>
-                      <Input id="temperature" className="mt-1.5" inputMode="decimal" placeholder="36.8" value={temperature} onChange={(event) => setTemperature(event.target.value)} />
+                      <Input id="temperature" className="mt-1.5" inputMode="decimal" placeholder="36.8" value={temperature} onChange={(event) => { setTemperature(event.target.value); setVitalsDirty(true); }} />
                     </div>
                   </div>
                   <Button type="button" variant="secondary" disabled={busy} onClick={() => void saveVitals()}>

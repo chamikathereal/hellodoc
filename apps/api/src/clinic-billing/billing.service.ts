@@ -531,11 +531,18 @@ export class BillingService {
     const isSettlementStatus =
       query.status && ['UNPAID', 'PARTIALLY_PAID', 'PAID', 'EXCESS_RECEIVED'].includes(query.status);
     const sqlStatus = isDocStatus ? query.status! : isSettlementStatus ? 'ISSUED' : null;
+    const invoiceTypes = query.invoiceType
+      ? query.invoiceType
+          .split(',')
+          .map((t) => t.trim().toUpperCase())
+          .filter((t) => ['RECEPTION', 'PRESCRIPTION', 'WALK_IN'].includes(t))
+      : [];
 
     return this.sql.withClient(async (client) => {
       const rows = await client.query(
-        `SELECT i.id, i.invoice_number, i.status, i.invoice_total::text, i.issued_at, i.created_at,
-                p.full_name AS patient_name, p.patient_number,
+        `SELECT i.id, i.invoice_number, i.invoice_type, i.status, i.invoice_total::text, i.issued_at, i.created_at,
+                COALESCE(p.full_name, NULLIF(i.customer_name, ''), 'Walk-in Customer') AS patient_name,
+                COALESCE(p.patient_number, 'WALK-IN') AS patient_number,
                 COALESCE((SELECT SUM(amount) FROM ${ctx.quotedSchema}.payments pay WHERE pay.invoice_id = i.id),0)::text AS paid,
                 COALESCE((SELECT SUM(r.amount) FROM ${ctx.quotedSchema}.payment_refunds r
                            JOIN ${ctx.quotedSchema}.payments pay ON pay.id = r.payment_id
@@ -551,8 +558,8 @@ export class BillingService {
                   ) m
                 ), '[]'::json) AS payment_methods
          FROM ${ctx.quotedSchema}.invoices i
-         JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
-         WHERE ($1::text IS NULL OR i.invoice_number ILIKE $1 OR p.full_name ILIKE $1 OR p.patient_number ILIKE $1)
+         LEFT JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
+         WHERE ($1::text IS NULL OR i.invoice_number ILIKE $1 OR COALESCE(p.full_name, i.customer_name, '') ILIKE $1 OR COALESCE(p.patient_number, '') ILIKE $1)
            AND ($2::date IS NULL OR (COALESCE(i.issued_at, i.created_at) AT TIME ZONE 'Asia/Colombo')::date >= $2::date)
            AND ($3::date IS NULL OR (COALESCE(i.issued_at, i.created_at) AT TIME ZONE 'Asia/Colombo')::date <= $3::date)
            AND ($4::text IS NULL OR i.status = $4)
@@ -560,6 +567,7 @@ export class BillingService {
              SELECT 1 FROM ${ctx.quotedSchema}.payments pay
              WHERE pay.invoice_id = i.id AND pay.method = $5
            ))
+           AND ($6::text[] IS NULL OR i.invoice_type = ANY($6::text[]))
          ORDER BY i.created_at DESC`,
         [
           query.q ? `%${query.q}%` : null,
@@ -567,6 +575,7 @@ export class BillingService {
           query.to ?? null,
           sqlStatus,
           query.method ?? null,
+          invoiceTypes.length > 0 ? invoiceTypes : null,
         ],
       );
       const mapped = rows.rows
@@ -575,6 +584,7 @@ export class BillingService {
           return {
             id: row.id,
             invoiceNumber: row.invoice_number,
+            invoiceType: (row.invoice_type as 'RECEPTION' | 'PRESCRIPTION' | 'WALK_IN') ?? 'WALK_IN',
             patientName: row.patient_name,
             patientNumber: row.patient_number,
             status: row.status,
@@ -603,11 +613,13 @@ export class BillingService {
       await client.query('BEGIN');
       try {
         const id = randomUUID();
-        await this.assertPatientAppointment(client, ctx, dto.patientId, dto.appointmentId);
+        const invoiceType = dto.invoiceType ?? (dto.appointmentId ? 'RECEPTION' : 'WALK_IN');
+        await this.assertInvoiceCustomer(client, ctx, invoiceType, dto.patientId, dto.appointmentId, dto.items);
+        const customerName = dto.patientId ? null : dto.customerName?.trim() || null;
         await client.query(
-          `INSERT INTO ${ctx.quotedSchema}.invoices (id, appointment_id, patient_id, created_by)
-           VALUES ($1,$2,$3,$4)`,
-          [id, dto.appointmentId ?? null, dto.patientId, ctx.userId],
+          `INSERT INTO ${ctx.quotedSchema}.invoices (id, appointment_id, patient_id, customer_name, invoice_type, created_by)
+           VALUES ($1,$2,$3,$4,$5,$6)`,
+          [id, dto.appointmentId ?? null, dto.patientId ?? null, customerName, invoiceType, ctx.userId],
         );
         await this.replaceItems(client, ctx, id, dto.items, 1);
         await this.auditBilling(client, ctx, 'billing.invoice_created', 'invoice', id, {});
@@ -621,16 +633,21 @@ export class BillingService {
   }
 
   /**
-   * Appointments ready for the cashier in POS: completed consultations (with or without a signed
-   * prescription) or appointments with a signed prescription that have no invoice yet (voided
-   * invoices do not count).
+   * Appointments ready for billing:
+   * - stage === 'RECEPTION': all confirmed appointments (booked, waiting, in-consultation, or completed)
+   *   that do not yet have a non-voided RECEPTION invoice, so receptionists see every patient in
+   *   the selected doctor's session.
+   * - default: completed consultations (with or without a signed prescription) or appointments with
+   *   a signed prescription that have no non-voided invoice yet.
    */
-  async listBillableAppointments(ctx: ClinicContext) {
+  async listBillableAppointments(ctx: ClinicContext, stage?: 'RECEPTION') {
+    const isReception = stage === 'RECEPTION';
     return this.sql.withClient(async (client) => {
       const rows = await client.query<{
         appointment_id: string;
         booking_reference: string;
         queue_number: number;
+        queue_state: string | null;
         patient_id: string;
         patient_name: string;
         patient_number: string;
@@ -648,7 +665,8 @@ export class BillingService {
                 a.id AS appointment_id,
                 a.booking_reference,
                 a.queue_number,
-                a.patient_id,
+                q.state AS queue_state,
+                pt.id AS patient_id,
                 pt.full_name AS patient_name,
                 pt.patient_number,
                 a.session_id,
@@ -679,10 +697,12 @@ export class BillingService {
          LEFT JOIN ${ctx.quotedSchema}.prescriptions p ON p.encounter_id = e.id AND p.status = 'SIGNED'
          WHERE a.status = 'CONFIRMED'
            AND pt.status = 'ACTIVE'
-           AND (q.state = 'COMPLETED' OR p.id IS NOT NULL)
+           ${isReception ? '' : "AND (q.state = 'COMPLETED' OR p.id IS NOT NULL)"}
            AND NOT EXISTS (
              SELECT 1 FROM ${ctx.quotedSchema}.invoices inv
-             WHERE inv.appointment_id = a.id AND inv.status <> 'VOIDED'
+             WHERE inv.appointment_id = a.id
+               ${isReception ? "AND inv.invoice_type = 'RECEPTION'" : ''}
+               AND inv.status <> 'VOIDED'
            )
          ORDER BY a.id, p.signed_at DESC NULLS LAST`,
       );
@@ -691,6 +711,7 @@ export class BillingService {
           appointmentId: r.appointment_id,
           bookingReference: r.booking_reference,
           queueDisplay: String(r.queue_number).padStart(3, '0'),
+          queueState: r.queue_state ?? 'BOOKED',
           patientId: r.patient_id,
           patientName: r.patient_name,
           patientNumber: r.patient_number,
@@ -704,8 +725,184 @@ export class BillingService {
           signedAt: r.signed_at ? r.signed_at.toISOString() : null,
           medicines: r.medicines ?? [],
         }))
-        .sort((x, y) => (y.signedAt ?? y.startAt).localeCompare(x.signedAt ?? x.startAt))
+        .sort((x, y) =>
+          isReception
+            ? y.startAt.localeCompare(x.startAt) || Number(x.queueDisplay) - Number(y.queueDisplay)
+            : (y.signedAt ?? y.startAt).localeCompare(x.signedAt ?? x.startAt),
+        )
         .slice(0, 200);
+      return { items };
+    });
+  }
+
+  /**
+   * Pending prescriptions & doctor-ordered lab requests for the dedicated Pharmacy & Lab POS.
+   * Includes appointments with a SIGNED prescription or at least one encounter_lab_requests row
+   * that do not yet have a non-VOIDED PRESCRIPTION invoice (even if a RECEPTION invoice exists).
+   */
+  async listPendingPrescriptions(ctx: ClinicContext, patientId?: string) {
+    return this.sql.withClient(async (client) => {
+      const params: unknown[] = [];
+      let patientFilter = '';
+      if (patientId) {
+        params.push(patientId);
+        patientFilter = `AND a.patient_id = $1`;
+      }
+
+      const rows = await client.query<{
+        appointment_id: string;
+        booking_reference: string;
+        queue_number: number;
+        patient_id: string;
+        patient_name: string;
+        patient_number: string;
+        patient_phone: string | null;
+        doctor_id: string;
+        doctor_name: string;
+        local_date: string;
+        start_at: Date;
+        prescription_id: string | null;
+        clinical_instructions: string | null;
+        signed_at: Date | null;
+        medicines: Array<{
+          id: string;
+          medicineName: string;
+          strength: string | null;
+          dosageForm: string | null;
+          dose: string;
+          route: string | null;
+          frequency: string;
+          duration: string | null;
+          quantity: string | null;
+          instructions: string | null;
+          stockItemId: string | null;
+        }> | null;
+        lab_requests: Array<{
+          id: string;
+          labServiceId: string;
+          serviceCode: string;
+          serviceName: string;
+          sellingPrice: string;
+          notes: string | null;
+        }> | null;
+      }>(
+        `SELECT DISTINCT ON (a.id)
+                a.id AS appointment_id,
+                a.booking_reference,
+                a.queue_number,
+                a.patient_id,
+                pt.full_name AS patient_name,
+                pt.patient_number,
+                (
+                  SELECT pc.display_value
+                  FROM ${ctx.quotedSchema}.patient_contacts pc
+                  WHERE pc.patient_id = pt.id
+                  ORDER BY pc.is_primary DESC, pc.created_at ASC
+                  LIMIT 1
+                ) AS patient_phone,
+                s.doctor_id,
+                d.display_name AS doctor_name,
+                to_char(s.local_date, 'YYYY-MM-DD') AS local_date,
+                s.start_at,
+                p.id AS prescription_id,
+                p.clinical_instructions,
+                p.signed_at,
+                CASE
+                  WHEN p.id IS NOT NULL THEN (
+                    SELECT json_agg(
+                      json_build_object(
+                        'id', i.id,
+                        'medicineName', i.medicine_name,
+                        'strength', i.strength,
+                        'dosageForm', i.dosage_form,
+                        'dose', i.dose,
+                        'route', i.route,
+                        'frequency', i.frequency,
+                        'duration', i.duration,
+                        'quantity', i.quantity,
+                        'instructions', i.instructions,
+                        'stockItemId', i.stock_item_id
+                      )
+                      ORDER BY i.sort_order
+                    )
+                    FROM ${ctx.quotedSchema}.prescription_items i
+                    WHERE i.prescription_id = p.id
+                  )
+                  ELSE NULL
+                END AS medicines,
+                (
+                  SELECT json_agg(
+                    json_build_object(
+                      'id', lr.id,
+                      'labServiceId', lr.lab_service_id,
+                      'serviceCode', ls.service_code,
+                      'serviceName', ls.name,
+                      'sellingPrice', ls.selling_price::text,
+                      'notes', lr.notes
+                    )
+                    ORDER BY lr.created_at
+                  )
+                  FROM ${ctx.quotedSchema}.encounter_lab_requests lr
+                  JOIN ${ctx.quotedSchema}.lab_services ls ON ls.id = lr.lab_service_id AND ls.active = TRUE
+                  WHERE lr.appointment_id = a.id
+                ) AS lab_requests
+         FROM ${ctx.quotedSchema}.appointments a
+         JOIN ${ctx.quotedSchema}.patients pt ON pt.id = a.patient_id
+         JOIN ${ctx.quotedSchema}.consultation_sessions s ON s.id = a.session_id
+         JOIN ${ctx.quotedSchema}.doctors d ON d.id = s.doctor_id
+         LEFT JOIN ${ctx.quotedSchema}.clinical_encounters e ON e.appointment_id = a.id
+         LEFT JOIN ${ctx.quotedSchema}.prescriptions p ON p.encounter_id = e.id AND p.status = 'SIGNED'
+         WHERE a.status = 'CONFIRMED'
+           AND pt.status = 'ACTIVE'
+           ${patientFilter}
+           AND (
+             p.id IS NOT NULL
+             OR EXISTS (
+               SELECT 1 FROM ${ctx.quotedSchema}.encounter_lab_requests lr
+               WHERE lr.appointment_id = a.id
+             )
+           )
+           AND NOT EXISTS (
+             SELECT 1 FROM ${ctx.quotedSchema}.invoices inv
+             WHERE inv.appointment_id = a.id
+               AND inv.invoice_type = 'PRESCRIPTION'
+               AND inv.status <> 'VOIDED'
+           )
+         ORDER BY a.id, p.signed_at DESC NULLS LAST`,
+        params,
+      );
+
+      const items = rows.rows
+        .map((r) => {
+          const medicines = r.medicines ?? [];
+          const labRequests = r.lab_requests ?? [];
+          const stockMedicineCount = medicines.filter((m) => Boolean(m.stockItemId)).length;
+          const outsideMedicineCount = medicines.length - stockMedicineCount;
+          return {
+            appointmentId: r.appointment_id,
+            bookingReference: r.booking_reference,
+            queueDisplay: String(r.queue_number).padStart(3, '0'),
+            patientId: r.patient_id,
+            patientName: r.patient_name,
+            patientNumber: r.patient_number,
+            patientPhone: r.patient_phone,
+            doctorId: r.doctor_id,
+            doctorName: r.doctor_name,
+            localDate: r.local_date,
+            signedAt: r.signed_at ? r.signed_at.toISOString() : r.start_at.toISOString(),
+            prescriptionId: r.prescription_id,
+            clinicalInstructions: r.clinical_instructions,
+            medicines,
+            labRequests,
+            stockMedicineCount,
+            outsideMedicineCount,
+            labCount: labRequests.length,
+          };
+        })
+        .filter((item) => item.stockMedicineCount > 0 || item.labCount > 0)
+        .sort((x, y) => y.signedAt.localeCompare(x.signedAt))
+        .slice(0, 100);
+
       return { items };
     });
   }
@@ -719,20 +916,25 @@ export class BillingService {
       await client.query('BEGIN');
       try {
         const locked = await client.query(
-          `SELECT status, version FROM ${ctx.quotedSchema}.invoices WHERE id = $1 FOR UPDATE`,
+          `SELECT status, version, invoice_type FROM ${ctx.quotedSchema}.invoices WHERE id = $1 FOR UPDATE`,
           [id],
         );
-        const row = locked.rows[0] as { status: string; version: number } | undefined;
+        const row = locked.rows[0] as { status: string; version: number; invoice_type: string } | undefined;
         if (!row) fail('INVOICE_NOT_FOUND', 'Invoice not found', 'missing');
         if (row.status !== 'DRAFT') fail('INVOICE_NOT_EDITABLE', 'Issued invoices cannot be edited', 'conflict');
         if (row.version !== dto.version) fail('VERSION_CONFLICT', 'Invoice was updated elsewhere', 'conflict');
+        const effectiveType = (dto.invoiceType ?? row.invoice_type ?? 'WALK_IN') as
+          | 'RECEPTION'
+          | 'PRESCRIPTION'
+          | 'WALK_IN';
+        await this.assertInvoiceCustomer(client, ctx, effectiveType, dto.patientId, dto.appointmentId, dto.items);
+        const customerName = dto.patientId ? null : dto.customerName?.trim() || null;
         await client.query(
           `UPDATE ${ctx.quotedSchema}.invoices
-           SET patient_id = $2, appointment_id = $3, updated_at = NOW()
+           SET patient_id = $2, customer_name = $3, appointment_id = $4, invoice_type = COALESCE($5, invoice_type), updated_at = NOW()
            WHERE id = $1`,
-          [id, dto.patientId, dto.appointmentId ?? null],
+          [id, dto.patientId ?? null, customerName, dto.appointmentId ?? null, dto.invoiceType ?? null],
         );
-        await this.assertPatientAppointment(client, ctx, dto.patientId, dto.appointmentId);
         await this.replaceItems(client, ctx, id, dto.items, dto.version);
         await client.query('COMMIT');
         return this.loadInvoice(client, ctx, id);
@@ -752,7 +954,7 @@ export class BillingService {
           [id],
         );
         const row = locked.rows[0] as
-          | { status: string; patient_id: string; invoice_total: string }
+          | { status: string; patient_id: string | null; invoice_total: string }
           | undefined;
         if (!row) fail('INVOICE_NOT_FOUND', 'Invoice not found', 'missing');
         if (row.status !== 'DRAFT') fail('INVOICE_NOT_EDITABLE', 'Invoice is already issued', 'conflict');
@@ -800,6 +1002,9 @@ export class BillingService {
            ORDER BY position ASC`,
           [id],
         );
+        if (labLines.rows.length > 0 && !row.patient_id) {
+          fail('PATIENT_REQUIRED', 'A registered patient is required before issuing an invoice with lab orders');
+        }
         for (const labLine of labLines.rows) {
           const svcRes = await client.query<{
             id: string;
@@ -1026,10 +1231,12 @@ export class BillingService {
     return this.sql.withClient(async (client) => {
       const rows = await client.query(
         `SELECT pay.id, pay.payment_reference, pay.receipt_number, pay.amount::text, pay.method,
-                pay.recorded_at, pay.invoice_id, i.invoice_number, p.full_name AS patient_name, p.patient_number
+                pay.recorded_at, pay.invoice_id, i.invoice_number,
+                COALESCE(p.full_name, NULLIF(i.customer_name, ''), 'Walk-in Customer') AS patient_name,
+                COALESCE(p.patient_number, 'WALK-IN') AS patient_number
          FROM ${ctx.quotedSchema}.payments pay
          JOIN ${ctx.quotedSchema}.invoices i ON i.id = pay.invoice_id
-         JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
+         LEFT JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
          WHERE ($1::text IS NULL OR pay.method = $1)
            AND ($2::date IS NULL OR (pay.recorded_at AT TIME ZONE 'Asia/Colombo')::date >= $2::date)
            AND ($3::date IS NULL OR (pay.recorded_at AT TIME ZONE 'Asia/Colombo')::date <= $3::date)
@@ -1439,10 +1646,11 @@ export class BillingService {
       const row = await client.query(
         `SELECT pay.receipt_number, pay.payment_reference, pay.amount::text, pay.method, pay.recorded_at,
                 pay.external_reference, i.id AS invoice_id, i.invoice_number, i.clinic_snapshot,
-                p.full_name, p.patient_number
+                COALESCE(p.full_name, NULLIF(i.customer_name, ''), 'Walk-in Customer') AS full_name,
+                COALESCE(p.patient_number, 'WALK-IN') AS patient_number
          FROM ${ctx.quotedSchema}.payments pay
          JOIN ${ctx.quotedSchema}.invoices i ON i.id = pay.invoice_id
-         JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
+         LEFT JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
          WHERE pay.id = $1`,
         [paymentId],
       );
@@ -1972,14 +2180,15 @@ export class BillingService {
   private async loadInvoice(client: PoolClient, ctx: ClinicContext, id: string) {
     const invoice = await client.query(
       `SELECT i.*, i.subtotal::text, i.discount_total::text, i.tax_total::text, i.invoice_total::text,
-              p.full_name, p.patient_number,
+              COALESCE(p.full_name, NULLIF(i.customer_name, ''), 'Walk-in Customer') AS full_name,
+              COALESCE(p.patient_number, 'WALK-IN') AS patient_number,
               COALESCE((SELECT SUM(amount) FROM ${ctx.quotedSchema}.payments pay WHERE pay.invoice_id = i.id),0)::text AS paid,
               COALESCE((SELECT SUM(r.amount) FROM ${ctx.quotedSchema}.payment_refunds r
                          JOIN ${ctx.quotedSchema}.payments pay ON pay.id = r.payment_id
                          WHERE pay.invoice_id = i.id),0)::text AS refunded,
               COALESCE((SELECT SUM(amount) FROM ${ctx.quotedSchema}.invoice_credit_notes c WHERE c.invoice_id = i.id),0)::text AS credits
        FROM ${ctx.quotedSchema}.invoices i
-       JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
+       LEFT JOIN ${ctx.quotedSchema}.patients p ON p.id = i.patient_id
        WHERE i.id = $1`,
       [id],
     );
@@ -2020,6 +2229,7 @@ export class BillingService {
     return {
       id: row.id,
       invoiceNumber: row.invoice_number,
+      invoiceType: (row.invoice_type as 'RECEPTION' | 'PRESCRIPTION' | 'WALK_IN') ?? 'WALK_IN',
       appointmentId: row.appointment_id,
       patientId: row.patient_id,
       patientName: row.full_name,
@@ -2147,10 +2357,13 @@ export class BillingService {
         discounts.push(amounts.discount);
         taxes.push(amounts.tax);
         totals.push(amounts.total);
+        const enteredUnit = item.enteredUnit?.trim() || stockItem.measurement_type;
+        const conversionFactor = item.conversionFactor && item.conversionFactor > 0 ? item.conversionFactor : 1;
+        const enteredQuantity = item.enteredQuantity && item.enteredQuantity > 0 ? item.enteredQuantity : qty;
         await client.query(
           `INSERT INTO ${ctx.quotedSchema}.invoice_items
-            (id, invoice_id, item_type, service_id, stock_item_id, description, quantity, unit_price, discount, tax_classification, tax_rate, tax_amount, line_total, position)
-           VALUES ($1,$2,'STOCK',NULL,$3,$4,$5,$6,$7,'UNCLASSIFIED',NULL,$8,$9,$10)`,
+            (id, invoice_id, item_type, service_id, stock_item_id, description, quantity, unit_price, discount, tax_classification, tax_rate, tax_amount, line_total, position, entered_unit, entered_quantity, conversion_factor)
+           VALUES ($1,$2,'STOCK',NULL,$3,$4,$5,$6,$7,'UNCLASSIFIED',NULL,$8,$9,$10,$11,$12,$13)`,
           [
             randomUUID(),
             invoiceId,
@@ -2162,6 +2375,9 @@ export class BillingService {
             amounts.tax,
             amounts.total,
             index + 1,
+            enteredUnit,
+            enteredQuantity,
+            conversionFactor,
           ],
         );
         continue;
@@ -2295,6 +2511,29 @@ export class BillingService {
     if (!updated.rows[0]) fail('VERSION_CONFLICT', 'Invoice was updated elsewhere', 'conflict');
   }
 
+  private async assertInvoiceCustomer(
+    client: PoolClient,
+    ctx: ClinicContext,
+    invoiceType: 'RECEPTION' | 'PRESCRIPTION' | 'WALK_IN',
+    patientId: string | undefined,
+    appointmentId: string | undefined,
+    items: CreateInvoiceDto['items'],
+  ) {
+    if (patientId) {
+      await this.assertPatientAppointment(client, ctx, patientId, appointmentId);
+      return;
+    }
+    if (invoiceType !== 'WALK_IN') {
+      fail('PATIENT_REQUIRED', 'A registered patient is required for reception and prescription invoices');
+    }
+    if (appointmentId) {
+      fail('PATIENT_REQUIRED', 'A registered patient is required when linking an appointment');
+    }
+    if (items.some((item) => item.itemType === 'LAB')) {
+      fail('PATIENT_REQUIRED', 'Please select a registered patient for lab test orders');
+    }
+  }
+
   private async assertPatientAppointment(
     client: PoolClient,
     ctx: ClinicContext,
@@ -2395,7 +2634,7 @@ export class BillingService {
   ): Promise<{ sellable: number; expired: number }> {
     const res = await client.query<{ sellable_stock: string; expired_stock: string }>(
       `SELECT
-         COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NULL OR expiry_date >= CURRENT_DATE), 0)::text AS sellable_stock,
+         COALESCE(SUM(remaining_qty) FILTER (WHERE active = TRUE AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)), 0)::text AS sellable_stock,
          COALESCE(SUM(remaining_qty) FILTER (WHERE expiry_date IS NOT NULL AND expiry_date < CURRENT_DATE), 0)::text AS expired_stock
        FROM ${quotedSchema}.stock_batches
        WHERE stock_item_id = $1
@@ -2482,6 +2721,7 @@ export class BillingService {
       `SELECT id, remaining_qty::text, batch_number, expiry_date::text AS expiry_date
        FROM ${quotedSchema}.stock_batches
        WHERE stock_item_id = $1
+         AND active = TRUE
          AND remaining_qty > 0
          AND (expiry_date IS NULL OR expiry_date >= CURRENT_DATE)
        ORDER BY expiry_date ASC NULLS LAST, created_at ASC

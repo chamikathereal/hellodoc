@@ -19,6 +19,7 @@ import {
   Settings,
   Settings2,
   Stethoscope,
+  Store,
   Tag,
   Users,
 } from 'lucide-react';
@@ -60,6 +61,7 @@ const managerNav = [
   { title: 'Patients', to: '/patients', icon: Users, enabled: true },
   { title: 'Appointments', to: '/appointments', icon: CalendarCheck2, enabled: true },
   { title: 'SMS History', to: '/notifications', icon: Bell, enabled: true },
+  { title: 'POS', to: '/pos', icon: Store, enabled: true },
   { title: 'Invoices', to: '/billing/invoices', icon: Receipt, enabled: true },
   { title: 'Services', to: '/billing/services', icon: Tag, enabled: true },
   { title: 'Billing reports', to: '/billing/reports', icon: Receipt, enabled: true },
@@ -77,6 +79,7 @@ const receptionistNav = [
 ] as const;
 
 const cashierNav = [
+  { title: 'POS', to: '/pos', icon: Store, enabled: true },
   { title: 'Invoices', to: '/billing/invoices', icon: Receipt, enabled: true },
   { title: 'Services', to: '/billing/services', icon: Tag, enabled: true },
   { title: 'Billing reports', to: '/billing/reports', icon: Receipt, enabled: true },
