@@ -11,6 +11,7 @@ import {
   startOfWeekIso,
   weekDates,
 } from '../utils/session-formatters';
+import { buildDoctorColorMap, getSessionDoctorTone } from '../utils/doctor-colors';
 import { SessionStatusBadge } from './SessionStatusBadge';
 
 /** Paused sessions are still in progress, so a doctor's own calendar shows them as Open (as the status filter does). */
@@ -44,6 +45,7 @@ export function SessionsCalendarView({
   }
 
   const weekLabel = `${days[0]} → ${days[6]}`;
+  const doctorColorMap = ownSessions ? new Map<string, string>() : buildDoctorColorMap(sessions);
 
   return (
     <div className="space-y-4">
@@ -126,8 +128,12 @@ export function SessionsCalendarView({
                         onClick={() => onSelectSession?.(session.id)}
                         className={cn(
                           'block w-full rounded-md border px-2 py-1.5 text-left text-xs transition-colors',
-                          onSelectSession && 'hover:bg-accent hover:text-accent-foreground cursor-pointer',
-                          session.status === 'CANCELLED' && 'border-destructive/20 bg-destructive/10 opacity-80',
+                          !ownSessions
+                            ? getSessionDoctorTone(session, doctorColorMap)
+                            : session.status === 'CANCELLED'
+                              ? 'border-destructive/20 bg-destructive/10 opacity-80'
+                              : undefined,
+                          onSelectSession && 'cursor-pointer',
                         )}
                       >
                         <div className="flex items-center gap-1.5">

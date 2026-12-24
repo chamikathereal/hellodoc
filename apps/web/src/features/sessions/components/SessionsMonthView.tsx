@@ -19,19 +19,13 @@ import {
   monthGridDates,
   startOfMonthIso,
 } from '../utils/session-formatters';
+import { buildDoctorColorMap, getSessionDoctorTone } from '../utils/doctor-colors';
 import { sessionStatusLabel } from '../utils/session-status';
 import { SessionStatusBadge } from './SessionStatusBadge';
 
 /** Sessions listed in a day cell before the rest collapse into a "+N more" link. */
 const MAX_PER_DAY = 3;
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-function chipTone(status: string) {
-  if (status === 'CANCELLED') return 'border-destructive/20 bg-destructive/10 text-destructive';
-  if (status === 'OPEN') return 'border-emerald-500/20 bg-emerald-500/10';
-  if (status === 'SCHEDULED') return 'border-primary/20 bg-primary/10';
-  return 'border-border bg-muted';
-}
 
 export function SessionsMonthView({
   sessions,
@@ -62,6 +56,7 @@ export function SessionsMonthView({
   }
   const agendaDays = days.filter((date) => date.startsWith(month) && byDate.has(date));
   const dayModalSessions = dayModalDate ? (byDate.get(dayModalDate) ?? []) : [];
+  const doctorColorMap = buildDoctorColorMap(sessions);
 
   return (
     <div className="space-y-4">
@@ -154,8 +149,8 @@ export function SessionsMonthView({
                         onClick={() => onSelectSession(session.id)}
                         title={`${session.doctorDisplayName ?? ''} · ${time} · ${sessionStatusLabel(session.status)}`}
                         className={cn(
-                          'block w-full cursor-pointer rounded border px-1.5 py-0.5 text-left text-[11px] hover:opacity-80',
-                          chipTone(session.status),
+                          'block w-full cursor-pointer rounded border px-1.5 py-0.5 text-left text-[11px] transition-colors',
+                          getSessionDoctorTone(session, doctorColorMap),
                         )}
                       >
                         <span className="flex items-center gap-1">
@@ -220,7 +215,10 @@ export function SessionsMonthView({
                   key={session.id}
                   type="button"
                   onClick={() => onSelectSession(session.id)}
-                  className="flex w-full cursor-pointer items-start justify-between gap-2 rounded-md border px-3 py-2 text-left hover:bg-muted/50"
+                  className={cn(
+                    'flex w-full cursor-pointer items-start justify-between gap-2 rounded-md border px-3 py-2 text-left transition-colors',
+                    getSessionDoctorTone(session, doctorColorMap),
+                  )}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <DoctorAvatar

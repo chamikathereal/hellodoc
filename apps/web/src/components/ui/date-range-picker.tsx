@@ -30,6 +30,7 @@ export interface DateRangePickerProps {
   title?: string;
   placeholder?: string;
   className?: string;
+  triggerClassName?: string;
   align?: 'start' | 'center' | 'end';
   allowClear?: boolean;
   id?: string;
@@ -106,6 +107,7 @@ export function DateRangePicker({
   title,
   placeholder = 'Select date range',
   className,
+  triggerClassName,
   align = 'end',
   allowClear = false,
   id,
@@ -329,10 +331,11 @@ export function DateRangePicker({
               'h-9 w-full justify-between gap-2 px-3 text-left text-xs font-normal shadow-xs',
               !hasValue && 'text-muted-foreground',
               allowClear && hasValue && !disabled && 'pr-8',
+              triggerClassName,
             )}
           >
             <span className="truncate tabular-nums">{triggerText}</span>
-            <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground" />
+            <CalendarIcon className={cn('size-3.5 shrink-0', triggerClassName ? 'opacity-85' : 'text-muted-foreground')} />
           </Button>
         </PopoverTrigger>
         {allowClear && hasValue && !disabled ? (

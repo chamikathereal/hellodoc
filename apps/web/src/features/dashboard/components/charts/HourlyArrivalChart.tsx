@@ -1,70 +1,116 @@
 import { Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '../../glass';
 import type { HourlyArrivalItem } from '../../types';
+import { computeYAxisTicks } from './chart-axis';
 
 interface HourlyArrivalChartProps {
   data: HourlyArrivalItem[];
 }
 
 export function HourlyArrivalChart({ data }: HourlyArrivalChartProps) {
-  const maxCount = Math.max(...data.map((d) => d.count), 1);
+  const rawMax = Math.max(...data.map((d) => d.count), 1);
+  const { yMax, ticks } = computeYAxisTicks(rawMax);
+  const peakCount = Math.max(...data.map((d) => d.count), 0);
 
   return (
-    <Card className="flex h-full flex-col shadow-xs">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-base font-semibold">Peak Patient Arrival Hours</CardTitle>
-            <CardDescription>Hourly check-in rush distribution (08:00 AM - 09:00 PM)</CardDescription>
+    <Card className={`flex flex-col ${LIQUID_GLASS_CARD}`}>
+      <CardHeader className="pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className={GLASS_ICON_CIRCLE}>
+              <Clock className="size-4 text-blue-600 dark:text-blue-400" />
+            </div>
+            <div>
+              <CardTitle className="text-base font-semibold">Peak Patient Arrival Hours</CardTitle>
+              <CardDescription>Hourly check-in distribution (08:00 AM - 09:00 PM)</CardDescription>
+            </div>
           </div>
-          <div className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
-            <Clock className="size-3.5" />
-          </div>
+          {peakCount === 0 ? (
+            <span className="rounded-full bg-foreground/[0.05] px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+              No check-ins yet
+            </span>
+          ) : null}
         </div>
       </CardHeader>
 
-      <CardContent className="flex flex-1 flex-col justify-end pt-2">
-        <div className="flex h-48 items-stretch justify-between gap-1 sm:gap-1.5">
-          {data.map((item) => {
-            const heightPct = (item.count / maxCount) * 100;
-            const isPeak = item.count === maxCount && item.count > 0;
-            const [hour, period] = item.label.split(' ');
-
-            return (
-              <div
-                key={item.hour}
-                className="flex min-w-0 flex-1 flex-col"
-                title={`${item.label}: ${item.count} patient${item.count === 1 ? '' : 's'}`}
-              >
-                {/* Count label sits on top of the bar */}
-                <div className="flex min-h-0 flex-1 flex-col items-center justify-end border-b border-border pt-5">
-                  <div className="relative w-full" style={{ height: `${heightPct}%` }}>
-                    <span
-                      className={cn(
-                        'absolute bottom-full left-1/2 -translate-x-1/2 pb-0.5 text-[11px] leading-none tabular-nums',
-                        item.count > 0 ? 'font-semibold text-foreground' : 'text-muted-foreground/60',
-                      )}
-                    >
-                      {item.count}
-                    </span>
-                    <div
-                      className={cn(
-                        'h-full w-full rounded-t-sm',
-                        isPeak ? 'bg-primary' : 'bg-primary/50',
-                      )}
-                    />
-                  </div>
-                </div>
-
-                {/* Hour label */}
-                <span className="mt-1.5 text-center text-[10px] leading-tight text-muted-foreground">
-                  {hour}
-                  <span className="block">{period}</span>
+      <CardContent className="pt-1">
+        <div className="flex flex-col">
+          <div className="flex items-stretch gap-2">
+            {/* Dynamic Left Y-Axis */}
+            <div className="flex h-36 w-7 shrink-0 flex-col-reverse justify-between text-right text-[10px] font-medium text-muted-foreground/80 tabular-nums">
+              {ticks.map((tick) => (
+                <span key={tick} className="leading-none">
+                  {tick}
                 </span>
+              ))}
+            </div>
+
+            {/* Plot Area with Faint Horizontal Gridlines */}
+            <div className="relative flex h-36 min-w-0 flex-1 items-end justify-between gap-1 border-b border-border/70 sm:gap-1.5">
+              {/* Faint gridlines */}
+              <div className="pointer-events-none absolute inset-0 flex flex-col-reverse justify-between">
+                {ticks.map((tick) => (
+                  <div
+                    key={tick}
+                    className={cn(
+                      'w-full',
+                      tick === 0 ? 'border-b border-transparent' : 'border-t border-dashed border-foreground/[0.07]',
+                    )}
+                  />
+                ))}
               </div>
-            );
-          })}
+
+              {data.map((item) => {
+                const heightPct = Math.min(100, (item.count / yMax) * 100);
+                const isPeak = item.count === peakCount && item.count > 0;
+
+                return (
+                  <div
+                    key={item.hour}
+                    className="relative z-10 flex h-full min-w-0 flex-1 flex-col items-center justify-end"
+                    title={`${item.label}: ${item.count} patient${item.count === 1 ? '' : 's'}`}
+                  >
+                    <div className="relative w-full" style={{ height: `${heightPct}%` }}>
+                      {item.count > 0 ? (
+                        <span
+                          className={cn(
+                            'absolute bottom-full left-1/2 -translate-x-1/2 pb-0.5 text-[10px] font-semibold leading-none tabular-nums',
+                            isPeak ? 'text-[#1D4ED8] dark:text-blue-400' : 'text-foreground',
+                          )}
+                        >
+                          {item.count}
+                        </span>
+                      ) : null}
+                      <div
+                        className={cn(
+                          'h-full w-full rounded-t-full transition-all duration-300',
+                          isPeak ? 'bg-[#1D4ED8]' : 'bg-[#0EA5E9]/70 hover:bg-[#0EA5E9]',
+                        )}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Compact Single-line Hour Labels */}
+          <div className="mt-2 flex items-center justify-between gap-1 pl-9 sm:gap-1.5">
+            {data.map((item) => {
+              const [hour, period] = item.label.split(' ');
+              const compactHour = `${Number(hour)}${period?.[0]?.toLowerCase() ?? ''}`;
+              return (
+                <span
+                  key={item.hour}
+                  className="min-w-0 flex-1 text-center text-[10px] leading-none text-muted-foreground tabular-nums"
+                >
+                  {compactHour}
+                </span>
+              );
+            })}
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -9,6 +9,8 @@ import {
   Users,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '../glass';
 
 const QUICK_ACTIONS = [
   {
@@ -57,7 +59,7 @@ const QUICK_ACTIONS = [
 
 export function DashboardRecentActivity() {
   return (
-    <Card className="shadow-xs">
+    <Card className={LIQUID_GLASS_CARD}>
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-semibold">Clinic Management Hub</CardTitle>
         <CardDescription>Direct navigation to essential practice modules</CardDescription>
@@ -71,10 +73,13 @@ export function DashboardRecentActivity() {
               <Link
                 key={action.to}
                 to={action.to}
-                className="group flex items-center justify-between rounded-lg border border-border bg-card p-3.5 transition-all hover:border-primary/40 hover:bg-accent/40 hover:shadow-xs"
+                className={cn(
+                  LIQUID_GLASS_SUBCARD,
+                  'group flex items-center justify-between p-3.5 hover:border-primary/40',
+                )}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`flex size-9 items-center justify-center rounded-lg ${action.color}`}>
+                  <div className={`flex size-9 items-center justify-center rounded-xl ${action.color}`}>
                     <Icon className="size-4" />
                   </div>
                   <div>

@@ -1,6 +1,7 @@
 import { Building2, CheckCircle2, DollarSign, Hourglass, Stethoscope, Users } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn, formatCompactMoney } from '@/lib/utils';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '../glass';
 import type { DashboardKpis } from '../types';
 
 interface DashboardKpiGridProps {
@@ -9,146 +10,189 @@ interface DashboardKpiGridProps {
 }
 
 export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
+  const invoicedNum = Math.max(0, parseFloat(kpis.totalInvoiced) || 0);
+  const dueNum = Math.max(0, parseFloat(kpis.outstandingBalance) || 0);
+  const combinedTotal = invoicedNum + dueNum;
+
+  const invoicedPct = combinedTotal > 0 ? Math.round((invoicedNum / combinedTotal) * 100) : 0;
+  const duePct = combinedTotal > 0 ? Math.max(0, 100 - invoicedPct) : 0;
+
+  // 180° semi-circle half-arc geometry (gap = 32 accounts for strokeWidth=18 round caps)
+  const radius = 82;
+  const arcLength = Math.PI * radius; // ~257.61
+  const hasBoth = invoicedNum > 0 && dueNum > 0;
+  const gap = hasBoth ? 32 : 0;
+  const usableArc = Math.max(0, arcLength - gap);
+  const invoicedLen = combinedTotal > 0 ? (invoicedNum / combinedTotal) * usableArc : 0;
+  const dueLen = combinedTotal > 0 ? (dueNum / combinedTotal) * usableArc : 0;
+
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-      {/* 1. Patient Visits */}
-      <Card className="col-span-2 sm:col-span-1 border-teal-500/25 bg-linear-to-br from-teal-500/10 via-card to-card shadow-xs transition-shadow hover:shadow-md">
-        <CardContent className="p-3.5 sm:p-5">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 xl:min-h-[310px]">
+      {/* LEFT HALF OF CLUSTER: Collections Hero Blue Frosted Card */}
+      <Card
+        className={cn(
+          'flex flex-col rounded-3xl border border-blue-400/40 bg-linear-to-br from-blue-600 via-blue-600 to-sky-500 text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_18px_40px_rgba(37,99,235,0.32)] sm:col-span-7',
+        )}
+      >
+        <CardContent className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Patient Visits
-            </span>
-            <div className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
-              <Users className="size-3.5 sm:size-4" />
-            </div>
-          </div>
-
-          <div className="mt-2 sm:mt-3 flex items-baseline justify-between gap-2">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums">
-              {kpis.totalAppointments}
-            </div>
-          </div>
-
-          <div className="mt-3 sm:mt-4 flex flex-wrap items-center gap-1.5 pt-2.5 sm:pt-3 border-t border-border/60 text-xs">
-            <span className="inline-flex items-center gap-1 rounded bg-teal-500/10 px-1.5 py-0.5 text-[11px] font-medium text-teal-700 dark:text-teal-300">
-              <CheckCircle2 className="size-3" />
-              {kpis.completedAppointments} Done
-            </span>
-            <span className="inline-flex items-center gap-1 rounded bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700 dark:text-sky-300">
-              <Hourglass className="size-3" />
-              {kpis.waitingAppointments} Waiting
-            </span>
-            {kpis.cancelledAppointments > 0 ? (
-              <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-medium text-rose-700 dark:text-rose-300">
-                {kpis.cancelledAppointments} Cancelled
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+                <DollarSign className="size-4" />
+              </div>
+              <span className="text-xs font-semibold tracking-wide text-white/95">
+                Collections (LKR)
               </span>
-            ) : null}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 2. Total Collected Revenue */}
-      <Card className="border-emerald-500/25 bg-linear-to-br from-emerald-500/10 via-card to-card shadow-xs transition-shadow hover:shadow-md">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider leading-tight">
-              Collections (LKR)
+            </div>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white/90 tabular-nums backdrop-blur-md">
+              {invoicedPct}% Invoiced
             </span>
-            <div className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <DollarSign className="size-3.5 sm:size-4" />
+          </div>
+
+          {/* Segmented Half-Arc Gauge */}
+          <div className="relative mx-auto my-2 flex w-full max-w-[235px] flex-col items-center">
+            <svg className="w-full overflow-visible" viewBox="0 0 220 118" aria-hidden="true">
+              {/* Background Track */}
+              <path
+                d="M 28 104 A 82 82 0 0 1 192 104"
+                fill="none"
+                stroke="rgba(255,255,255,0.2)"
+                strokeWidth="18"
+                strokeLinecap="round"
+              />
+              {/* Invoiced Segment (Crisp White) */}
+              {invoicedLen > 0 ? (
+                <path
+                  d="M 28 104 A 82 82 0 0 1 192 104"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                  strokeDasharray={`${invoicedLen} ${arcLength}`}
+                  strokeDashoffset="0"
+                  className="transition-all duration-700"
+                />
+              ) : null}
+              {/* Due Segment (Luminous Sky Blue) */}
+              {dueLen > 0 ? (
+                <path
+                  d="M 28 104 A 82 82 0 0 1 192 104"
+                  fill="none"
+                  stroke="#7DD3FC"
+                  strokeWidth="18"
+                  strokeLinecap="round"
+                  strokeDasharray={`${dueLen} ${arcLength}`}
+                  strokeDashoffset={-(invoicedLen + gap)}
+                  className="transition-all duration-700"
+                />
+              ) : null}
+            </svg>
+
+            <div className="-mt-11 flex flex-col items-center text-center">
+              <span className="text-[10px] font-semibold tracking-wider text-white/75 uppercase">
+                Total
+              </span>
+              <span
+                className="text-xl font-bold tracking-tight text-white tabular-nums sm:text-2xl"
+                title={`LKR ${combinedTotal.toFixed(2)}`}
+              >
+                LKR {formatCompactMoney(combinedTotal)}
+              </span>
             </div>
           </div>
 
-          <div className="mt-2 sm:mt-3 flex flex-wrap items-baseline justify-between gap-1">
-            {(() => {
-              const invoicedNum = parseFloat(kpis.totalInvoiced) || 0;
-              const dueNum = parseFloat(kpis.outstandingBalance) || 0;
-              const combinedTotal = invoicedNum + dueNum;
-              return (
-                <div
-                  className="text-xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums"
-                  title={`LKR ${combinedTotal.toFixed(2)}`}
-                >
-                  {formatCompactMoney(combinedTotal)}
-                </div>
-              );
-            })()}
-          </div>
-
-          <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 pt-2.5 sm:pt-3 border-t border-border/60 text-[11px] sm:text-xs text-muted-foreground">
-            <span>
-              Invoiced:{' '}
-              <strong className="text-foreground" title={`LKR ${kpis.totalInvoiced}`}>
+          {/* Clean Borderless Legends */}
+          <div className="mt-1 flex items-center justify-around gap-3 border-t border-white/15 pt-2.5 text-xs">
+            <div className="flex items-center gap-1.5">
+              <span className="size-2.5 shrink-0 rounded-full bg-white" />
+              <span className="text-white/80">Invoiced</span>
+              <span
+                className="font-bold text-white tabular-nums"
+                title={`LKR ${kpis.totalInvoiced}`}
+              >
                 {formatCompactMoney(kpis.totalInvoiced)}
-              </strong>
-            </span>
-            <span>
-              Due:{' '}
-              <strong
-                className={cn(parseFloat(kpis.outstandingBalance) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-foreground')}
+              </span>
+              <span className="text-[11px] text-white/75 tabular-nums">({invoicedPct}%)</span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <span className="size-2.5 shrink-0 rounded-full bg-[#7DD3FC]" />
+              <span className="text-white/80">Due</span>
+              <span
+                className="font-bold text-white tabular-nums"
                 title={`LKR ${kpis.outstandingBalance}`}
               >
                 {formatCompactMoney(kpis.outstandingBalance)}
-              </strong>
-            </span>
+              </span>
+              <span className="text-[11px] text-white/75 tabular-nums">({duePct}%)</span>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* 3. Doctor Consultation Fee (LKR) */}
-      <Card className="border-sky-500/25 bg-linear-to-br from-sky-500/10 via-card to-card shadow-xs transition-shadow hover:shadow-md">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider leading-tight">
-              Doctor Consultation Fee (LKR)
-            </span>
-            <div className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
-              <Stethoscope className="size-3.5 sm:size-4" />
+      {/* RIGHT HALF OF CLUSTER: 3 Stacked Frosted White KPI Tiles */}
+      <div className="grid grid-rows-3 gap-2.5 sm:col-span-5">
+        {/* 1. Patient Visits */}
+        <Card className={LIQUID_GLASS_CARD}>
+          <CardContent className="flex h-full items-center justify-between gap-2 px-4 py-3.5">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-muted-foreground">Patient Visits</p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-xl font-bold tracking-tight text-foreground tabular-nums">
+                  {kpis.totalAppointments}
+                </span>
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700 dark:text-blue-300">
+                  <CheckCircle2 className="size-2.5" />
+                  {kpis.completedAppointments}
+                </span>
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-sky-500/12 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700 dark:text-sky-300">
+                  <Hourglass className="size-2.5" />
+                  {kpis.waitingAppointments}
+                </span>
+              </div>
             </div>
-          </div>
-
-          <div className="mt-2 sm:mt-3 flex items-baseline justify-between">
-            <div
-              className="text-xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums"
-              title={`LKR ${kpis.doctorConsultationFee}`}
-            >
-              {formatCompactMoney(kpis.doctorConsultationFee)}
+            <div className={GLASS_ICON_CIRCLE}>
+              <Users className="size-4 text-blue-600 dark:text-blue-400" />
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          <div className="mt-3 sm:mt-4 flex items-center justify-between pt-2.5 sm:pt-3 border-t border-border/60 text-[11px] sm:text-xs text-muted-foreground">
-            <span>Consultation charges</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* 4. Clinic / Facility Fee (LKR) */}
-      <Card className="border-indigo-500/25 bg-linear-to-br from-indigo-500/10 via-card to-card shadow-xs transition-shadow hover:shadow-md">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground uppercase tracking-wider leading-tight">
-              Clinic / Facility Fee (LKR)
-            </span>
-            <div className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-              <Building2 className="size-3.5 sm:size-4" />
+        {/* 2. Doctor Fee (LKR) */}
+        <Card className={LIQUID_GLASS_CARD}>
+          <CardContent className="flex h-full items-center justify-between gap-2 px-4 py-3.5">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-muted-foreground">Doctor Fee (LKR)</p>
+              <p
+                className="mt-0.5 text-xl font-bold tracking-tight text-foreground tabular-nums"
+                title={`LKR ${kpis.doctorConsultationFee}`}
+              >
+                {formatCompactMoney(kpis.doctorConsultationFee)}
+              </p>
             </div>
-          </div>
-
-          <div className="mt-2 sm:mt-3 flex items-baseline justify-between">
-            <div
-              className="text-xl sm:text-3xl font-bold tracking-tight text-foreground tabular-nums"
-              title={`LKR ${kpis.clinicFacilityFee}`}
-            >
-              {formatCompactMoney(kpis.clinicFacilityFee)}
+            <div className={GLASS_ICON_CIRCLE}>
+              <Stethoscope className="size-4 text-sky-600 dark:text-sky-400" />
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          <div className="mt-3 sm:mt-4 flex items-center justify-between pt-2.5 sm:pt-3 border-t border-border/60 text-[11px] sm:text-xs text-muted-foreground">
-            <span>Facility &amp; registration fees</span>
-          </div>
-        </CardContent>
-      </Card>
-
+        {/* 3. Clinic Fee (LKR) */}
+        <Card className={LIQUID_GLASS_CARD}>
+          <CardContent className="flex h-full items-center justify-between gap-2 px-4 py-3.5">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-muted-foreground">Clinic Fee (LKR)</p>
+              <p
+                className="mt-0.5 text-xl font-bold tracking-tight text-foreground tabular-nums"
+                title={`LKR ${kpis.clinicFacilityFee}`}
+              >
+                {formatCompactMoney(kpis.clinicFacilityFee)}
+              </p>
+            </div>
+            <div className={GLASS_ICON_CIRCLE}>
+              <Building2 className="size-4 text-blue-700 dark:text-blue-300" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

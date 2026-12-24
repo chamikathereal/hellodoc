@@ -169,10 +169,53 @@ function collectionsToExport(report: CollectionsReport, clinicName?: string | nu
 }
 
 const STICKY_COLUMN_CONFIG: Partial<Record<Category, number[]>> = {
-  'doctor-revenue': [200],
   doctors: [200],
   'session-collections': [112, 152, 180],
 };
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+function formatReportDate(raw: string): string {
+  const m = raw.trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T|\s)/);
+  if (!m) return raw;
+  const monthIdx = Number(m[2]) - 1;
+  const monthName = SHORT_MONTHS[monthIdx];
+  if (!monthName) return raw;
+  const rest = raw.trim().slice(10);
+  return `${m[3]}-${monthName}-${m[1]}${rest}`;
+}
+
+function formatTableMoney(raw: string): string {
+  const num = Number(raw);
+  if (!Number.isFinite(num)) return raw;
+  return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function renderColumnHeader(label: string) {
+  if (label.endsWith(' (LKR)')) {
+    const main = label.slice(0, -6);
+    return (
+      <>
+        <span>{main}</span>
+        <span className="block text-[10px] font-medium opacity-75">(LKR)</span>
+      </>
+    );
+  }
+  return label;
+}
+
+function renderTimeRangeValue(raw: string) {
+  const match = raw
+    .trim()
+    .match(/^(\d{1,2}:\d{2}(?:\s*[AP]M)?)\s*(?:-|–|—|to)\s*(\d{1,2}:\d{2}(?:\s*[AP]M)?)$/i);
+  if (!match) return null;
+  return (
+    <div className="leading-tight whitespace-nowrap">
+      <div>{match[1]}</div>
+      <div className="text-[11px] text-muted-foreground">{match[2]}</div>
+    </div>
+  );
+}
 
 const COLLECTION_METRIC_ICONS: Record<string, typeof Banknote> = {
   'Cash collected': Banknote,
@@ -1014,18 +1057,27 @@ export function BillingReportsPage() {
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
                       {(shownReport?.columns ?? []).map((column, colIndex) => {
                         const sticky = getStickyColumnProps(category, colIndex);
+                        const isAltCol = colIndex % 2 === 1;
+                        const isMoneyHead = column.align === 'right' && column.label.includes('(LKR)');
+                        const isCompactHead =
+                          column.key === 'sessions' ||
+                          column.key === 'invoices' ||
+                          column.key === 'specialization';
                         return (
                           <TableHead
                             key={column.key}
                             style={sticky?.style}
                             className={cn(
-                              'text-[11px] font-semibold tracking-wider text-muted-foreground uppercase',
-                              column.align === 'right' ? 'text-right' : undefined,
+                              'h-auto min-h-12 py-2.5 align-top whitespace-normal leading-tight text-[11px] font-semibold tracking-wider text-muted-foreground uppercase',
+                              isMoneyHead ? 'min-w-[96px] px-3 text-right' : 'px-2',
+                              isCompactHead && 'max-w-[105px]',
+                              column.align === 'right' && !isMoneyHead ? 'text-right' : undefined,
+                              !sticky && (isAltCol ? 'bg-muted' : 'bg-muted/35'),
                               sticky && 'sticky z-20 overflow-hidden bg-muted',
                               sticky?.isLastSticky && 'border-r border-border shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]',
                             )}
                           >
-                            {column.label}
+                            {renderColumnHeader(column.label)}
                           </TableHead>
                         );
                       })}
@@ -1105,14 +1157,23 @@ export function BillingReportsPage() {
                             const isPrimaryName = PRIMARY_NAME_KEYS.has(column.key);
                             const isMoneyCol = column.align === 'right' && column.label.includes('(LKR)');
                             const isZeroMoney = isMoneyCol && (strVal === '0.00' || strVal === '0');
+                            const isDateCol = column.key.includes('date') || /^\d{4}-\d{2}-\d{2}$/.test(strVal.trim());
+                            const timeRangeNode = renderTimeRangeValue(strVal);
+                            const displayText = isMoneyCol
+                              ? formatTableMoney(strVal)
+                              : isDateCol && strVal
+                                ? formatReportDate(strVal)
+                                : cellText;
 
                             const content =
                               isBadgeCol && strVal ? (
                                 <Badge tone={getStatusBadgeTone(strVal)}>{strVal}</Badge>
+                              ) : timeRangeNode ? (
+                                timeRangeNode
                               ) : sticky ? (
-                                <div className="truncate">{cellText}</div>
+                                <div className="truncate">{displayText}</div>
                               ) : (
-                                cellText
+                                displayText
                               );
 
                             return (
@@ -1121,14 +1182,20 @@ export function BillingReportsPage() {
                                 style={sticky?.style}
                                 title={sticky ? strVal : undefined}
                                 className={cn(
-                                  'py-3 whitespace-nowrap',
+                                  'py-2.5 text-xs',
+                                  isMoneyCol ? 'min-w-[96px] px-3' : 'px-2',
+                                  column.key === 'specialization' && 'max-w-[110px]',
+                                  !sticky && colIndex % 2 === 1 && 'bg-muted/65',
+                                  isMoneyCol || isMonoId || isBadgeCol || isDateCol
+                                    ? 'whitespace-nowrap'
+                                    : 'whitespace-normal leading-snug',
                                   column.align === 'right' && 'text-right tabular-nums',
-                                  isMonoId && 'font-mono text-xs font-medium text-foreground',
+                                  isMonoId && 'tabular-nums text-xs font-medium text-foreground',
                                   isPrimaryName && 'font-medium text-foreground',
                                   isMoneyCol &&
                                     (isZeroMoney
-                                      ? 'font-mono text-xs text-muted-foreground'
-                                      : 'font-mono text-xs font-semibold text-foreground'),
+                                      ? 'tabular-nums text-xs text-muted-foreground'
+                                      : 'tabular-nums text-xs font-semibold text-foreground'),
                                   stickyClass,
                                 )}
                               >
@@ -1196,7 +1263,8 @@ export function BillingReportsPage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Period</span>
                 <span className="font-medium text-foreground tabular-nums">
-                  {shownReport?.from} to {shownReport?.to}
+                  {shownReport?.from ? formatReportDate(shownReport.from) : ''} to{' '}
+                  {shownReport?.to ? formatReportDate(shownReport.to) : ''}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
