@@ -419,7 +419,7 @@ export function DoctorsPage() {
                       </div>
 
                       <div className="relative z-10 flex items-center justify-between border-t border-white/50 pt-2.5 text-xs text-muted-foreground dark:border-white/10">
-                        <span className="font-mono tracking-wide">{doctor.registrationNumber}</span>
+                        <span className="tracking-wide tabular-nums">{doctor.registrationNumber}</span>
                         <div className="flex items-center gap-1">
                           <TableActionButton asChild label={`View ${doctor.displayName}`} className="rounded-full">
                             <Link to={`/doctors/${doctor.id}`}>
@@ -477,7 +477,7 @@ export function DoctorsPage() {
                           </Badge>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          <span className="font-mono">{doctor.registrationNumber}</span>
+                          <span className="tabular-nums">{doctor.registrationNumber}</span>
                           {doctor.specialization ? ` · ${doctor.specialization}` : ''}
                         </p>
                       </div>
@@ -552,7 +552,7 @@ export function DoctorsPage() {
                           </span>
                         </div>
                       </TableCell>
-                      <TableCell className="font-mono text-xs tracking-wide text-muted-foreground">
+                      <TableCell className="text-xs tracking-wide text-muted-foreground tabular-nums">
                         {doctor.registrationNumber}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">

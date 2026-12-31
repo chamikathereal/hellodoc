@@ -137,7 +137,7 @@ export function AddSupplierDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:max-w-md dark:border-white/15 dark:bg-slate-900/90">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Supplier' : 'Add Supplier'}</DialogTitle>
           <DialogDescription>
@@ -149,12 +149,13 @@ export function AddSupplierDialog({
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="supplier-name">
+            <Label htmlFor="supplier-name" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               Name <span className="text-destructive">*</span>
             </Label>
             <Input
               id="supplier-name"
               placeholder="e.g. Lanka Pharma Distributors"
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               {...nameReg}
               onChange={(e) => {
                 const raw = e.target.value;
@@ -175,7 +176,7 @@ export function AddSupplierDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="supplier-mobile">
+            <Label htmlFor="supplier-mobile" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               Mobile Number <span className="text-destructive">*</span>
             </Label>
             <Input
@@ -183,6 +184,7 @@ export function AddSupplierDialog({
               inputMode="numeric"
               maxLength={10}
               placeholder="e.g. 0771234567"
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               {...mobileReg}
               onChange={(e) => {
                 const raw = e.target.value;
@@ -203,21 +205,23 @@ export function AddSupplierDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="supplier-email">Email Address</Label>
+            <Label htmlFor="supplier-email" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Email Address</Label>
             <Input
               id="supplier-email"
               type="email"
               placeholder="orders@supplier.lk (optional)"
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               {...register('email')}
             />
             {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="supplier-address">Physical Address</Label>
+            <Label htmlFor="supplier-address" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Physical Address</Label>
             <Input
               id="supplier-address"
               placeholder="No. 45, Galle Road, Colombo (optional)"
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               {...register('physicalAddress')}
             />
             {errors.physicalAddress && (
@@ -225,16 +229,21 @@ export function AddSupplierDialog({
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+            >
               {isSubmitting ? 'Saving...' : isEdit ? 'Update Supplier' : 'Save Supplier'}
             </Button>
           </DialogFooter>

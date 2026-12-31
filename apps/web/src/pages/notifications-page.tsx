@@ -285,7 +285,7 @@ export function NotificationsPage() {
             }
           }}
           className={cn(
-            'cursor-pointer rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+            'cursor-pointer rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             status === '' && 'ring-2 ring-white/50',
           )}
         >
@@ -647,20 +647,20 @@ export function NotificationsPage() {
                           </Link>
                         ) : null}
                       </TableCell>
-                      <TableCell className="py-3 font-mono text-xs text-foreground">
+                      <TableCell className="py-3 text-xs text-foreground tabular-nums">
                         {row.recipientMasked}
                       </TableCell>
                       <TableCell className="py-3">
                         <div className="flex flex-col items-start gap-1">
                           {getStatusBadge(row.status)}
                           {row.errorCategory ? (
-                            <span className="font-mono text-[11px] text-muted-foreground">
+                            <span className="text-[11px] text-muted-foreground">
                               {row.errorCategory}
                             </span>
                           ) : null}
                         </div>
                       </TableCell>
-                      <TableCell className="py-3 font-mono text-xs tabular-nums">
+                      <TableCell className="py-3 text-xs tabular-nums">
                         {row.estimatedCost > 0 ? (
                           <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                             {row.estimatedCost.toFixed(2)}
@@ -669,7 +669,7 @@ export function NotificationsPage() {
                           <span className="text-muted-foreground">0.00 (Free)</span>
                         )}
                       </TableCell>
-                      <TableCell className="py-3 font-mono text-xs tabular-nums">
+                      <TableCell className="py-3 text-xs tabular-nums">
                         {row.attempts}
                       </TableCell>
                       <TableCell className="py-3 pr-6 text-right text-xs whitespace-nowrap text-muted-foreground">

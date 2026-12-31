@@ -78,13 +78,13 @@ export function PrintDocumentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] w-[min(960px,calc(100%-2rem))] max-w-none flex-col gap-4 sm:max-w-none">
+      <DialogContent className="flex max-h-[90vh] w-[min(960px,calc(100%-2rem))] max-w-none flex-col gap-4 rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:max-w-none dark:border-white/15 dark:bg-slate-900/90">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-muted/30">
+        <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-white/75 bg-white/60 shadow-2xs dark:border-white/12 dark:bg-white/[0.04]">
           {loading ? <p className="p-6 text-sm text-muted-foreground">Loading printable document…</p> : null}
           {error ? <p className="p-6 text-sm text-destructive">{error}</p> : null}
           {html ? (
@@ -102,13 +102,18 @@ export function PrintDocumentDialog({
             In the print dialog, choose Save as PDF to download a PDF copy.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+            >
               Close
             </Button>
             <Button
               type="button"
               disabled={!html || loading}
-              className="gap-1.5 text-white hover:text-white"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] hover:text-white"
               onClick={handlePrint}
             >
               <Printer className="size-3.5" />

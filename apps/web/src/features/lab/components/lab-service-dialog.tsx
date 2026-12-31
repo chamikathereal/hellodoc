@@ -350,7 +350,7 @@ export function LabServiceDialog({
 
               <div className="flex items-center justify-between rounded-full border border-white/75 bg-white/55 px-4 py-2 backdrop-blur-sm sm:col-span-3 dark:border-white/12 dark:bg-white/[0.04]">
                 <span className="text-xs font-medium text-muted-foreground">Service Code</span>
-                <span className="font-mono text-xs font-semibold text-foreground">
+                <span className="text-xs font-semibold text-foreground tabular-nums">
                   {isEdit && service
                     ? service.serviceCode
                     : `Auto: LAB-${previewLabCodeTag(name)}-###`}
@@ -468,7 +468,7 @@ export function LabServiceDialog({
                               className="h-9 rounded-full border-white/80 bg-white/80 tabular-nums dark:border-white/15 dark:bg-slate-950/55"
                             />
                           </div>
-                          <div className="col-span-5 text-right font-mono text-xs text-muted-foreground tabular-nums sm:col-span-3">
+                          <div className="col-span-5 text-right text-xs text-muted-foreground tabular-nums sm:col-span-3">
                             LKR {lineCost.toFixed(2)}
                           </div>
                           <div className="col-span-2 text-right sm:col-span-1">
@@ -602,7 +602,7 @@ export function LabServiceDialog({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Items Cost
               </p>
-              <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums">
+              <p className="mt-0.5 text-sm font-semibold tabular-nums">
                 LKR {preview.itemsCost.toFixed(2)}
               </p>
             </div>
@@ -610,7 +610,7 @@ export function LabServiceDialog({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Additional Cost
               </p>
-              <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums">
+              <p className="mt-0.5 text-sm font-semibold tabular-nums">
                 LKR {preview.additionalTotal.toFixed(2)}
               </p>
             </div>
@@ -618,7 +618,7 @@ export function LabServiceDialog({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Total Test Cost
               </p>
-              <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums">
+              <p className="mt-0.5 text-sm font-semibold tabular-nums">
                 LKR {preview.totalCost.toFixed(2)}
               </p>
             </div>
@@ -628,7 +628,7 @@ export function LabServiceDialog({
               </p>
               <p
                 className={cn(
-                  'mt-0.5 font-mono text-sm font-bold tabular-nums',
+                  'mt-0.5 text-sm font-bold tabular-nums',
                   preview.profit >= 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-destructive',

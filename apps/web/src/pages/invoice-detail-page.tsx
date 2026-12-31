@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '@/features/dashboard/glass';
 import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
 import { api, ApiError } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 type Invoice = {
   id: string;
@@ -171,11 +173,16 @@ export function InvoiceDetailPage() {
   return (
     <div className="space-y-4">
       <div className={needsPayment ? 'grid gap-6 lg:grid-cols-[2fr_1fr]' : 'mx-auto max-w-3xl'}>
-        <Card className="overflow-hidden border-border shadow-sm">
+        <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
           {/* Clinic Header */}
-          <CardHeader className="border-b border-border/60 bg-muted/20 pb-4">
+          <CardHeader className="border-b border-white/60 bg-white/30 pb-4 dark:border-white/10 dark:bg-white/[0.02]">
             <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+              <div
+                className={cn(
+                  GLASS_ICON_CIRCLE,
+                  'size-10 border-emerald-200/80 bg-emerald-500/15 text-emerald-600 dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-400',
+                )}
+              >
                 <HeartPulse className="size-5" />
               </div>
               <div>
@@ -187,12 +194,12 @@ export function InvoiceDetailPage() {
             </div>
 
             {/* Metadata Row */}
-            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border/60 pt-3 text-xs sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-white/50 pt-3 text-xs sm:grid-cols-3 dark:border-white/10">
               <div className="flex items-center gap-2">
                 <FileText className="size-3.5 shrink-0 text-muted-foreground" />
                 <div>
                   <p className="text-[11px] text-muted-foreground">Invoice No.</p>
-                  <p className="font-mono font-semibold text-foreground">
+                  <p className="font-semibold text-foreground tabular-nums">
                     {invoice.invoiceNumber ?? 'Draft'}
                   </p>
                 </div>
@@ -208,7 +215,7 @@ export function InvoiceDetailPage() {
                 <Receipt className="size-3.5 shrink-0 text-muted-foreground" />
                 <div>
                   <p className="text-[11px] text-muted-foreground">Receipt No.</p>
-                  <p className="font-mono font-semibold text-foreground">{receiptNumbers || '—'}</p>
+                  <p className="font-semibold text-foreground tabular-nums">{receiptNumbers || '—'}</p>
                 </div>
               </div>
             </div>
@@ -217,24 +224,24 @@ export function InvoiceDetailPage() {
           <CardContent className="space-y-5 pt-5 text-sm">
             {/* Patient & Invoice Details */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-xs space-y-1.5">
+              <div className={cn(LIQUID_GLASS_SUBCARD, 'space-y-1.5 p-3.5 text-xs')}>
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <User className="size-3.5 text-primary" />
+                  <User className="size-3.5 text-[#2563EB] dark:text-sky-400" />
                   Patient Details
                 </p>
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">Patient Name</span>
-                  <span className="font-medium text-foreground text-right">{invoice.patientName}</span>
+                  <span className="text-right font-medium text-foreground">{invoice.patientName}</span>
                 </div>
                 <div className="flex justify-between gap-2">
                   <span className="text-muted-foreground">Patient ID</span>
-                  <span className="font-mono text-foreground">{invoice.patientNumber}</span>
+                  <span className="text-foreground tabular-nums">{invoice.patientNumber}</span>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border/60 bg-muted/20 p-3 text-xs space-y-1.5">
+              <div className={cn(LIQUID_GLASS_SUBCARD, 'space-y-1.5 p-3.5 text-xs')}>
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <FileText className="size-3.5 text-primary" />
+                  <FileText className="size-3.5 text-[#2563EB] dark:text-sky-400" />
                   Invoice Status
                 </p>
                 <div className="flex justify-between gap-2">
@@ -249,35 +256,39 @@ export function InvoiceDetailPage() {
             </div>
 
             {invoice.excessToReconcile !== '0.00' ? (
-              <p className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-200">
+              <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
                 Excess received LKR {invoice.excessToReconcile}. Review a refund. Payments were not rewritten.
               </p>
             ) : null}
 
             {/* Line Items Table */}
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-hidden rounded-2xl border border-white/75 bg-white/55 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <table className="w-full text-xs">
-                <thead className="bg-muted/50 text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th className="px-3 py-2 text-left font-medium">Description</th>
-                    <th className="px-3 py-2 text-right font-medium">Amount (LKR)</th>
+                <thead className="border-b border-white/50 bg-white/40 text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]">
+                  <tr>
+                    <th className="px-4 py-2.5 text-left text-[11px] font-semibold tracking-wider uppercase">
+                      Description
+                    </th>
+                    <th className="px-4 py-2.5 text-right text-[11px] font-semibold tracking-wider uppercase">
+                      Amount (LKR)
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-white/50 dark:divide-white/10">
                   {invoice.items.map((item, index) => (
-                    <tr key={`${item.description}-${index}`}>
-                      <td className="px-3 py-2.5 text-foreground">
+                    <tr key={`${item.description}-${index}`} className="transition-colors hover:bg-white/50 dark:hover:bg-white/[0.03]">
+                      <td className="px-4 py-3 text-foreground">
                         {item.description}
                         {item.quantity > 1 ? ` × ${item.quantity}` : ''}
                       </td>
                       {editableDraft ? (
-                        <td className="px-3 py-1.5 text-right">
+                        <td className="px-4 py-2 text-right">
                           <label className="sr-only" htmlFor={`price-${index}`}>
                             Unit price for {item.description}
                           </label>
                           <Input
                             id={`price-${index}`}
-                            className="ml-auto h-7 w-28 text-right font-mono text-xs"
+                            className="ml-auto h-7 w-28 rounded-full border-white/80 bg-white/85 px-3 text-right text-xs tabular-nums shadow-2xs dark:border-white/15 dark:bg-white/[0.08]"
                             inputMode="decimal"
                             value={draftPrices[index] ?? ''}
                             onChange={(event) =>
@@ -288,7 +299,7 @@ export function InvoiceDetailPage() {
                           />
                         </td>
                       ) : (
-                        <td className="px-3 py-2.5 text-right font-mono font-medium tabular-nums text-foreground">
+                        <td className="px-4 py-3 text-right font-medium text-foreground tabular-nums">
                           {item.lineTotal}
                         </td>
                       )}
@@ -305,46 +316,46 @@ export function InvoiceDetailPage() {
             ) : null}
 
             {/* Financial Summary (Discount & Tax hidden when zero) */}
-            <div className="rounded-lg border border-border/60 bg-muted/20 p-3.5 space-y-2 text-xs">
+            <div className="space-y-2 rounded-2xl border border-white/75 bg-white/55 p-4 text-xs backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
-                <span className="font-mono tabular-nums">{invoice.subtotal}</span>
+                <span className="tabular-nums">{invoice.subtotal}</span>
               </div>
               {showDiscount ? (
                 <div className="flex justify-between text-muted-foreground">
                   <span>Discount</span>
-                  <span className="font-mono tabular-nums">- LKR {invoice.discountTotal}</span>
+                  <span className="tabular-nums">- LKR {invoice.discountTotal}</span>
                 </div>
               ) : null}
               {showTax ? (
                 <div className="flex justify-between text-muted-foreground">
                   <span>Tax</span>
-                  <span className="font-mono tabular-nums">LKR {invoice.taxTotal}</span>
+                  <span className="tabular-nums">LKR {invoice.taxTotal}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between border-t border-border pt-2 text-sm font-bold text-foreground">
+              <div className="flex justify-between border-t border-white/60 pt-2 text-sm font-bold text-foreground dark:border-white/10">
                 <span>Grand Total</span>
-                <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-600 tabular-nums dark:text-emerald-400">
                   LKR {invoice.invoiceTotal}
                 </span>
               </div>
-              <div className="flex justify-between text-muted-foreground pt-1">
+              <div className="flex justify-between pt-1 text-muted-foreground">
                 <span>Paid Amount</span>
-                <span className="font-mono tabular-nums">LKR {invoice.paid}</span>
+                <span className="tabular-nums">LKR {invoice.paid}</span>
               </div>
               <div className="flex justify-between font-medium text-foreground">
                 <span>Balance</span>
-                <span className="font-mono tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="text-emerald-600 tabular-nums dark:text-emerald-400">
                   LKR {invoice.balance}
                 </span>
               </div>
             </div>
 
             {/* Payment Details & Single Print Invoice Action */}
-            <div className="flex flex-col gap-3 rounded-lg border border-border/60 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between dark:border-white/12 dark:bg-white/[0.04]">
               <div className="space-y-1 text-xs">
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <CreditCard className="size-3.5 text-primary" />
+                  <CreditCard className="size-3.5 text-[#2563EB] dark:text-sky-400" />
                   Payment Details
                 </p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
@@ -356,7 +367,10 @@ export function InvoiceDetailPage() {
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     Settlement Status:{' '}
-                    <Badge tone={settlementTone(invoice.status, invoice.settlement)}>
+                    <Badge
+                      tone={settlementTone(invoice.status, invoice.settlement)}
+                      className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                    >
                       {settlementLabel}
                     </Badge>
                   </span>
@@ -367,10 +381,11 @@ export function InvoiceDetailPage() {
                 {editableDraft ? (
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     disabled={savingDraft || !pricesChanged}
                     onClick={() => void saveDraftPrices(invoice)}
+                    className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                   >
                     {savingDraft ? 'Saving…' : 'Save prices'}
                   </Button>
@@ -381,6 +396,7 @@ export function InvoiceDetailPage() {
                     size="sm"
                     disabled={pricesChanged}
                     title={pricesChanged ? 'Save prices before issuing' : undefined}
+                    className="h-9 cursor-pointer rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
                     onClick={async () => {
                       setError(null);
                       try {
@@ -403,6 +419,7 @@ export function InvoiceDetailPage() {
                   label="Print Invoice"
                   title={`Invoice ${invoice.invoiceNumber ?? 'draft'}`}
                   description="Preview this invoice on this page, then print or save it as a PDF."
+                  className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                 />
               </div>
             </div>
@@ -413,29 +430,29 @@ export function InvoiceDetailPage() {
         </Card>
 
         {needsPayment ? (
-          <Card className="h-fit shadow-none border-border">
-            <CardHeader className="pb-3">
+          <Card className={cn(LIQUID_GLASS_CARD, 'h-fit')}>
+            <CardHeader className="border-b border-white/60 pb-3 dark:border-white/10">
               <h2 className="text-base font-semibold">Record payment</h2>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 pt-4">
               <div>
-                <Label htmlFor="payment-amount" className="text-xs">
+                <Label htmlFor="payment-amount" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Amount
                 </Label>
                 <Input
                   id="payment-amount"
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
-                  className="mt-1 h-9 text-xs"
+                  className="mt-1 h-9 rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 />
               </div>
               <div>
-                <Label htmlFor="payment-method" className="text-xs">
+                <Label htmlFor="payment-method" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Method
                 </Label>
                 <select
                   id="payment-method"
-                  className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+                  className="mt-1 h-9 w-full rounded-full border border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
                 >
@@ -445,7 +462,7 @@ export function InvoiceDetailPage() {
                 </select>
               </div>
               <div>
-                <Label htmlFor="payment-account" className="text-xs">
+                <Label htmlFor="payment-account" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   {method === 'CASH' ? 'Cash Drawer' : 'Bank Account'}
                 </Label>
                 <FinanceAccountSelect
@@ -453,12 +470,12 @@ export function InvoiceDetailPage() {
                   method={method}
                   value={accountId}
                   onChange={setAccountId}
-                  className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-xs"
+                  className="mt-1 h-9 w-full rounded-full border border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 />
               </div>
               <Button
                 type="button"
-                className="w-full cursor-pointer"
+                className="h-10 w-full cursor-pointer rounded-full bg-[#2563EB] text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                 onClick={async () => {
                   setError(null);
                   try {

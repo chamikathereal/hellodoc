@@ -406,6 +406,16 @@ export function formatPrintableBillingHtml(
       color: #332c22;
       line-height: 1.05;
     }
+    .footer-custom {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #e4ddd0;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #574e42;
+      line-height: 1.5;
+    }
     .footer-grid {
       display: flex;
       justify-content: space-between;
@@ -513,6 +523,7 @@ export function formatPrintableBillingHtml(
         ${legalNote ? `<div>${escapeHtml(legalNote)}</div>` : ''}
       </div>
     </div>
+    ${footerCustom ? `<div class="footer-custom">${escapeHtml(footerCustom)}</div>` : ''}
   </div>
 </body>
 </html>`;

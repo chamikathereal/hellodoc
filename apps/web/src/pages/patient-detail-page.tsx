@@ -551,7 +551,7 @@ export function PatientDetailPage() {
         <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="overview"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
           >
             <User className="size-3.5" /> Overview
           </TabsTrigger>
@@ -559,20 +559,20 @@ export function PatientDetailPage() {
           {!isDoctor ? (
             <TabsTrigger
               value="visits"
-              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
             >
               <Calendar className="size-3.5" /> Visits ({appointments.length})
             </TabsTrigger>
           ) : null}
           <TabsTrigger
             value="medical"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
           >
             <Stethoscope className="size-3.5" /> Medical History
           </TabsTrigger>
           <TabsTrigger
             value="lab"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
           >
             <FlaskConical className="size-3.5" /> Lab History ({labOrders.length})
           </TabsTrigger>
@@ -580,19 +580,19 @@ export function PatientDetailPage() {
             <>
               <TabsTrigger
                 value="billing"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
               >
                 <Receipt className="size-3.5" /> Invoices ({invoices.length})
               </TabsTrigger>
               <TabsTrigger
                 value="sms"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
               >
                 <MessageSquare className="size-3.5" /> SMS Logs ({sms.length})
               </TabsTrigger>
               <TabsTrigger
                 value="audit"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
               >
                 <Shield className="size-3.5" /> Audit Trail
               </TabsTrigger>

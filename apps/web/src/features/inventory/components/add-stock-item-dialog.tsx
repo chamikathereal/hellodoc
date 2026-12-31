@@ -232,7 +232,7 @@ export function AddStockItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:max-w-2xl dark:border-white/15 dark:bg-slate-900/90">
         <DialogHeader>
           <DialogTitle>{isEdit ? 'Edit Stock Item' : 'Add Stock Item'}</DialogTitle>
           <DialogDescription>
@@ -246,14 +246,14 @@ export function AddStockItemDialog({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <Label>
+                <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Brand <span className="text-destructive">*</span>
                 </Label>
                 <Button
                   type="button"
                   variant="link"
                   size="sm"
-                  className="h-auto p-0 text-xs"
+                  className="h-auto p-0 text-xs font-semibold text-[#2563EB]"
                   onClick={onOpenAddBrand}
                 >
                   + New Brand
@@ -268,6 +268,7 @@ export function AddStockItemDialog({
                 }))}
                 placeholder={availableBrands.length ? 'Select brand' : 'No active brands yet'}
                 searchPlaceholder="Search brand..."
+                triggerClassName="h-9 rounded-full border-white/80 bg-white/75 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               />
               {errors.brandId && (
                 <p className="text-xs text-destructive">{errors.brandId.message}</p>
@@ -275,7 +276,7 @@ export function AddStockItemDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label>
+              <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Item Category <span className="text-destructive">*</span>
               </Label>
               <Select
@@ -292,10 +293,10 @@ export function AddStockItemDialog({
                   }
                 }}
               >
-                <SelectTrigger className="w-full">
+                <SelectTrigger className="h-9 w-full rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]">
                   <SelectValue placeholder="Select item category" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                   {STOCK_ITEM_CATEGORIES.map((c) => (
                     <SelectItem key={c.value} value={c.value}>
                       {c.label}
@@ -311,19 +312,20 @@ export function AddStockItemDialog({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="item-name">
+              <Label htmlFor="item-name" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Item Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 id="item-name"
                 placeholder="e.g. Paracetamol 500mg"
+                className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 {...register('name')}
               />
               {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
             </div>
 
             <div className="space-y-1.5">
-              <Label>
+              <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Base / Dispense Unit <span className="text-destructive">*</span>
               </Label>
               <SearchableSelect
@@ -333,6 +335,7 @@ export function AddStockItemDialog({
                 placeholder="Select measurement type"
                 searchPlaceholder="Search unit (e.g. Tablets, ml, Tubes)..."
                 listClassName="max-h-[152px]"
+                triggerClassName="h-9 rounded-full border-white/80 bg-white/75 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
               />
               <p className="text-[11px] text-muted-foreground">
                 Smallest unit dispensed in prescriptions &amp; POS (prices &amp; stock tracked in this unit).
@@ -343,10 +346,10 @@ export function AddStockItemDialog({
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-lg border bg-muted/20 p-3">
+          <div className="space-y-2.5 rounded-2xl border border-white/75 bg-white/55 p-3.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <Label className="text-xs">Packaging Units (Optional — e.g. Card, Box)</Label>
+                <Label className="text-xs font-semibold">Packaging Units (Optional — e.g. Card, Box)</Label>
                 <p className="text-[11px] text-muted-foreground">
                   Define how many {measurementType || 'base units'} are in each pack for GRN &amp; POS.
                 </p>
@@ -355,7 +358,7 @@ export function AddStockItemDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-7 gap-1 text-xs"
+                className="h-8 cursor-pointer gap-1 rounded-full border-white/80 bg-white/75 px-3 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                 onClick={() => {
                   const used = new Set(units.map((u) => u.unitName));
                   const nextName =
@@ -480,6 +483,7 @@ export function AddStockItemDialog({
                 type="number"
                 step="0.01"
                 min="0"
+                className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 {...register('buyingPrice')}
               />
               {errors.buyingPrice && (
@@ -496,6 +500,7 @@ export function AddStockItemDialog({
                 type="number"
                 step="0.01"
                 min="0"
+                className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 {...register('sellingPrice')}
               />
               {errors.sellingPrice && (
@@ -513,6 +518,7 @@ export function AddStockItemDialog({
                 step="1"
                 min="0"
                 placeholder="e.g. 50"
+                className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 {...register('reorderLevel')}
               />
               {errors.reorderLevel && (
@@ -521,16 +527,21 @@ export function AddStockItemDialog({
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting || brands.length === 0}>
+            <Button
+              type="submit"
+              disabled={isSubmitting || brands.length === 0}
+              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+            >
               {isSubmitting ? 'Saving...' : isEdit ? 'Update Item' : 'Save Item'}
             </Button>
           </DialogFooter>

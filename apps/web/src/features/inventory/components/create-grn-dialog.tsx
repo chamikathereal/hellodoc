@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { Check, ClipboardList, Package, Pencil, Plus, RefreshCw, Trash2, Wallet, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { GLASS_ICON_CIRCLE } from '@/features/dashboard/glass';
 import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
 import { useFinanceAccounts } from '@/features/finance/finance-api';
 import { api, ApiError } from '@/lib/api';
@@ -381,23 +383,31 @@ export function CreateGrnDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] w-[96vw] max-w-7xl overflow-y-auto sm:max-w-7xl">
-        <DialogHeader>
-          <DialogTitle>Create Good Received Note (GRN)</DialogTitle>
-          <DialogDescription>
-            Select supplier &amp; date, add stock items on the left, set payment on the right, and
-            click any added row below to edit it.
-          </DialogDescription>
+      <DialogContent className="flex max-h-[90vh] w-[96vw] max-w-7xl flex-col overflow-hidden rounded-3xl border-white/80 bg-white/90 p-0 backdrop-blur-xl sm:max-w-7xl dark:border-white/15 dark:bg-slate-900/90">
+        <DialogHeader className="border-b border-white/60 px-6 pt-5 pb-4 dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <div className={GLASS_ICON_CIRCLE}>
+              <ClipboardList className="size-4 text-[#2563EB] dark:text-sky-400" />
+            </div>
+            <div>
+              <DialogTitle>Create Good Received Note (GRN)</DialogTitle>
+              <DialogDescription>
+                Select supplier &amp; date, add stock items on the left, set payment on the right, and
+                click any added row below to edit it.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
           {/* Top Grid: Left = Supplier/Date + Add Stock Item (aligned), Right = Payment */}
           <div className="grid gap-4 lg:grid-cols-12 lg:items-stretch">
             {/* Left Column: Supplier & Date Card + Stock Item Entry Card */}
             <div className="flex flex-col gap-4 lg:col-span-7">
-              <div className="grid gap-4 rounded-lg border bg-muted/20 p-4 sm:grid-cols-2">
+              <div className="grid gap-4 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm sm:grid-cols-2 dark:border-white/12 dark:bg-white/[0.04]">
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     Supplier <span className="text-destructive">*</span>
                   </Label>
                   <SearchableSelect
@@ -409,38 +419,44 @@ export function CreateGrnDialog({
                     }))}
                     placeholder={suppliers.length ? 'Select supplier' : 'No suppliers registered'}
                     searchPlaceholder="Search supplier..."
+                    triggerClassName="h-9 rounded-full border-white/80 bg-white/80 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="grn-date">
+                  <Label htmlFor="grn-date" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     GRN Date <span className="text-destructive">*</span>
                   </Label>
-                  <Input
+                  <DateRangePicker
                     id="grn-date"
-                    type="date"
-                    value={grnDate}
-                    onChange={(e) => setGrnDate(e.target.value)}
+                    single
+                    value={{ from: grnDate, to: grnDate }}
+                    onChange={({ from }) => setGrnDate(from)}
+                    placeholder="Select GRN date"
+                    triggerClassName="rounded-full border-white/80 bg-white/80 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-1 flex-col justify-between space-y-3 rounded-lg border p-4">
+              <div className="flex flex-1 flex-col justify-between space-y-3 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium">
+                    <div className={GLASS_ICON_CIRCLE}>
+                      <Package className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    </div>
+                    <span className="text-sm font-semibold">
                       {editingKey ? 'Edit Added Item' : 'Add Stock Item'}
                     </span>
-                    {editingKey && <Badge tone="pending">Editing Row</Badge>}
+                    {editingKey && <Badge tone="pending" className="rounded-full">Editing Row</Badge>}
                   </div>
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-xs font-medium text-muted-foreground tabular-nums">
                     Line Total: LKR {draftLineTotal.toFixed(2)}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs">Stock Item</Label>
+                    <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Stock Item</Label>
                     <SearchableSelect
                       value={selectedItemId}
                       onValueChange={handleSelectStockItem}
@@ -451,6 +467,7 @@ export function CreateGrnDialog({
                       }))}
                       placeholder="Select stock item..."
                       searchPlaceholder="Search item or brand..."
+                      triggerClassName="h-9 rounded-full border-white/80 bg-white/80 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                     />
                   </div>
 
@@ -494,6 +511,7 @@ export function CreateGrnDialog({
                           setBatchNumberInput(e.target.value);
                           setBatchAutoGenerated(false);
                         }}
+                        className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                       />
                     </div>
 
@@ -506,10 +524,13 @@ export function CreateGrnDialog({
                           <span className="text-destructive">*</span>
                         )}
                       </Label>
-                      <Input
-                        type="date"
-                        value={manufactureDateInput}
-                        onChange={(e) => setManufactureDateInput(e.target.value)}
+                      <DateRangePicker
+                        single
+                        allowClear
+                        value={{ from: manufactureDateInput, to: manufactureDateInput }}
+                        onChange={({ from }) => setManufactureDateInput(from)}
+                        placeholder="Select mfg date"
+                        triggerClassName="rounded-full border-white/80 bg-white/80 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                       />
                     </div>
 
@@ -522,10 +543,13 @@ export function CreateGrnDialog({
                           <span className="text-destructive">*</span>
                         )}
                       </Label>
-                      <Input
-                        type="date"
-                        value={expiryDateInput}
-                        onChange={(e) => setExpiryDateInput(e.target.value)}
+                      <DateRangePicker
+                        single
+                        allowClear
+                        value={{ from: expiryDateInput, to: expiryDateInput }}
+                        onChange={({ from }) => setExpiryDateInput(from)}
+                        placeholder="Select expiry date"
+                        triggerClassName="rounded-full border-white/80 bg-white/80 shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                       />
                     </div>
                   </div>
@@ -596,6 +620,7 @@ export function CreateGrnDialog({
                         min="1"
                         value={qtyInput}
                         onChange={(e) => setQtyInput(e.target.value)}
+                        className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                       />
                     </div>
 
@@ -610,7 +635,7 @@ export function CreateGrnDialog({
                         step="0.01"
                         min="0"
                         readOnly={!pricesEditable}
-                        className={!pricesEditable ? 'bg-muted/50 text-muted-foreground' : ''}
+                        className={`h-9 rounded-full border-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 ${!pricesEditable ? 'bg-white/50 text-muted-foreground dark:bg-white/[0.04]' : 'bg-white/80 dark:bg-white/[0.06]'}`}
                         value={buyingInput}
                         onChange={(e) => setBuyingInput(e.target.value)}
                       />
@@ -635,7 +660,7 @@ export function CreateGrnDialog({
                             type="button"
                             variant="link"
                             size="sm"
-                            className="h-auto shrink-0 p-0 text-[11px]"
+                            className="h-auto shrink-0 p-0 text-[11px] font-semibold text-[#2563EB]"
                             onClick={() => setPricesEditable((prev) => !prev)}
                           >
                             <Pencil className="mr-1 h-3 w-3" />
@@ -648,7 +673,7 @@ export function CreateGrnDialog({
                         step="0.01"
                         min="0"
                         readOnly={!pricesEditable}
-                        className={!pricesEditable ? 'bg-muted/50 text-muted-foreground' : ''}
+                        className={`h-9 rounded-full border-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 ${!pricesEditable ? 'bg-white/50 text-muted-foreground dark:bg-white/[0.04]' : 'bg-white/80 dark:bg-white/[0.06]'}`}
                         value={sellingInput}
                         onChange={(e) => setSellingInput(e.target.value)}
                       />
@@ -658,7 +683,7 @@ export function CreateGrnDialog({
                       <div className="flex min-h-5 items-center">
                         <Label className="truncate text-xs">Line Total (LKR)</Label>
                       </div>
-                      <div className="flex h-9 items-center justify-between rounded-md border bg-muted/30 px-2.5 font-mono text-xs font-semibold">
+                      <div className="flex h-9 items-center justify-between rounded-full border border-white/80 bg-white/60 px-3.5 text-xs font-semibold tabular-nums dark:border-white/15 dark:bg-white/[0.05]">
                         <span className="text-[11px] font-normal text-muted-foreground">
                           {Number(qtyInput) || 0}×{(Number(buyingInput) || 0).toFixed(0)}
                         </span>
@@ -680,14 +705,16 @@ export function CreateGrnDialog({
                       type="button"
                       variant="outline"
                       onClick={resetItemDraft}
+                      className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                     >
-                      <X className="mr-1.5 h-4 w-4" />
+                      <X className="mr-1.5 h-3.5 w-3.5" />
                       Clear
                     </Button>
                     <Button
                       type="button"
                       variant="default"
                       onClick={handleAddOrUpdateItem}
+                      className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                     >
                       {editingKey ? (
                         <>
@@ -707,32 +734,35 @@ export function CreateGrnDialog({
             </div>
 
             {/* Right Column: Payment & Grand Total */}
-            <div className="flex flex-col justify-between space-y-4 rounded-lg border bg-muted/20 p-4 lg:col-span-5">
+            <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm lg:col-span-5 dark:border-white/12 dark:bg-white/[0.04]">
               <div className="space-y-3">
-                <div className="flex items-center justify-between border-b pb-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <Wallet className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  </div>
                   <div>
-                    <h3 className="text-sm font-medium">Payment</h3>
+                    <h3 className="text-sm font-semibold">Payment</h3>
                     <p className="text-[11px] text-muted-foreground">
                       Leave paid amount at 0.00 to save as unpaid credit
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-1.5 rounded-md border bg-background p-3 text-sm">
+                <div className="space-y-1.5 rounded-2xl border border-white/80 bg-white/70 p-3.5 text-sm shadow-2xs dark:border-white/12 dark:bg-white/[0.05]">
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Invoice Total</span>
-                    <span className="font-mono font-semibold">LKR {grandTotal.toFixed(2)}</span>
+                    <span className="font-semibold tabular-nums">LKR {grandTotal.toFixed(2)}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-muted-foreground">Paying Now</span>
-                    <span className="font-mono font-semibold text-emerald-600">
+                    <span className="font-semibold text-emerald-600 tabular-nums">
                       LKR {payingNow.toFixed(2)}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between border-t pt-1.5">
+                  <div className="flex items-center justify-between border-t border-white/60 pt-1.5 dark:border-white/10">
                     <span className="font-medium">Remaining</span>
                     <span
-                      className={`font-mono font-semibold ${remainingAmount > 0 ? 'text-amber-600' : 'text-muted-foreground'
+                      className={`font-semibold tabular-nums ${remainingAmount > 0 ? 'text-amber-600' : 'text-muted-foreground'
                         }`}
                     >
                       LKR {remainingAmount.toFixed(2)}
@@ -743,28 +773,31 @@ export function CreateGrnDialog({
 
               <div className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label className="text-xs">Payment Method</Label>
+                  <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Payment Method</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {GRN_PAYMENT_METHODS.map((m) => (
-                      <Button
+                      <button
                         key={m.value}
                         type="button"
-                        size="sm"
-                        variant={paymentMethod === m.value ? 'default' : 'outline'}
                         onClick={() => {
                           setPaymentMethod(m.value);
                           setAccountId('');
                         }}
+                        className={`h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-all ${
+                          paymentMethod === m.value
+                            ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                            : 'border-white/80 bg-white/75 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
+                        }`}
                       >
                         {m.label}
-                      </Button>
+                      </button>
                     ))}
                   </div>
                 </div>
 
                 {payingNow > 0 && (
                   <div className="space-y-1">
-                    <Label htmlFor="grn-finance-account" className="text-xs">
+                    <Label htmlFor="grn-finance-account" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                       {paymentMethod === 'CASH' ? 'Cash Drawer' : 'Bank Account'}
                     </Label>
                     <FinanceAccountSelect
@@ -774,12 +807,13 @@ export function CreateGrnDialog({
                       requiredAmount={payingNow}
                       value={accountId}
                       onChange={setAccountId}
+                      className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                     />
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <Label htmlFor="grn-paid-amount" className="text-xs">
+                  <Label htmlFor="grn-paid-amount" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     Paid Amount (LKR)
                   </Label>
                   <Input
@@ -789,11 +823,12 @@ export function CreateGrnDialog({
                     min="0"
                     value={paidAmountInput}
                     onChange={(e) => setPaidAmountInput(e.target.value)}
+                    className="h-9 rounded-full border-white/80 bg-white/80 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="grn-payment-ref" className="text-xs">
+                  <Label htmlFor="grn-payment-ref" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                     Reference No (Optional)
                   </Label>
                   <Input
@@ -801,6 +836,7 @@ export function CreateGrnDialog({
                     placeholder="Bank transfer ref..."
                     value={referenceNo}
                     onChange={(e) => setReferenceNo(e.target.value)}
+                    className="h-9 rounded-full border-white/80 bg-white/80 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   />
                 </div>
               </div>
@@ -808,9 +844,9 @@ export function CreateGrnDialog({
           </div>
 
           {/* Bottom: Added Items Table (click row to edit) */}
-          <div className="rounded-lg border">
-            <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-2.5">
-              <span className="text-sm font-medium">
+          <div className="overflow-hidden rounded-2xl border border-white/75 bg-white/55 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
+            <div className="flex items-center justify-between border-b border-white/60 bg-white/40 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+              <span className="text-sm font-semibold">
                 GRN Items ({addedItems.length})
               </span>
               <span className="text-xs text-muted-foreground">
@@ -819,17 +855,17 @@ export function CreateGrnDialog({
             </div>
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Item</TableHead>
-                  <TableHead>Brand</TableHead>
-                  <TableHead>Batch No</TableHead>
-                  <TableHead>Mfg Date</TableHead>
-                  <TableHead>Expiry Date</TableHead>
-                  <TableHead className="text-right">Qty</TableHead>
-                  <TableHead className="text-right">Buying (LKR)</TableHead>
-                  <TableHead className="text-right">Selling (LKR)</TableHead>
-                  <TableHead className="text-right">Line Total (LKR)</TableHead>
-                  <TableHead className="w-20 text-right">Action</TableHead>
+                <TableRow className="border-white/50 bg-white/35 hover:bg-white/35 dark:border-white/10 dark:bg-white/[0.02]">
+                  <TableHead className="h-9 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Item</TableHead>
+                  <TableHead className="h-9 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Brand</TableHead>
+                  <TableHead className="h-9 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Batch No</TableHead>
+                  <TableHead className="h-9 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Mfg Date</TableHead>
+                  <TableHead className="h-9 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Expiry Date</TableHead>
+                  <TableHead className="h-9 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Qty</TableHead>
+                  <TableHead className="h-9 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Buying (LKR)</TableHead>
+                  <TableHead className="h-9 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Selling (LKR)</TableHead>
+                  <TableHead className="h-9 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Line Total (LKR)</TableHead>
+                  <TableHead className="h-9 w-20 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -925,17 +961,21 @@ export function CreateGrnDialog({
             </Table>
           </div>
 
-          <DialogFooter>
+          </div>
+
+          <DialogFooter className="border-t border-white/60 bg-white/40 px-6 py-4 dark:border-white/10 dark:bg-white/[0.02]">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
+              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
               disabled={
                 submitting ||
                 addedItems.length === 0 ||

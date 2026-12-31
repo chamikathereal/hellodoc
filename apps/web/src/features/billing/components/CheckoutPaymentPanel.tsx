@@ -74,6 +74,7 @@ type Props = {
   splitLines: SplitPaymentLine[];
   onSplitLinesChange: (lines: SplitPaymentLine[]) => void;
   cashInputLabel?: string;
+  glass?: boolean;
 };
 
 export function CheckoutPaymentPanel({
@@ -90,6 +91,7 @@ export function CheckoutPaymentPanel({
   splitLines,
   onSplitLinesChange,
   cashInputLabel = 'Amount Payable (LKR)',
+  glass = false,
 }: Props) {
   const tenderedNumber =
     tenderedCash.trim() === '' ? grandTotal : Number.parseFloat(tenderedCash) || 0;
@@ -172,16 +174,24 @@ export function CheckoutPaymentPanel({
                     onPaymentMethodChange(m);
                     onAccountIdChange('');
                   }}
-                  className={`relative flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs transition-all cursor-pointer ${
-                    active
-                      ? 'border-primary bg-primary/10 font-semibold text-primary'
-                      : 'border-border text-muted-foreground hover:bg-muted/50'
+                  className={`relative flex items-center justify-center gap-1.5 border px-2 py-2 text-xs transition-all cursor-pointer ${
+                    glass
+                      ? active
+                        ? 'rounded-full border-[#2563EB]/35 bg-[#2563EB]/15 font-semibold text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        : 'rounded-full border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]'
+                      : active
+                        ? 'rounded-xl border-primary bg-primary/10 font-semibold text-primary'
+                        : 'rounded-xl border-border text-muted-foreground hover:bg-muted/50'
                   }`}
                 >
                   <Icon className="size-3.5 shrink-0" />
                   <span className="truncate">{meta.label}</span>
                   {active ? (
-                    <CheckCircle2 className="size-3.5 shrink-0 text-primary" />
+                    <CheckCircle2
+                      className={`size-3.5 shrink-0 ${
+                        glass ? 'text-[#2563EB] dark:text-sky-300' : 'text-primary'
+                      }`}
+                    />
                   ) : null}
                 </button>
               );
@@ -190,7 +200,13 @@ export function CheckoutPaymentPanel({
 
           {paymentMethod === 'CASH' ? (
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/25 px-3 py-1.5 text-xs">
+              <div
+                className={`flex items-center justify-between gap-2 border px-3 py-1.5 text-xs ${
+                  glass
+                    ? 'rounded-full border-white/80 bg-white/55 px-4 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.05]'
+                    : 'rounded-xl border-border bg-muted/25'
+                }`}
+              >
                 <span className="shrink-0 text-muted-foreground">{cashInputLabel}</span>
                 <Input
                   type="number"
@@ -199,19 +215,25 @@ export function CheckoutPaymentPanel({
                   value={tenderedCash}
                   onChange={(e) => onTenderedCashChange(e.target.value)}
                   placeholder={grandTotal.toFixed(2)}
-                  className="h-7 w-32 text-right font-mono text-xs"
+                  className={`h-7 w-32 text-right text-xs tabular-nums ${
+                    glass
+                      ? 'rounded-full border-white/80 bg-white/85 shadow-2xs dark:border-white/15 dark:bg-white/[0.08]'
+                      : ''
+                  }`}
                 />
               </div>
               <div
-                className={`flex items-center justify-between rounded-xl border px-3 py-1.5 ${
+                className={`flex items-center justify-between border px-3.5 py-2 ${
+                  glass ? 'rounded-2xl backdrop-blur-sm' : 'rounded-xl py-1.5'
+                } ${
                   isShortCash
                     ? 'border-destructive/30 bg-destructive/5'
-                    : 'border-emerald-500/25 bg-emerald-500/8'
+                    : 'border-emerald-500/25 bg-emerald-500/10'
                 }`}
               >
                 <span className="text-xs font-medium text-muted-foreground">Change Due</span>
                 <span
-                  className={`font-mono text-sm font-bold ${
+                  className={`text-sm font-bold tabular-nums ${
                     isShortCash
                       ? 'text-destructive'
                       : 'text-emerald-600 dark:text-emerald-400'
@@ -222,7 +244,13 @@ export function CheckoutPaymentPanel({
               </div>
             </div>
           ) : (
-            <div className="space-y-1 rounded-xl border border-border bg-muted/20 px-3 py-2">
+            <div
+              className={`space-y-1 border px-3 py-2 ${
+                glass
+                  ? 'rounded-2xl border-white/75 bg-white/50 px-3.5 py-2.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]'
+                  : 'rounded-xl border-border bg-muted/20'
+              }`}
+            >
               <Label className="text-[11px] text-muted-foreground">
                 Bank Account
               </Label>
@@ -236,12 +264,22 @@ export function CheckoutPaymentPanel({
           )}
         </>
       ) : (
-        <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-2.5">
+        <div
+          className={`space-y-2 border p-2.5 ${
+            glass
+              ? 'rounded-2xl border-white/75 bg-white/50 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]'
+              : 'rounded-xl border-border bg-muted/20'
+          }`}
+        >
           <div className="max-h-48 space-y-2 overflow-y-auto pr-0.5">
             {splitLines.map((line, index) => (
               <div
                 key={line.id}
-                className="space-y-1.5 rounded-lg border border-border/80 bg-background p-2"
+                className={`space-y-1.5 border p-2.5 ${
+                  glass
+                    ? 'rounded-2xl border-white/80 bg-white/70 shadow-2xs dark:border-white/12 dark:bg-white/[0.05]'
+                    : 'rounded-lg border-border/80 bg-background p-2'
+                }`}
               >
                 <div className="flex items-center gap-1.5">
                   <select
@@ -252,7 +290,11 @@ export function CheckoutPaymentPanel({
                         accountId: '',
                       })
                     }
-                    className="h-8 flex-1 rounded-md border border-input bg-background px-2 text-xs"
+                    className={`h-8 flex-1 border px-3 text-xs ${
+                      glass
+                        ? 'rounded-full border-white/80 bg-white/85 shadow-2xs dark:border-white/15 dark:bg-white/[0.08]'
+                        : 'rounded-md border-input bg-background px-2'
+                    }`}
                   >
                     {allowedMethods.map((m) => (
                       <option key={m} value={m}>
@@ -268,14 +310,20 @@ export function CheckoutPaymentPanel({
                     onChange={(e) => updateLine(line.id, { amount: e.target.value })}
                     placeholder="0.00"
                     aria-label={`Payment line ${index + 1} amount`}
-                    className="h-8 w-28 text-right font-mono text-xs"
+                    className={`h-8 w-28 text-right text-xs tabular-nums ${
+                      glass
+                        ? 'rounded-full border-white/80 bg-white/85 shadow-2xs dark:border-white/15 dark:bg-white/[0.08]'
+                        : ''
+                    }`}
                   />
                   {splitLines.length > 1 ? (
                     <button
                       type="button"
                       onClick={() => removeLine(line.id)}
                       aria-label="Remove payment line"
-                      className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer"
+                      className={`flex size-8 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:bg-destructive/10 hover:text-destructive ${
+                        glass ? 'rounded-full' : 'rounded-md'
+                      }`}
                     >
                       <Trash2 className="size-3.5" />
                     </button>
@@ -287,7 +335,11 @@ export function CheckoutPaymentPanel({
                   onChange={(nextAccountId) =>
                     updateLine(line.id, { accountId: nextAccountId })
                   }
-                  className="h-7 w-full rounded-md border border-input bg-background px-2 text-[11px]"
+                  className={`h-8 w-full border px-3 text-[11px] ${
+                    glass
+                      ? 'rounded-full border-white/80 bg-white/85 shadow-2xs dark:border-white/15 dark:bg-white/[0.08]'
+                      : 'h-7 rounded-md border-input bg-background px-2'
+                  }`}
                 />
               </div>
             ))}
@@ -300,7 +352,11 @@ export function CheckoutPaymentPanel({
               size="sm"
               onClick={addLine}
               disabled={splitLines.length >= 10}
-              className="h-7 gap-1 px-2 text-[11px] cursor-pointer"
+              className={`h-7 cursor-pointer gap-1 px-2.5 text-[11px] ${
+                glass
+                  ? 'rounded-full border-white/80 bg-white/75 font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]'
+                  : 'px-2'
+              }`}
             >
               <Plus className="size-3" />
               Add Line

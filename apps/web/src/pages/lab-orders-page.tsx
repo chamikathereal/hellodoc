@@ -69,7 +69,7 @@ export function LabOrdersPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Card className="rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200">
+        <Card className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
               <FlaskConical className="size-5" />
@@ -281,7 +281,7 @@ export function LabOrdersPage() {
                       key={order.id}
                       className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
                     >
-                      <TableCell className="py-2.5 pl-6 font-mono text-xs">{order.orderNumber}</TableCell>
+                      <TableCell className="py-2.5 pl-6 text-xs font-medium tabular-nums">{order.orderNumber}</TableCell>
                       <TableCell className="py-2.5">
                         <Link
                           to={`/patients/${order.patientId}`}
@@ -289,23 +289,23 @@ export function LabOrdersPage() {
                         >
                           {order.patientName}
                         </Link>
-                        <div className="font-mono text-[11px] text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground tabular-nums">
                           {order.patientNumber}
                         </div>
                       </TableCell>
                       <TableCell className="py-2.5">
                         <div className="font-medium text-foreground">{order.serviceName}</div>
-                        <div className="font-mono text-[11px] text-muted-foreground">
+                        <div className="text-[11px] text-muted-foreground tabular-nums">
                           {order.serviceCode}
                         </div>
                       </TableCell>
-                      <TableCell className="py-2.5 font-mono text-xs">
+                      <TableCell className="py-2.5 text-xs tabular-nums">
                         {order.invoiceNumber || '—'}
                       </TableCell>
-                      <TableCell className="py-2.5 text-right font-mono tabular-nums">
+                      <TableCell className="py-2.5 text-right tabular-nums">
                         {order.sellingPrice}
                       </TableCell>
-                      <TableCell className="py-2.5 text-right font-mono text-muted-foreground tabular-nums">
+                      <TableCell className="py-2.5 text-right text-muted-foreground tabular-nums">
                         {order.totalCost}
                       </TableCell>
                       <TableCell className="py-2.5 text-xs text-muted-foreground">

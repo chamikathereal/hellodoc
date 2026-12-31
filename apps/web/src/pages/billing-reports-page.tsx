@@ -42,6 +42,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { exportReport, type ExportableReport, type ExportFormat } from '@/features/billing/report-export';
 import { DoctorPayoutDialog } from '@/features/finance/doctor-payout-dialog';
@@ -90,48 +91,61 @@ type Category =
   | 'doctors'
   | 'patients';
 
-const CATEGORIES: Array<{ id: Category; label: string; description: string; managerOnly: boolean }> = [
+const CATEGORIES: Array<{
+  id: Category;
+  label: string;
+  description: string;
+  managerOnly: boolean;
+  icon: typeof Coins;
+}> = [
   {
     id: 'collections',
     label: 'Collections',
     description: 'Confirmed receipts and balances for the selected date range.',
     managerOnly: false,
+    icon: Coins,
   },
   {
     id: 'doctor-revenue',
     label: 'Doctor revenue',
     description: 'Invoiced amounts, payment breakdown, and service-wise revenue per doctor.',
     managerOnly: true,
+    icon: Banknote,
   },
   {
     id: 'session-collections',
     label: 'Session collections',
     description: 'Session-wise revenue, cash, card, bank transfers and net collections for each consultation session.',
     managerOnly: true,
+    icon: Landmark,
   },
   {
     id: 'invoices',
     label: 'Invoices',
     description: 'Every invoice in the period with totals, payments, credits and balances.',
     managerOnly: false,
+    icon: FileText,
   },
   {
     id: 'appointments',
     label: 'Appointments',
     description: 'Appointment details by session date: doctor, patient, queue number and status.',
     managerOnly: true,
+    icon: CalendarDays,
   },
   {
     id: 'doctors',
     label: 'Doctors',
     description: 'Sessions, appointments, completed consultations and invoiced amounts per doctor.',
     managerOnly: true,
+    icon: Stethoscope,
   },
   {
     id: 'patients',
     label: 'Patients',
     description: 'Patients seen or registered in the period, with visit counts and invoiced amounts.',
     managerOnly: true,
+    icon: Users,
   },
 ];
 
@@ -419,29 +433,30 @@ export function BillingReportsPage() {
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {categories.map((c) => {
-          const isSelected = category === c.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                setCategory(c.id);
-                void load(c.id);
-              }}
-              className={cn(
-                'cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
-                isSelected
-                  ? 'bg-[#2563EB] text-white shadow-xs'
-                  : 'border border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
-              )}
-            >
-              {c.label}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        value={category}
+        onValueChange={(next) => {
+          const nextCat = next as Category;
+          setCategory(nextCat);
+          void load(nextCat);
+        }}
+      >
+        <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
+          {categories.map((c) => {
+            const Icon = c.icon;
+            return (
+              <TabsTrigger
+                key={c.id}
+                value={c.id}
+                className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+              >
+                <Icon className="size-3.5" />
+                {c.label}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </Tabs>
 
       {category !== 'collections' && shownReport ? (() => {
         const byLabel = new Map(shownReport.summary.map((item) => [item.label, item.value]));
@@ -682,7 +697,7 @@ export function BillingReportsPage() {
                   key={kpi.label}
                   className={cn(
                     kpi.hero
-                      ? 'rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200'
+                      ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
                       : cn(LIQUID_GLASS_CARD, kpi.tint),
                   )}
                 >
@@ -877,7 +892,7 @@ export function BillingReportsPage() {
                           </TableCell>
                           <TableCell
                             className={cn(
-                              'py-3 pr-6 text-right font-mono text-xs tabular-nums',
+                              'py-3 pr-6 text-right text-xs tabular-nums',
                               isTotal
                                 ? 'font-bold text-emerald-800 dark:text-emerald-300'
                                 : isPositiveOutstanding
