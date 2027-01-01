@@ -844,7 +844,7 @@ export function PosRegister({
             <CardTitle className="flex items-center justify-between text-sm font-semibold">
               <span className="flex items-center gap-2.5">
                 <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-                  <UserCheck className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <UserCheck className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 Patient &amp; Visit
               </span>
@@ -856,7 +856,7 @@ export function PosRegister({
                     setPatientId('');
                     setPatientSearch('');
                   }}
-                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/65 px-3 text-xs font-medium text-[#2563EB] shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-sky-300"
+                  className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/65 px-3 text-xs font-medium text-[var(--doctor-accent-text,#2563EB)] shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                 >
                   <RotateCcw className="size-3" />
                   Reset
@@ -992,7 +992,7 @@ export function PosRegister({
                 <button
                   type="button"
                   onClick={() => loadBillable()}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB] shadow-2xs transition-colors hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-sky-300"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/65 px-2.5 py-0.5 text-[11px] font-medium text-[var(--doctor-accent-text,#2563EB)] shadow-2xs transition-colors hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                 >
                   Refresh list
                 </button>
@@ -1101,7 +1101,7 @@ export function PosRegister({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2.5 text-sm font-semibold">
                 <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-                  <Sparkles className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <Sparkles className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 Add Services
               </CardTitle>
@@ -1136,8 +1136,8 @@ export function PosRegister({
                     className={cn(
                       'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
                       activeCategory === cat
-                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                        ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                     )}
                   >
                     {label}
@@ -1261,7 +1261,7 @@ export function PosRegister({
           <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b border-white/60 pb-3 dark:border-white/10">
             <div className="flex items-center gap-2.5">
               <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-                <Receipt className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <Receipt className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <CardTitle className="text-sm font-semibold">Invoice</CardTitle>
               <Badge tone="suspended" className="rounded-full text-[10px]">Draft</Badge>
@@ -1298,7 +1298,7 @@ export function PosRegister({
               {cart.length === 0 ? (
                 <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300/80 bg-white/45 py-10 text-center text-muted-foreground backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.03]">
                   <div className={cn(GLASS_ICON_CIRCLE, 'mb-2.5 size-10')}>
-                    <Receipt className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <Receipt className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <p className="text-xs font-semibold text-foreground">No items in invoice</p>
                   <p className="mt-0.5 text-[11px]">Click items from the catalog to add them.</p>
@@ -1519,7 +1519,7 @@ export function PosRegister({
                 type="button"
                 size="sm"
                 onClick={handleNextPatient}
-                className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] hover:text-white"
+                className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-white"
               >
                 Next Patient
               </Button>

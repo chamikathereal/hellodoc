@@ -568,7 +568,7 @@ export function PatientFormDialog({
       <DialogContent className="flex max-h-[90vh] w-full max-w-2xl flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="shrink-0 px-6 pt-6 pb-2 text-left">
           <DialogTitle className="flex items-center gap-2">
-            <UserPlus className="size-5 text-[#2563EB] dark:text-sky-400" />
+            <UserPlus className="size-5 text-[var(--doctor-accent-text,#2563EB)]" />
             {isEdit ? 'Edit Patient' : 'Register Patient'}
           </DialogTitle>
           <DialogDescription>
@@ -885,7 +885,7 @@ export function PatientFormDialog({
             <Button
               type="submit"
               form="patient-form-dialog"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={submitting}
             >
               {submitting ? 'Saving…' : isEdit ? 'Save Changes' : review ? 'Confirm & Register' : 'Review & Register'}

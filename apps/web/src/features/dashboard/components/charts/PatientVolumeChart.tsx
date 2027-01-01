@@ -35,7 +35,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
       <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className={GLASS_ICON_CIRCLE}>
-            <BarChart3 className="size-4 text-blue-600 dark:text-blue-400" />
+            <BarChart3 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <CardTitle className="text-base font-semibold">Patient Visit Trends</CardTitle>
@@ -44,11 +44,11 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
         </div>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#1D4ED8]" />
+            <span className="size-2.5 rounded-full bg-[var(--doctor-accent-hover,#1D4ED8)]" />
             <span className="text-muted-foreground">Booked</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#0EA5E9]" />
+            <span className="size-2.5 rounded-full bg-[var(--doctor-accent-2,#0EA5E9)]" />
             <span className="text-muted-foreground">Completed</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -71,7 +71,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
               <div className="font-semibold">{formatShortChartDate(data[hoveredIdx].date)}</div>
               <div className="text-[11px] text-slate-300 tabular-nums">
                 Booked: <strong className="text-white">{data[hoveredIdx].booked}</strong> · Done:{' '}
-                <strong className="text-sky-300">{data[hoveredIdx].completed}</strong> · Cancelled:{' '}
+                <strong className="text-[var(--doctor-accent-2,#38BDF8)]">{data[hoveredIdx].completed}</strong> · Cancelled:{' '}
                 <strong className="text-slate-400">{data[hoveredIdx].cancelled}</strong>
               </div>
             </div>
@@ -105,8 +105,8 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
                 </div>
 
                 {[
-                  { label: 'Booked', count: data[0].booked, color: 'bg-[#1D4ED8]', text: 'text-[#1D4ED8] dark:text-blue-400' },
-                  { label: 'Completed', count: data[0].completed, color: 'bg-[#0EA5E9]', text: 'text-[#0284C7] dark:text-sky-400' },
+                  { label: 'Booked', count: data[0].booked, color: 'bg-[var(--doctor-accent-hover,#1D4ED8)]', text: 'text-[var(--doctor-accent-text,#2563EB)]' },
+                  { label: 'Completed', count: data[0].completed, color: 'bg-[var(--doctor-accent-2,#0EA5E9)]', text: 'text-[var(--doctor-accent-2,#0284C7)]' },
                   { label: 'Cancelled', count: data[0].cancelled, color: 'bg-[#94A3B8]', text: 'text-muted-foreground' },
                 ].map((bar) => {
                   const pct = Math.min(100, (bar.count / yMax) * 100);
@@ -187,7 +187,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
                           width={barWidth}
                           height={Math.max(bookedH, 2)}
                           rx="6"
-                          className="fill-[#1D4ED8] transition-all duration-300"
+                          className="fill-[var(--doctor-accent-hover,#1D4ED8)] transition-all duration-300"
                         />
 
                         <rect
@@ -196,7 +196,7 @@ export function PatientVolumeChart({ data }: PatientVolumeChartProps) {
                           width={barWidth}
                           height={Math.max(completedH, 2)}
                           rx="6"
-                          className="fill-[#0EA5E9] transition-all duration-300"
+                          className="fill-[var(--doctor-accent-2,#0EA5E9)] transition-all duration-300"
                         />
 
                         <rect

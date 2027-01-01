@@ -28,9 +28,9 @@ export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakd
       value: cashNum,
       pct: cashPct,
       radius: 68,
-      stroke: '#1D4ED8',
-      iconBg: 'bg-[#1D4ED8]/12',
-      pillClass: 'bg-[#1D4ED8]/12 text-[#1D4ED8] dark:bg-blue-500/20 dark:text-blue-300',
+      stroke: 'var(--doctor-accent-hover, #1D4ED8)',
+      iconBg: 'bg-[var(--doctor-accent-hover,#1D4ED8)]/12',
+      pillClass: 'bg-[var(--doctor-accent-hover,#1D4ED8)]/12 text-[var(--doctor-accent-text,#2563EB)]',
       Icon: Banknote,
     },
     {
@@ -39,9 +39,9 @@ export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakd
       value: cardNum,
       pct: cardPct,
       radius: 53,
-      stroke: '#0EA5E9',
-      iconBg: 'bg-[#0EA5E9]/14',
-      pillClass: 'bg-[#0EA5E9]/14 text-[#0284C7] dark:bg-sky-500/20 dark:text-sky-300',
+      stroke: 'var(--doctor-accent-2, #0EA5E9)',
+      iconBg: 'bg-[var(--doctor-accent-2,#0EA5E9)]/14',
+      pillClass: 'bg-[var(--doctor-accent-2,#0EA5E9)]/14 text-[var(--doctor-accent-2-text,#0284C7)]',
       Icon: CreditCard,
     },
     {
@@ -50,9 +50,9 @@ export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakd
       value: bankNum,
       pct: bankPct,
       radius: 38,
-      stroke: '#60A5FA',
-      iconBg: 'bg-[#60A5FA]/18',
-      pillClass: 'bg-[#60A5FA]/18 text-[#2563EB] dark:bg-blue-400/20 dark:text-blue-200',
+      stroke: 'var(--doctor-accent-3, #60A5FA)',
+      iconBg: 'bg-[var(--doctor-accent-3,#60A5FA)]/18',
+      pillClass: 'bg-[var(--doctor-accent-3,#60A5FA)]/18 text-[var(--doctor-accent-text,#2563EB)]',
       Icon: Landmark,
     },
   ];
@@ -62,7 +62,7 @@ export function RevenueBreakdownChart({ cash, card, bank, total }: RevenueBreakd
       <CardHeader className="pb-2">
         <div className="flex items-center gap-2.5">
           <div className={GLASS_ICON_CIRCLE}>
-            <Wallet className="size-4 text-blue-600 dark:text-blue-400" />
+            <Wallet className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <CardTitle className="text-base font-semibold">Payment Channels</CardTitle>

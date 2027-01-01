@@ -24,7 +24,7 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
       <CardHeader className="pb-2.5">
         <div className="flex items-center gap-2.5">
           <div className={GLASS_ICON_CIRCLE}>
-            <Activity className="size-4 text-blue-600 dark:text-blue-400" />
+            <Activity className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <CardTitle className="text-sm font-semibold tracking-tight">Clinic Statistics</CardTitle>
@@ -39,7 +39,7 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
           <div className={`p-2.5 ${LIQUID_GLASS_SUBCARD}`}>
             <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               <span>Avg. Wait</span>
-              <Clock className="size-3.5 text-sky-500" />
+              <Clock className="size-3.5 text-[var(--doctor-accent-2-text,#0284C7)]" />
             </div>
             <div className="mt-1 flex items-baseline gap-1">
               <span className="text-lg font-bold tracking-tight text-foreground tabular-nums">
@@ -52,7 +52,7 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
           <div className={`p-2.5 ${LIQUID_GLASS_SUBCARD}`}>
             <div className="flex items-center justify-between text-[11px] font-medium text-muted-foreground">
               <span>Capacity Used</span>
-              <Gauge className="size-3.5 text-blue-600 dark:text-blue-400" />
+              <Gauge className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div className="mt-1 flex items-center justify-between gap-2">
               <span className="text-lg font-bold tracking-tight text-foreground tabular-nums">
@@ -60,7 +60,7 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
               </span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-foreground/10">
                 <div
-                  className="h-full rounded-full bg-[#1D4ED8] transition-all duration-500"
+                  className="h-full rounded-full bg-[var(--doctor-accent-hover,#1D4ED8)] transition-all duration-500"
                   style={{ width: `${capacityPct}%` }}
                 />
               </div>
@@ -72,7 +72,7 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
         <div className={`p-2.5 ${LIQUID_GLASS_SUBCARD}`}>
           <div className="flex items-center justify-between text-[11px]">
             <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
-              <Users className="size-3.5 text-blue-600 dark:text-blue-400" />
+              <Users className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
               Patient Mix
             </span>
             <span className="font-medium text-muted-foreground tabular-nums">
@@ -85,13 +85,13 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
               <>
                 {newPct > 0 ? (
                   <div
-                    className="h-full bg-[#1D4ED8] transition-all duration-500"
+                    className="h-full bg-[var(--doctor-accent-hover,#1D4ED8)] transition-all duration-500"
                     style={{ width: `${newPct}%` }}
                   />
                 ) : null}
                 {returningPct > 0 ? (
                   <div
-                    className="h-full bg-[#0EA5E9] transition-all duration-500"
+                    className="h-full bg-[var(--doctor-accent-2,#0EA5E9)] transition-all duration-500"
                     style={{ width: `${returningPct}%` }}
                   />
                 ) : null}
@@ -101,12 +101,12 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
 
           <div className="mt-2 flex items-center justify-between text-[11px] tabular-nums">
             <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-[#1D4ED8]" />
+              <span className="size-2 rounded-full bg-[var(--doctor-accent-hover,#1D4ED8)]" />
               New <strong className="font-semibold text-foreground">{newCount}</strong>
               {totalMix > 0 ? <span>({newPct}%)</span> : null}
             </span>
             <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="size-2 rounded-full bg-[#0EA5E9]" />
+              <span className="size-2 rounded-full bg-[var(--doctor-accent-2,#0EA5E9)]" />
               Returning <strong className="font-semibold text-foreground">{returningCount}</strong>
               {totalMix > 0 ? <span>({returningPct}%)</span> : null}
             </span>
@@ -115,14 +115,14 @@ export function DashboardPulseCard({ kpis, loading }: DashboardPulseCardProps) {
 
         {/* Live Queue Strip */}
         <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center tabular-nums">
-          <div className="rounded-xl bg-blue-500/8 px-1.5 py-1.5">
-            <div className="text-xs font-bold text-[#1D4ED8] dark:text-blue-400">
+          <div className="rounded-xl bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-1.5 py-1.5">
+            <div className="text-xs font-bold text-[var(--doctor-accent-text,#2563EB)]">
               {kpis.inConsultationAppointments}
             </div>
             <div className="text-[10px] text-muted-foreground">In Room</div>
           </div>
-          <div className="rounded-xl bg-sky-500/10 px-1.5 py-1.5">
-            <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
+          <div className="rounded-xl bg-[var(--doctor-accent-2,#0EA5E9)]/12 px-1.5 py-1.5">
+            <div className="text-xs font-bold text-[var(--doctor-accent-2-text,#0284C7)]">
               {kpis.waitingAppointments}
             </div>
             <div className="text-[10px] text-muted-foreground">Waiting</div>

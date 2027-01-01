@@ -811,13 +811,13 @@ export function ConsultationPage() {
             <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
               <TabsTrigger
                 value="note"
-                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
               >
                 Clinical Note
               </TabsTrigger>
               <TabsTrigger
                 value="prescription"
-                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
               >
                 Prescription
                 {medicines.some((m) => m.medicineName.trim() !== '') ? (
@@ -828,7 +828,7 @@ export function ConsultationPage() {
               </TabsTrigger>
               <TabsTrigger
                 value="lab"
-                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
+                className="h-9 cursor-pointer rounded-full border border-white/80 bg-white/65 px-5 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]! data-[state=active]:bg-[var(--doctor-accent,#2563EB)]! data-[state=active]:text-[var(--doctor-accent-fg,#FFFFFF)]! data-[state=active]:shadow-sm dark:border-white/15 dark:bg-white/[0.06]"
               >
                 Lab Tests
                 {labRequests.length > 0 ? (
@@ -843,7 +843,7 @@ export function ConsultationPage() {
               asChild
               type="button"
               variant="outline"
-              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md hover:bg-white/90 hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]"
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground dark:border-white/15 dark:bg-white/[0.06]"
             >
               <Link to={`/patients/${encounter.patient_id}`}>
                 <History className="mr-1.5 size-3.5" />
@@ -857,7 +857,7 @@ export function ConsultationPage() {
             <CardHeader>
               <div className="flex items-center gap-2.5">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <FileText className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                  <FileText className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <CardTitle>Clinical note</CardTitle>
               </div>
@@ -1997,7 +1997,7 @@ export function ConsultationPage() {
             <CardHeader>
               <div className="flex items-center gap-2.5">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <Activity className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                  <Activity className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <CardTitle>Vitals</CardTitle>
               </div>

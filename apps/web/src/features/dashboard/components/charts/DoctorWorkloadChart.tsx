@@ -44,7 +44,7 @@ export function DoctorWorkloadChart({ doctors }: DoctorWorkloadChartProps) {
       <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <div className={GLASS_ICON_CIRCLE}>
-            <Stethoscope className="size-4 text-blue-600 dark:text-blue-400" />
+            <Stethoscope className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <CardTitle className="text-base font-semibold">Doctor Workload & Consultations</CardTitle>
@@ -53,11 +53,11 @@ export function DoctorWorkloadChart({ doctors }: DoctorWorkloadChartProps) {
         </div>
         <div className="flex items-center gap-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#1D4ED8]" />
+            <span className="size-2.5 rounded-full bg-[var(--doctor-accent-hover,#1D4ED8)]" />
             <span className="text-muted-foreground">Completed</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#0EA5E9]/35" />
+            <span className="size-2.5 rounded-full bg-[var(--doctor-accent-2,#0EA5E9)]/35" />
             <span className="text-muted-foreground">Booked</span>
           </div>
         </div>
@@ -108,11 +108,11 @@ export function DoctorWorkloadChart({ doctors }: DoctorWorkloadChartProps) {
                 {/* Two-tone Capsule Progress Bar */}
                 <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted/70 dark:bg-white/10">
                   <div
-                    className="absolute h-full rounded-full bg-[#0EA5E9]/30 transition-all duration-500"
+                    className="absolute h-full rounded-full bg-[var(--doctor-accent-2,#0EA5E9)]/30 transition-all duration-500"
                     style={{ width: `${totalPct}%` }}
                   />
                   <div
-                    className="absolute h-full rounded-full bg-[#1D4ED8] transition-all duration-500"
+                    className="absolute h-full rounded-full bg-[var(--doctor-accent-hover,#1D4ED8)] transition-all duration-500"
                     style={{ width: `${completedPct}%` }}
                   />
                 </div>

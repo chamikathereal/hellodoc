@@ -43,7 +43,7 @@ export function LabServiceDetailDialog({
         <DialogHeader className="border-b border-white/60 px-6 pt-6 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3 pr-6">
             <div className={GLASS_ICON_CIRCLE}>
-              <FlaskConical className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <FlaskConical className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -257,7 +257,7 @@ export function LabServiceDetailDialog({
           {service && onEdit && (
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               onClick={() => {
                 onOpenChange(false);
                 onEdit(service);

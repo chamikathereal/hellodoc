@@ -374,7 +374,7 @@ export function AppointmentBookingDialog({
           <HelloDocPatternOverlay className="opacity-45" />
           <div className="relative z-10 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="font-mono text-4xl font-bold tracking-wider text-[#2563EB] dark:text-sky-400">
+              <p className="font-mono text-4xl font-bold tracking-wider text-[var(--doctor-accent-text,#2563EB)]">
                 #{created.queueDisplay}
               </p>
               <Badge tone="active" className="rounded-full px-2.5 py-0.5">
@@ -445,7 +445,7 @@ export function AppointmentBookingDialog({
                     }}
                     placeholder="Type name or 07X mobile…"
                     className={`h-9 rounded-full border-white/80 bg-white/70 pl-9 shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-slate-900/55 ${
-                      selectedPatient ? 'pr-8 font-medium border-[#2563EB]/50 bg-[#2563EB]/5 text-foreground' : ''
+                      selectedPatient ? 'pr-8 font-medium border-[var(--doctor-accent,#2563EB)]/50 bg-[var(--doctor-accent,#2563EB)]/5 text-foreground' : ''
                     }`}
                     autoComplete="off"
                   />
@@ -742,22 +742,22 @@ export function AppointmentBookingDialog({
         <div className="space-y-4">
           {/* Step progress */}
           <div className="flex items-center justify-between gap-2 px-1 text-xs">
-            <div className="flex items-center gap-1.5 font-medium text-[#2563EB] dark:text-sky-400">
-              <span className="flex size-5 items-center justify-center rounded-full bg-[#2563EB] text-white">
+            <div className="flex items-center gap-1.5 font-medium text-[var(--doctor-accent-text,#2563EB)]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)]">
                 <Check className="size-3" />
               </span>
               <span className="hidden sm:inline">Select Patient</span>
             </div>
-            <div className="h-px flex-1 bg-[#2563EB]/30" />
-            <div className="flex items-center gap-1.5 font-medium text-[#2563EB] dark:text-sky-400">
-              <span className="flex size-5 items-center justify-center rounded-full bg-[#2563EB] text-white">
+            <div className="h-px flex-1 bg-[var(--doctor-accent,#2563EB)]/30" />
+            <div className="flex items-center gap-1.5 font-medium text-[var(--doctor-accent-text,#2563EB)]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)]">
                 <Check className="size-3" />
               </span>
               <span className="hidden sm:inline">Select Session</span>
             </div>
-            <div className="h-px flex-1 bg-[#2563EB]/30" />
-            <div className="flex items-center gap-1.5 font-semibold text-[#2563EB] dark:text-sky-400">
-              <span className="flex size-5 items-center justify-center rounded-full bg-[#2563EB] text-[11px] text-white">
+            <div className="h-px flex-1 bg-[var(--doctor-accent,#2563EB)]/30" />
+            <div className="flex items-center gap-1.5 font-semibold text-[var(--doctor-accent-text,#2563EB)]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-[var(--doctor-accent,#2563EB)] text-[11px] text-[var(--doctor-accent-fg,#FFFFFF)]">
                 3
               </span>
               <span>Confirm Appointment</span>
@@ -765,9 +765,9 @@ export function AppointmentBookingDialog({
           </div>
 
           {/* Highlight banner */}
-          <div className="flex items-center gap-3 rounded-2xl border border-[#2563EB]/20 bg-[#2563EB]/[0.06] px-4 py-3 backdrop-blur-sm dark:border-sky-400/20 dark:bg-sky-400/10">
+          <div className="flex items-center gap-3 rounded-2xl border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent,#2563EB)]/[0.06] px-4 py-3 backdrop-blur-sm">
             <div className={GLASS_ICON_CIRCLE}>
-              <ClipboardCheck className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <ClipboardCheck className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <p className="text-sm font-semibold text-foreground">Confirm Appointment</p>
@@ -781,7 +781,7 @@ export function AppointmentBookingDialog({
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="flex items-start gap-3 rounded-2xl border border-white/75 bg-white/60 p-3.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <div className={GLASS_ICON_CIRCLE}>
-                <User className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <User className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -819,7 +819,7 @@ export function AppointmentBookingDialog({
 
             <div className="flex items-start gap-3 rounded-2xl border border-white/75 bg-white/60 p-3.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <div className={GLASS_ICON_CIRCLE}>
-                <Calendar className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
@@ -834,9 +834,9 @@ export function AppointmentBookingDialog({
             <div className="flex items-start gap-3 rounded-2xl border border-white/75 bg-white/60 p-3.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <div className={GLASS_ICON_CIRCLE}>
                 {bookingSource === 'PHONE' ? (
-                  <Phone className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <Phone className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 ) : (
-                  <MapPin className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <MapPin className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 )}
               </div>
               <div className="min-w-0">
@@ -882,7 +882,7 @@ export function AppointmentBookingDialog({
         </Button>
         <Button
           type="button"
-          className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
           onClick={() => {
             onOpenChange(false);
             navigate(`/appointments/${created.id}`);
@@ -906,7 +906,7 @@ export function AppointmentBookingDialog({
           type="button"
           onClick={() => void submit()}
           disabled={submitting}
-          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           <Check className="size-4" />
           {submitting ? 'Booking…' : 'Confirm Appointment'}
@@ -926,7 +926,7 @@ export function AppointmentBookingDialog({
           type="button"
           onClick={goConfirm}
           disabled={selectedSessionHasActiveBooking}
-          className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           Review booking
         </Button>

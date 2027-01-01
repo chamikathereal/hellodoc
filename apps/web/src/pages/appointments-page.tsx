@@ -297,7 +297,7 @@ export function AppointmentsPage() {
         <Button
           type="button"
           onClick={() => openBook()}
-          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           <Plus className="size-4" />
           Book Appointment
@@ -329,12 +329,22 @@ export function AppointmentsPage() {
               }}
               className={cn(
                 card.hero
-                  ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
+                  ? 'rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200'
                   : LIQUID_GLASS_CARD,
                 'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-                isActive && !card.hero && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+                isActive && !card.hero && 'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
                 isActive && card.hero && 'ring-2 ring-white/50',
               )}
+              style={
+                card.hero
+                  ? {
+                      background: 'var(--doctor-hero-soft-bg)',
+                      borderColor: 'var(--doctor-hero-soft-border)',
+                      boxShadow: 'var(--doctor-hero-soft-shadow)',
+                      color: 'var(--doctor-hero-fg, #FFFFFF)',
+                    }
+                  : undefined
+              }
             >
               <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
                 <div
@@ -387,7 +397,7 @@ export function AppointmentsPage() {
         <CardHeader className="gap-4 border-b border-white/60 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <CalendarDays className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <CalendarDays className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Appointment directory</CardTitle>
@@ -526,7 +536,7 @@ export function AppointmentsPage() {
                 <Button
                   type="button"
                   size="sm"
-                  className="h-8 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                  className="h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                   onClick={() => openBook()}
                 >
                   Book appointment

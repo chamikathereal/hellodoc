@@ -187,7 +187,7 @@ export function ServiceFormDialog({
           <DialogHeader className="border-b border-white/60 px-6 pt-6 pb-4 dark:border-white/10">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <Tag className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <Tag className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <DialogTitle className="text-base font-semibold">
@@ -213,7 +213,7 @@ export function ServiceFormDialog({
             {!isEdit && (
               <div className={cn(LIQUID_GLASS_SUBCARD, 'space-y-2.5 p-3.5 hover:bg-white/45 dark:hover:bg-white/[0.04]')}>
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Layers className="size-3.5 text-[#2563EB] dark:text-sky-400" />
+                  <Layers className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
                   Quick presets
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -222,7 +222,7 @@ export function ServiceFormDialog({
                       key={preset.code}
                       type="button"
                       onClick={() => applyPreset(preset)}
-                      className="inline-flex cursor-pointer items-center rounded-full border border-white/80 bg-white/80 px-3 py-1 text-xs font-medium text-foreground shadow-2xs transition-colors hover:border-[#2563EB]/30 hover:bg-[#2563EB]/10 hover:text-[#2563EB] dark:border-white/15 dark:bg-white/[0.07] dark:hover:bg-white/[0.12]"
+                      className="inline-flex cursor-pointer items-center rounded-full border border-white/80 bg-white/80 px-3 py-1 text-xs font-medium text-foreground shadow-2xs transition-colors hover:border-[var(--doctor-accent,#2563EB)]/30 hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)] dark:border-white/15 dark:bg-white/[0.07]"
                     >
                       {preset.name}
                     </button>
@@ -340,7 +340,7 @@ export function ServiceFormDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               {submitting ? 'Saving…' : isEdit ? 'Save Changes' : 'Register Service'}
             </Button>

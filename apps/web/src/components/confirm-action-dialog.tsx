@@ -62,7 +62,7 @@ export function ConfirmActionDialog({
             className={
               tone === 'destructive'
                 ? 'h-9 cursor-pointer rounded-full px-4 text-xs font-semibold shadow-sm'
-                : 'h-9 cursor-pointer rounded-full bg-blue-600 px-4 text-xs font-semibold text-white! shadow-sm hover:bg-blue-700 hover:text-white!'
+                : 'h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-[var(--doctor-accent-fg,#FFFFFF)]!'
             }
           >
             {busy ? 'Processing…' : confirmLabel}

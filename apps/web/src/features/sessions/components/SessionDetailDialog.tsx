@@ -276,7 +276,7 @@ export function SessionDetailDialog({
                     </Button>
                     <Button
                       type="button"
-                      className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                      className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                       disabled={busy}
                       onClick={handleSave}
                     >
@@ -394,7 +394,7 @@ export function SessionDetailDialog({
                     {session.status === 'SCHEDULED' || session.status === 'OPEN' ? (
                       <Button
                         type="button"
-                        className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                        className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                         onClick={() => {
                           onOpenChange(false);
                           if (onBookAppointment) {

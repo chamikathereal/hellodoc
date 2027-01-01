@@ -42,7 +42,7 @@ interface DashboardFilterBarProps {
 }
 
 const BRIGHT_BLUE_FILTER_PILL =
-  'h-9 cursor-pointer rounded-full border-blue-600 bg-blue-600 text-xs font-semibold text-white! shadow-sm transition-colors hover:border-blue-700 hover:bg-blue-700 hover:text-white! focus:outline-hidden focus:ring-2 focus:ring-blue-500/40';
+  'h-9 cursor-pointer rounded-full border-[var(--doctor-accent,#2563EB)] bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm transition-colors hover:border-[var(--doctor-accent-hover,#1D4ED8)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-[var(--doctor-accent-fg,#FFFFFF)]! focus:outline-hidden focus:ring-2 focus:ring-[var(--doctor-accent,#2563EB)]/40';
 
 /**
  * Date · doctor · start–end, so sessions of the same doctor on the same day can be told apart.

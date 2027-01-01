@@ -113,7 +113,7 @@ export function LabServicesPage() {
         </div>
         <Button
           type="button"
-          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
           onClick={() => {
             setEditingService(null);
             setDialogOpen(true);
@@ -125,23 +125,31 @@ export function LabServicesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Card className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+        <Card
+          className="rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200"
+          style={{
+            background: 'var(--doctor-hero-soft-bg)',
+            borderColor: 'var(--doctor-hero-soft-border)',
+            boxShadow: 'var(--doctor-hero-soft-shadow)',
+            color: 'var(--doctor-hero-fg, #FFFFFF)',
+          }}
+        >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
               <FlaskConical className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/85 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider opacity-85 sm:text-xs">
                 Total Lab Tests
               </p>
               {isLoading && services.length === 0 ? (
                 <Skeleton className="mt-1 h-7 w-14 bg-white/25" />
               ) : (
-                <p className="mt-0.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+                <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                   {summary.total.toLocaleString()}
                 </p>
               )}
-              <p className="mt-0.5 truncate text-[11px] text-white/80">
+              <p className="mt-0.5 truncate text-[11px] opacity-80">
                 {summary.activeCount} active · {summary.inactiveCount} inactive
               </p>
             </div>
@@ -208,7 +216,7 @@ export function LabServicesPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <FlaskConical className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <FlaskConical className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <CardTitle className="text-base font-semibold">Lab Tests</CardTitle>

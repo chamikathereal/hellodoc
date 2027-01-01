@@ -69,23 +69,31 @@ export function LabOrdersPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Card className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+        <Card
+          className="rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200"
+          style={{
+            background: 'var(--doctor-hero-soft-bg)',
+            borderColor: 'var(--doctor-hero-soft-border)',
+            boxShadow: 'var(--doctor-hero-soft-shadow)',
+            color: 'var(--doctor-hero-fg, #FFFFFF)',
+          }}
+        >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
               <FlaskConical className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/85 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider opacity-85 sm:text-xs">
                 Total Lab Tests
               </p>
               {isLoading && orders.length === 0 ? (
                 <Skeleton className="mt-1 h-7 w-14 bg-white/25" />
               ) : (
-                <p className="mt-0.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+                <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                   {summary.total.toLocaleString()}
                 </p>
               )}
-              <p className="mt-0.5 truncate text-[11px] text-white/80">
+              <p className="mt-0.5 truncate text-[11px] opacity-80">
                 Completed POS lab orders
               </p>
             </div>
@@ -152,7 +160,7 @@ export function LabOrdersPage() {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <FlaskConical className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <FlaskConical className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <CardTitle className="text-base font-semibold">Completed Lab Orders</CardTitle>
@@ -285,7 +293,7 @@ export function LabOrdersPage() {
                       <TableCell className="py-2.5">
                         <Link
                           to={`/patients/${order.patientId}`}
-                          className="font-medium text-[#2563EB] hover:underline dark:text-sky-400"
+                          className="font-medium text-[var(--doctor-accent-text,#2563EB)] hover:underline"
                         >
                           {order.patientName}
                         </Link>
