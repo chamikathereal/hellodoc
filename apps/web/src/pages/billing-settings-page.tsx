@@ -129,7 +129,7 @@ export function BillingSettingsPage() {
           <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-white/60 pb-4 dark:border-white/10">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <Receipt className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <Receipt className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <CardTitle className="text-base font-semibold">Receipt &amp; Invoice Details</CardTitle>
@@ -197,7 +197,7 @@ export function BillingSettingsPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => void handleSave()}
-                  className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                  className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 >
                   {saving ? (
                     <Loader2 className="mr-1.5 size-4 animate-spin" />
@@ -227,7 +227,7 @@ export function BillingSettingsPage() {
             <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex items-center gap-3">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <ShieldCheck className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <ShieldCheck className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div>
                   <CardTitle className="text-base font-semibold">POS &amp; Payment Flow</CardTitle>
@@ -263,7 +263,7 @@ export function BillingSettingsPage() {
             <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex items-center gap-3">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <UserPlus className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <UserPlus className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div>
                   <CardTitle className="text-base font-semibold">Invite cashier</CardTitle>

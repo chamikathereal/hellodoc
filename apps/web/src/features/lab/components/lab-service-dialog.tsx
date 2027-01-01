@@ -305,7 +305,7 @@ export function LabServiceDialog({
           <DialogHeader className="border-b border-white/60 px-6 pt-6 pb-4 dark:border-white/10">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <FlaskConical className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <FlaskConical className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <DialogTitle className="text-base font-semibold">
@@ -411,7 +411,7 @@ export function LabServiceDialog({
                             )}
                             <button
                               type="button"
-                              className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[#2563EB] transition-colors hover:bg-[#2563EB]/15 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300"
+                              className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[var(--doctor-accent-text,#2563EB)] transition-colors hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]"
                               onClick={() => {
                                 setAddStockTargetRowKey(row.key);
                                 setAddStockDefaults({
@@ -652,7 +652,7 @@ export function LabServiceDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               {submitting ? 'Saving...' : isEdit ? 'Update Lab Service' : 'Save Lab Service'}
             </Button>

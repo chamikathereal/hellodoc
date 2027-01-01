@@ -56,7 +56,7 @@ export function OpenSessionsPanel({
                 asChild
                 type="button"
                 size="sm"
-                className="h-8 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white! hover:bg-[#1D4ED8] hover:text-white!"
+                className="h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-white!"
               >
                 <Link to={`/sessions/${session.id}/queue`}>
                   <ListOrdered className="size-3.5" />

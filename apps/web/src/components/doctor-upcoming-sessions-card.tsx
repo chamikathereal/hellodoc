@@ -117,7 +117,7 @@ export function DoctorUpcomingSessionsCard({
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2 pb-3">
         <div className="flex items-center gap-3">
           <div className={GLASS_ICON_CIRCLE}>
-            <CalendarDays className="size-4 text-[#2563EB] dark:text-sky-400" />
+            <CalendarDays className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-foreground">Upcoming sessions</h2>
@@ -135,7 +135,7 @@ export function DoctorUpcomingSessionsCard({
             variant={view === 'list' ? 'default' : 'ghost'}
             className={
               view === 'list'
-                ? 'h-7 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+                ? 'h-7 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
                 : 'h-7 rounded-full px-3 text-xs'
             }
             onClick={() => setView('list')}
@@ -149,7 +149,7 @@ export function DoctorUpcomingSessionsCard({
             variant={view === 'calendar' ? 'default' : 'ghost'}
             className={
               view === 'calendar'
-                ? 'h-7 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+                ? 'h-7 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
                 : 'h-7 rounded-full px-3 text-xs'
             }
             onClick={() => {
@@ -252,7 +252,7 @@ export function DoctorUpcomingSessionsCard({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  className="cursor-pointer rounded-full text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] dark:text-sky-400"
+                  className="cursor-pointer rounded-full text-xs font-medium text-[var(--doctor-accent-text,#2563EB)] hover:text-[var(--doctor-accent-text,#2563EB)]"
                   onClick={() => {
                     setOffset(0);
                     setAllDialogOpen(true);
@@ -270,7 +270,7 @@ export function DoctorUpcomingSessionsCard({
         <DialogContent className="flex max-h-[85vh] flex-col gap-0 overflow-hidden rounded-3xl border-white/80 bg-white/90 p-0 shadow-2xl backdrop-blur-2xl sm:max-w-3xl dark:border-white/15 dark:bg-slate-900/90">
           <DialogHeader className="shrink-0 border-b border-white/60 px-6 py-4 dark:border-white/10">
             <DialogTitle className="flex items-center gap-2 text-base">
-              <CalendarDays className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <CalendarDays className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               All upcoming sessions
             </DialogTitle>
             <DialogDescription>

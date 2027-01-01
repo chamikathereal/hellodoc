@@ -113,7 +113,7 @@ export function PrintDocumentDialog({
             <Button
               type="button"
               disabled={!html || loading}
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] hover:text-white"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-white"
               onClick={handlePrint}
             >
               <Printer className="size-3.5" />

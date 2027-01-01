@@ -24,11 +24,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import type { StockBatch, StockItemBatchesResponse } from '@/features/inventory/types';
 import { api, ApiError } from '@/lib/api';
 import { useClinicAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
+import { cn } from '@/lib/utils';
 
 export function StockItemBatchesPage() {
   const { id } = useParams<{ id: string }>();
@@ -111,10 +113,10 @@ export function StockItemBatchesPage() {
   };
 
   const renderStatusBadge = (status: StockBatch['status']) => {
-    if (status === 'EXPIRED') return <Badge tone="failed">Expired</Badge>;
-    if (status === 'DEPLETED') return <Badge tone="suspended">Depleted</Badge>;
-    if (status === 'INACTIVE') return <Badge tone="pending">Inactive</Badge>;
-    return <Badge tone="active">Active</Badge>;
+    if (status === 'EXPIRED') return <Badge tone="failed" className="rounded-full">Expired</Badge>;
+    if (status === 'DEPLETED') return <Badge tone="suspended" className="rounded-full">Depleted</Badge>;
+    if (status === 'INACTIVE') return <Badge tone="pending" className="rounded-full">Inactive</Badge>;
+    return <Badge tone="active" className="rounded-full">Active</Badge>;
   };
 
   return (
@@ -125,14 +127,14 @@ export function StockItemBatchesPage() {
             type="button"
             variant="outline"
             size="icon"
-            className="mt-0.5 shrink-0"
+            className="mt-0.5 size-9 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 shadow-2xs backdrop-blur-sm hover:bg-accent dark:border-white/15 dark:bg-white/[0.06]"
             onClick={() => navigate('/inventory/stock-master')}
             aria-label="Back to Stock Master"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
               {data ? `${data.stockItem.name} — Batches` : 'Stock Item Batches'}
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -145,25 +147,29 @@ export function StockItemBatchesPage() {
       </div>
 
       {error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="rounded-2xl">
           <AlertDescription>
             {error instanceof ApiError ? error.message : 'Failed to load stock item batches'}
           </AlertDescription>
         </Alert>
       )}
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Layers className="h-4 w-4 text-muted-foreground" />
-            Batch History &amp; Stock ({filteredBatches.length})
-          </CardTitle>
+      <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+        <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+          <div className="flex items-center gap-3">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-9 text-[var(--doctor-accent-text,#2563EB)]')}>
+              <Layers className="h-4 w-4" />
+            </div>
+            <CardTitle className="text-base font-semibold">
+              Batch History &amp; Stock ({filteredBatches.length})
+            </CardTitle>
+          </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                className="pl-8"
+                className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                 placeholder="Search batch no, GRN, or expiry..."
                 value={search}
                 onChange={(e) => {
@@ -179,10 +185,10 @@ export function StockItemBatchesPage() {
                 batchesPager.setOffset(0);
               }}
             >
-              <SelectTrigger className="w-full sm:w-44">
+              <SelectTrigger className="h-9 w-full rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs sm:w-44 dark:border-white/15 dark:bg-white/[0.06]">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                 <SelectItem value="ALL">All Statuses</SelectItem>
                 <SelectItem value="ACTIVE">Active Only</SelectItem>
                 <SelectItem value="INACTIVE">Inactive Only</SelectItem>
@@ -193,20 +199,20 @@ export function StockItemBatchesPage() {
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Batch No</TableHead>
-                <TableHead>Mfg Date</TableHead>
-                <TableHead>Expiry Date</TableHead>
-                <TableHead>GRN</TableHead>
-                <TableHead className="text-right">Initial</TableHead>
-                <TableHead className="text-right">Remaining</TableHead>
-                <TableHead className="text-right">Buying (LKR)</TableHead>
-                <TableHead className="text-right">Selling (LKR)</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
+              <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                <TableHead className="h-10 py-2 pl-6 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Batch No</TableHead>
+                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Mfg Date</TableHead>
+                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Expiry Date</TableHead>
+                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">GRN</TableHead>
+                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Initial</TableHead>
+                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Remaining</TableHead>
+                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Buying (LKR)</TableHead>
+                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Selling (LKR)</TableHead>
+                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Status</TableHead>
+                <TableHead className="h-10 py-2 pr-6 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -226,34 +232,37 @@ export function StockItemBatchesPage() {
                 </TableRow>
               ) : (
                 batchesPager.pagedItems.map((batch) => (
-                  <TableRow key={batch.id}>
-                    <TableCell className="font-mono text-xs font-medium">
+                  <TableRow
+                    key={batch.id}
+                    className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                  >
+                    <TableCell className="py-3 pl-6 text-xs font-medium tabular-nums">
                       {batch.batchNumber}
                     </TableCell>
-                    <TableCell className="font-mono text-xs">
+                    <TableCell className="py-3 text-xs tabular-nums">
                       {batch.manufactureDate ?? '—'}
                     </TableCell>
-                    <TableCell className="font-mono text-xs">
+                    <TableCell className="py-3 text-xs tabular-nums">
                       {batch.expiryDate ?? 'No Expiry'}
                     </TableCell>
-                    <TableCell className="font-mono text-xs text-muted-foreground">
+                    <TableCell className="py-3 text-xs text-muted-foreground tabular-nums">
                       {batch.grnNumber ?? 'Opening'}
                     </TableCell>
-                    <TableCell className="text-right font-mono">{batch.initialQty}</TableCell>
-                    <TableCell className="text-right font-mono font-semibold">
+                    <TableCell className="py-3 text-right tabular-nums">{batch.initialQty}</TableCell>
+                    <TableCell className="py-3 text-right font-semibold tabular-nums">
                       {batch.remainingQty}
                     </TableCell>
-                    <TableCell className="text-right font-mono">{batch.buyingPrice}</TableCell>
-                    <TableCell className="text-right font-mono">{batch.sellingPrice}</TableCell>
-                    <TableCell>{renderStatusBadge(batch.status)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="py-3 text-right tabular-nums">{batch.buyingPrice}</TableCell>
+                    <TableCell className="py-3 text-right tabular-nums">{batch.sellingPrice}</TableCell>
+                    <TableCell className="py-3">{renderStatusBadge(batch.status)}</TableCell>
+                    <TableCell className="py-3 pr-6 text-right">
                       {isManager && batch.remainingQty > 0 ? (
                         batch.status === 'EXPIRED' ? (
                           <Button
                             type="button"
                             size="sm"
                             variant="destructive"
-                            className="h-7 px-2 text-xs"
+                            className="h-7 cursor-pointer rounded-full px-3 text-xs"
                             onClick={() => setBatchToWriteOff(batch)}
                           >
                             <Trash2 className="mr-1 h-3 w-3" />
@@ -264,7 +273,11 @@ export function StockItemBatchesPage() {
                             type="button"
                             size="sm"
                             variant={batch.status === 'INACTIVE' ? 'default' : 'outline'}
-                            className="h-7 px-2 text-xs"
+                            className={
+                              batch.status === 'INACTIVE'
+                                ? 'h-7 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-2xs hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
+                                : 'h-7 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs shadow-2xs hover:bg-accent dark:border-white/15 dark:bg-white/[0.06]'
+                            }
                             disabled={togglingBatchId === batch.id}
                             onClick={() => void handleToggleBatchActive(batch)}
                           >
@@ -284,9 +297,10 @@ export function StockItemBatchesPage() {
             </TableBody>
           </Table>
 
-          {batchesPager.total > 10 && (
-            <div className="mt-4 border-t border-border/70 pt-3">
+          {batchesPager.total > 0 && (
+            <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
               <TablePagination
+                variant="compact"
                 total={batchesPager.total}
                 limit={batchesPager.limit}
                 offset={batchesPager.offset}

@@ -94,7 +94,7 @@ export function DoctorsSummaryCards({ refreshKey }: { refreshKey: number }) {
     {
       icon: CalendarDays,
       hero: false,
-      iconClass: 'text-sky-600 dark:text-sky-400',
+      iconClass: 'text-[var(--doctor-accent-2-text,#0284C7)]',
       label: "Today's sessions",
       value: summary?.sessions,
       hint: 'Excludes cancelled sessions',
@@ -116,9 +116,19 @@ export function DoctorsSummaryCards({ refreshKey }: { refreshKey: number }) {
           key={label}
           className={cn(
             hero
-              ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
+              ? 'rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200'
               : LIQUID_GLASS_CARD,
           )}
+          style={
+            hero
+              ? {
+                  background: 'var(--doctor-hero-soft-bg)',
+                  borderColor: 'var(--doctor-hero-soft-border)',
+                  boxShadow: 'var(--doctor-hero-soft-shadow)',
+                  color: 'var(--doctor-hero-fg, #FFFFFF)',
+                }
+              : undefined
+          }
         >
           <CardContent className="flex items-center gap-3 p-4 sm:gap-3.5 sm:p-5">
             <div

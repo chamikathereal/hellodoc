@@ -1060,7 +1060,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
         <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-              <Pill className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <Pill className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <CardTitle className="text-sm font-semibold">
               Pending Prescriptions &amp; Lab Orders
@@ -1072,7 +1072,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
           <Button
             type="button"
             size="sm"
-            className="h-8 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+            className="h-8 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             onClick={() => void loadPending()}
           >
             <RefreshCw className="size-3.5" />
@@ -1099,7 +1099,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     className={cn(
                       'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-left text-xs backdrop-blur-sm transition-all',
                       isSelected
-                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 font-semibold text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] font-semibold text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
                         : 'border-white/80 bg-white/65 text-foreground hover:bg-white dark:border-white/15 dark:bg-white/[0.06]',
                     )}
                   >
@@ -1312,7 +1312,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-                    <Package className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <Package className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <CardTitle className="text-sm font-semibold">POS Catalog</CardTitle>
                 </div>
@@ -1325,8 +1325,8 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                       className={cn(
                         'h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-all',
                         catalogTab === tab
-                          ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                          : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                          ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                          : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                       )}
                     >
                       {tab === 'ALL'
@@ -1503,7 +1503,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
             <CardHeader className="flex flex-row items-center justify-between border-b border-white/60 px-5 py-3.5 dark:border-white/10">
               <div className="flex items-center gap-2.5">
                 <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
-                  <ShoppingCart className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <ShoppingCart className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <CardTitle className="text-sm font-semibold">POS Order Slip</CardTitle>
               </div>
@@ -1532,7 +1532,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               {cart.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300/80 bg-white/45 px-4 py-7 text-center backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.03]">
                   <div className={cn(GLASS_ICON_CIRCLE, 'mx-auto mb-2.5 size-10')}>
-                    <ShoppingCart className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <ShoppingCart className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <p className="text-xs font-semibold text-foreground">Your cart is empty</p>
                   <p className="mt-1 text-[11px] text-muted-foreground">
@@ -1899,7 +1899,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               <Button
                 type="button"
                 size="sm"
-                className="cursor-pointer rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                className="cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 onClick={handleNextPatient}
               >
                 Next Patient

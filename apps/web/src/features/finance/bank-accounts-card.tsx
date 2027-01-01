@@ -159,7 +159,7 @@ export function BankAccountsCard() {
         <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 border-b border-white/60 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <Building2 className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <Building2 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Bank &amp; Cash Accounts</CardTitle>
@@ -182,7 +182,7 @@ export function BankAccountsCard() {
             <Button
               type="button"
               size="sm"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               onClick={() => openCreate('BANK')}
             >
               <Plus className="mr-1.5 size-3.5" />
@@ -213,7 +213,7 @@ export function BankAccountsCard() {
                   <div className="flex min-w-0 items-center gap-3">
                     <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
                       {acc.accountType === 'BANK' ? (
-                        <Building2 className="size-4 text-[#2563EB] dark:text-sky-400" />
+                        <Building2 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                       ) : (
                         <Wallet className="size-4 text-emerald-600 dark:text-emerald-400" />
                       )}
@@ -234,7 +234,7 @@ export function BankAccountsCard() {
                             type="button"
                             disabled={busyId === acc.id}
                             onClick={() => void toggleDefault(acc)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2 py-0 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-[#2563EB]/30 hover:bg-[#2563EB]/10 hover:text-[#2563EB] disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06] dark:hover:text-sky-300"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2 py-0 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-[var(--doctor-accent,#2563EB)]/30 hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)] disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06]"
                           >
                             <Star className="size-2.5" />
                             Set default
@@ -299,7 +299,7 @@ export function BankAccountsCard() {
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
                 {form.accountType === 'BANK' ? (
-                  <Building2 className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <Building2 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 ) : (
                   <Wallet className="size-4 text-emerald-600 dark:text-emerald-400" />
                 )}
@@ -408,7 +408,7 @@ export function BankAccountsCard() {
               </div>
             ) : null}
 
-            <div className="flex items-center justify-between rounded-2xl bg-[#2563EB]/[0.05] px-4 py-3 dark:bg-sky-400/[0.06]">
+            <div className="flex items-center justify-between rounded-2xl bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-4 py-3">
               <div>
                 <p className="text-sm font-medium">Set as default {form.accountType === 'BANK' ? 'bank' : 'cash'} account</p>
                 <p className="text-xs text-muted-foreground">
@@ -434,7 +434,7 @@ export function BankAccountsCard() {
               type="button"
               disabled={saving}
               onClick={() => void handleSave()}
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               {saving ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : null}
               {form.id ? 'Save Changes' : 'Create Account'}

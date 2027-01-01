@@ -50,7 +50,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         selected:
           'bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground rounded-full',
         today:
-          'rounded-full bg-[#2563EB]/12 font-semibold text-[#2563EB] ring-1 ring-[#2563EB]/30 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/35',
+          'rounded-full bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] font-semibold text-[var(--doctor-accent-text,#2563EB)] ring-1 ring-[var(--doctor-accent,#2563EB)]/30',
         outside: 'text-muted-foreground opacity-50',
         disabled: 'text-muted-foreground opacity-50',
         range_middle: 'aria-selected:bg-accent aria-selected:text-accent-foreground',

@@ -230,10 +230,10 @@ function buildBreadcrumbs(pathname: string, title?: string): Crumb[] {
 export function ClinicLayout({ title }: { title?: string }) {
   const { user, loading } = useClinicAuth();
   const { theme: doctorTheme } = useDoctorTheme();
-  const isDoctor = user?.role === 'clinic_doctor';
   const location = useLocation();
   const navigate = useNavigate();
   const [clinicName, setClinicName] = useState<string | null>(null);
+  const isFinanceRoute = location.pathname.startsWith('/finance');
   const crumbs = buildBreadcrumbs(location.pathname, title);
   const historyIdx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
   const fallbackParent = [...crumbs].reverse().find((c) => Boolean(c.to))?.to;
@@ -248,11 +248,56 @@ export function ClinicLayout({ title }: { title?: string }) {
   };
 
   useLayoutEffect(() => {
-    document.documentElement.classList.add('clinic-theme');
+    const root = document.documentElement;
+    root.classList.add('clinic-theme');
     return () => {
-      document.documentElement.classList.remove('clinic-theme');
+      root.classList.remove('clinic-theme');
     };
   }, []);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const vars: Array<[string, string]> = [
+      ['--doctor-accent', doctorTheme.accent],
+      ['--doctor-accent-hover', doctorTheme.accentHover],
+      ['--doctor-accent-fg', doctorTheme.accentForeground],
+      ['--doctor-accent-soft', doctorTheme.accentSoft],
+      ['--doctor-accent-text-light', doctorTheme.accentText],
+      ['--doctor-accent-text-dark', doctorTheme.accentTextDark],
+      ['--doctor-accent-2', doctorTheme.accentSecondary],
+      ['--doctor-accent-2-text-light', doctorTheme.accentSecondaryText],
+      ['--doctor-accent-2-text-dark', doctorTheme.accentSecondaryTextDark],
+      ['--doctor-accent-3', doctorTheme.accentTertiary],
+      ['--doctor-hover-light', doctorTheme.hoverLight],
+      ['--doctor-hover-dark', doctorTheme.hoverDark],
+      ['--doctor-hero-bg', doctorTheme.heroGradient],
+      ['--doctor-hero-fg', doctorTheme.heroForeground],
+      ['--doctor-hero-shadow', doctorTheme.heroShadow],
+      ['--doctor-hero-soft-bg', doctorTheme.softHeroGradient],
+      ['--doctor-hero-soft-border', doctorTheme.softHeroBorder],
+      ['--doctor-hero-soft-shadow', doctorTheme.softHeroShadow],
+      ['--primary', doctorTheme.accent],
+      ['--primary-foreground', doctorTheme.accentForeground],
+      ['--ring', doctorTheme.accent],
+      ['--sidebar-primary', doctorTheme.accent],
+      ['--sidebar-primary-foreground', doctorTheme.accentForeground],
+      ['--sidebar-ring', doctorTheme.accent],
+    ];
+    if (isFinanceRoute) {
+      for (const [k] of vars) {
+        root.style.removeProperty(k);
+      }
+      return;
+    }
+    for (const [k, v] of vars) {
+      root.style.setProperty(k, v);
+    }
+    return () => {
+      for (const [k] of vars) {
+        root.style.removeProperty(k);
+      }
+    };
+  }, [doctorTheme, isFinanceRoute]);
 
   useEffect(() => {
     if (!user) return;
@@ -281,20 +326,23 @@ export function ClinicLayout({ title }: { title?: string }) {
     return <Navigate to="/change-password" replace />;
   }
 
-  const doctorStyle: CSSProperties | undefined = isDoctor
-    ? ({
-        '--doctor-accent': doctorTheme.accent,
-        '--doctor-accent-hover': doctorTheme.accentHover,
-        '--doctor-accent-fg': doctorTheme.accentForeground,
-        '--doctor-accent-soft': doctorTheme.accentSoft,
-        '--doctor-hero-bg': doctorTheme.heroGradient,
-        '--doctor-hero-fg': doctorTheme.heroForeground,
-        '--doctor-hero-shadow': doctorTheme.heroShadow,
-      } as CSSProperties)
-    : undefined;
+  const doctorStyle: CSSProperties = {
+    '--doctor-accent': doctorTheme.accent,
+    '--doctor-accent-hover': doctorTheme.accentHover,
+    '--doctor-accent-fg': doctorTheme.accentForeground,
+    '--doctor-accent-soft': doctorTheme.accentSoft,
+    '--doctor-accent-2': doctorTheme.accentSecondary,
+    '--doctor-accent-3': doctorTheme.accentTertiary,
+    '--doctor-hero-bg': doctorTheme.heroGradient,
+    '--doctor-hero-fg': doctorTheme.heroForeground,
+    '--doctor-hero-shadow': doctorTheme.heroShadow,
+    '--doctor-hero-soft-bg': doctorTheme.softHeroGradient,
+    '--doctor-hero-soft-border': doctorTheme.softHeroBorder,
+    '--doctor-hero-soft-shadow': doctorTheme.softHeroShadow,
+  } as CSSProperties;
 
   return (
-    <div style={doctorStyle} className="contents">
+    <div style={isFinanceRoute ? undefined : doctorStyle} className="contents">
     <SidebarProvider>
       <AppSidebar clinicName={clinicName} />
       {/* min-w-0: wide tables scroll inside their own container instead of widening the page on tablets. */}
@@ -322,30 +370,30 @@ export function ClinicLayout({ title }: { title?: string }) {
         location.pathname.startsWith('/consultations/') ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+            className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block"
           >
             <div
               className="absolute -top-20 -right-20 h-[540px] w-[540px] rounded-full blur-3xl transition-colors duration-300"
               style={{
-                backgroundColor: isDoctor ? doctorTheme.glowTopRight : 'rgba(125, 211, 252, 0.35)',
+                backgroundColor: doctorTheme.glowTopRight,
               }}
             />
             <div
               className="absolute -right-16 -bottom-24 h-[620px] w-[660px] rounded-full blur-3xl transition-colors duration-300"
               style={{
-                backgroundColor: isDoctor ? doctorTheme.glowBottomRight : 'rgba(59, 130, 246, 0.25)',
+                backgroundColor: doctorTheme.glowBottomRight,
               }}
             />
             <div
               className="absolute top-1/3 right-[12%] h-[420px] w-[420px] rounded-full blur-3xl transition-colors duration-300"
               style={{
-                backgroundColor: isDoctor ? doctorTheme.glowMid : 'rgba(147, 197, 253, 0.25)',
+                backgroundColor: doctorTheme.glowMid,
               }}
             />
             <div
               className="absolute -bottom-24 -left-20 h-[360px] w-[380px] rounded-full blur-3xl transition-colors duration-300"
               style={{
-                backgroundColor: isDoctor ? doctorTheme.glowBottomLeft : 'rgba(59, 130, 246, 0.20)',
+                backgroundColor: doctorTheme.glowBottomLeft,
               }}
             />
           </div>

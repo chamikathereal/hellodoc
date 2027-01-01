@@ -503,7 +503,7 @@ export function PatientDetailPage() {
             <Button
               type="button"
               size="sm"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               onClick={() => setShowBookAppointment(true)}
             >
               <Plus className="mr-1.5 size-3.5" /> Book Appointment
@@ -551,7 +551,7 @@ export function PatientDetailPage() {
         <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="overview"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <User className="size-3.5" /> Overview
           </TabsTrigger>
@@ -559,20 +559,20 @@ export function PatientDetailPage() {
           {!isDoctor ? (
             <TabsTrigger
               value="visits"
-              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
             >
               <Calendar className="size-3.5" /> Visits ({appointments.length})
             </TabsTrigger>
           ) : null}
           <TabsTrigger
             value="medical"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <Stethoscope className="size-3.5" /> Medical History
           </TabsTrigger>
           <TabsTrigger
             value="lab"
-            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
           >
             <FlaskConical className="size-3.5" /> Lab History ({labOrders.length})
           </TabsTrigger>
@@ -580,19 +580,19 @@ export function PatientDetailPage() {
             <>
               <TabsTrigger
                 value="billing"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <Receipt className="size-3.5" /> Invoices ({invoices.length})
               </TabsTrigger>
               <TabsTrigger
                 value="sms"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <MessageSquare className="size-3.5" /> SMS Logs ({sms.length})
               </TabsTrigger>
               <TabsTrigger
                 value="audit"
-                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+                className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-muted-foreground shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! sm:text-xs dark:border-white/15 dark:bg-white/[0.06]"
               >
                 <Shield className="size-3.5" /> Audit Trail
               </TabsTrigger>
@@ -608,7 +608,7 @@ export function PatientDetailPage() {
               <CardHeader className="relative z-10 pb-2">
                 <div className="flex items-center gap-3">
                   <div className={GLASS_ICON_CIRCLE}>
-                    <User className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                    <User className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <div>
                     <CardTitle className="text-base">Personal details</CardTitle>
@@ -640,7 +640,7 @@ export function PatientDetailPage() {
                 <CardHeader className="pb-2">
                   <div className="flex items-center gap-3">
                     <div className={GLASS_ICON_CIRCLE}>
-                      <Phone className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                      <Phone className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                     </div>
                     <div>
                       <CardTitle className="text-base">Contact information</CardTitle>
@@ -674,7 +674,7 @@ export function PatientDetailPage() {
                             {c.isPrimary ? (
                               <Badge
                                 tone="default"
-                                className="rounded-full border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-2.5 py-0.5 text-[var(--doctor-accent,#2563EB)]"
+                                className="rounded-full border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-2.5 py-0.5 text-[var(--doctor-accent-text,#2563EB)]"
                               >
                                 Primary
                               </Badge>
@@ -701,7 +701,7 @@ export function PatientDetailPage() {
                   <CardHeader className="pb-2">
                     <div className="flex items-center gap-3">
                       <div className={GLASS_ICON_CIRCLE}>
-                        <FileText className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                        <FileText className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                       </div>
                       <div>
                         <CardTitle className="text-base">Administrative details</CardTitle>
@@ -751,7 +751,7 @@ export function PatientDetailPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className={GLASS_ICON_CIRCLE}>
-                      <Users className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                      <Users className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                     </div>
                     <div>
                       <CardTitle className="text-base">Related patients</CardTitle>
@@ -957,7 +957,7 @@ export function PatientDetailPage() {
             <Card className={LIQUID_GLASS_CARD}>
               <CardContent className="flex items-center gap-3.5 py-4">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                  <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-muted-foreground">Clinical Consultations</p>
@@ -1105,7 +1105,7 @@ export function PatientDetailPage() {
                                 }
                               >
                                 <div className={GLASS_ICON_CIRCLE}>
-                                  <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                                  <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                                 </div>
                                 <div className="min-w-0 flex-1">
                                   <div className="flex flex-wrap items-center gap-1.5">
@@ -1192,7 +1192,7 @@ export function PatientDetailPage() {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
                         <div className={GLASS_ICON_CIRCLE}>
-                          <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                          <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">

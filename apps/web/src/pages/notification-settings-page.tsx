@@ -180,7 +180,7 @@ export function NotificationSettingsPage() {
           <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <MessageSquare className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <MessageSquare className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <CardTitle className="text-base font-semibold">Appointment events</CardTitle>
@@ -224,7 +224,7 @@ export function NotificationSettingsPage() {
               checked={settings.approachingTurnEnabled}
               onCheckedChange={(checked) => setField('approachingTurnEnabled', checked)}
             >
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#2563EB]/[0.05] px-4 py-3 dark:bg-sky-400/[0.06]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.05] px-4 py-3 dark:bg-sky-400/[0.06]">
                 <div className="space-y-0.5">
                   <Label htmlFor="threshold" className="text-xs font-semibold text-foreground">
                     Approaching threshold (patients ahead)
@@ -243,7 +243,7 @@ export function NotificationSettingsPage() {
                     onClick={() =>
                       setField('approachingThreshold', Math.max(1, settings.approachingThreshold - 1))
                     }
-                    className="size-7 cursor-pointer rounded-full text-muted-foreground hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
+                    className="size-7 cursor-pointer rounded-full text-muted-foreground hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)]"
                   >
                     <Minus className="size-3.5" />
                   </Button>
@@ -270,7 +270,7 @@ export function NotificationSettingsPage() {
                     onClick={() =>
                       setField('approachingThreshold', Math.min(20, settings.approachingThreshold + 1))
                     }
-                    className="size-7 cursor-pointer rounded-full text-muted-foreground hover:bg-[#2563EB]/10 hover:text-[#2563EB]"
+                    className="size-7 cursor-pointer rounded-full text-muted-foreground hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)]"
                   >
                     <Plus className="size-3.5" />
                   </Button>
@@ -330,7 +330,7 @@ export function NotificationSettingsPage() {
                 type="button"
                 disabled={busy || !isDirty}
                 onClick={handleSave}
-                className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               >
                 {busy ? (
                   <>
@@ -350,7 +350,7 @@ export function NotificationSettingsPage() {
             <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex items-center gap-3">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <ShieldCheck className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <ShieldCheck className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div>
                   <CardTitle className="text-base font-semibold">Delivery</CardTitle>
@@ -390,7 +390,7 @@ export function NotificationSettingsPage() {
             <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex items-center gap-3">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <BellRing className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <BellRing className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div>
                   <CardTitle className="text-base font-semibold">Delivery overview</CardTitle>

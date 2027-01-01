@@ -92,7 +92,7 @@ export function GrnsPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-            <ClipboardList className="size-5 text-[#2563EB] dark:text-sky-400" />
+            <ClipboardList className="size-5 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">GRN (Good Received Notes)</h1>
@@ -104,7 +104,7 @@ export function GrnsPage() {
         </div>
         <Button
           onClick={() => setCreateOpen(true)}
-          className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           <Plus className="mr-1.5 h-3.5 w-3.5" />
           Create GRN
@@ -123,7 +123,7 @@ export function GrnsPage() {
         <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
           <CardTitle className="flex items-center gap-2.5 text-base font-semibold">
             <div className={GLASS_ICON_CIRCLE}>
-              <ClipboardList className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <ClipboardList className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             GRN History
           </CardTitle>
@@ -169,7 +169,7 @@ export function GrnsPage() {
                 setDateRange({ from: '', to: '' });
               }}
               title="Reset filters"
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset

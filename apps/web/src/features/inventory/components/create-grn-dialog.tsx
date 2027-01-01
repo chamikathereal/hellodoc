@@ -387,7 +387,7 @@ export function CreateGrnDialog({
         <DialogHeader className="border-b border-white/60 px-6 pt-5 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <ClipboardList className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <ClipboardList className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <DialogTitle>Create Good Received Note (GRN)</DialogTitle>
@@ -442,7 +442,7 @@ export function CreateGrnDialog({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <div className={GLASS_ICON_CIRCLE}>
-                      <Package className="size-4 text-[#2563EB] dark:text-sky-400" />
+                      <Package className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                     </div>
                     <span className="text-sm font-semibold">
                       {editingKey ? 'Edit Added Item' : 'Add Stock Item'}
@@ -660,7 +660,7 @@ export function CreateGrnDialog({
                             type="button"
                             variant="link"
                             size="sm"
-                            className="h-auto shrink-0 p-0 text-[11px] font-semibold text-[#2563EB]"
+                            className="h-auto shrink-0 p-0 text-[11px] font-semibold text-[var(--doctor-accent-text,#2563EB)]"
                             onClick={() => setPricesEditable((prev) => !prev)}
                           >
                             <Pencil className="mr-1 h-3 w-3" />
@@ -714,7 +714,7 @@ export function CreateGrnDialog({
                       type="button"
                       variant="default"
                       onClick={handleAddOrUpdateItem}
-                      className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                      className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                     >
                       {editingKey ? (
                         <>
@@ -738,7 +738,7 @@ export function CreateGrnDialog({
               <div className="space-y-3">
                 <div className="flex items-center gap-2.5">
                   <div className={GLASS_ICON_CIRCLE}>
-                    <Wallet className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <Wallet className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <div>
                     <h3 className="text-sm font-semibold">Payment</h3>
@@ -785,7 +785,7 @@ export function CreateGrnDialog({
                         }}
                         className={`h-9 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-all ${
                           paymentMethod === m.value
-                            ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                            ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
                             : 'border-white/80 bg-white/75 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
                         }`}
                       >
@@ -975,7 +975,7 @@ export function CreateGrnDialog({
             </Button>
             <Button
               type="submit"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={
                 submitting ||
                 addedItems.length === 0 ||

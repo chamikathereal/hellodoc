@@ -432,7 +432,7 @@ export function RecordSupplierPaymentDialog({
               <Button
                 type="submit"
                 disabled={isSubmitting || totalSettling <= 0 || hasInsufficientBalance}
-                className="h-9 shrink-0 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold whitespace-nowrap text-white shadow-sm hover:bg-[#1D4ED8]"
+                className="h-9 shrink-0 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 text-xs font-semibold whitespace-nowrap text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               >
                 {isSubmitting
                   ? 'Saving...'

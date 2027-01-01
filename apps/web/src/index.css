@@ -97,11 +97,11 @@
   border-radius: 9999px;
 }
 *::-webkit-scrollbar-thumb {
-  background: #3b82f6;
+  background: var(--doctor-accent, #3b82f6);
   border-radius: 9999px;
 }
 *::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
+  background: var(--doctor-accent-hover, #2563eb);
 }
 html,
 body {
@@ -180,7 +180,7 @@ a { color: inherit; text-decoration: none; }
   --secondary-foreground: #0f172a;
   --muted: #f3f6fc;
   --muted-foreground: #64748b;
-  --accent: #eef2ff;
+  --accent: var(--doctor-hover-light, #eef2ff);
   --accent-foreground: #1e293b;
   --destructive: #dc2626;
   --success: #10b981;
@@ -192,7 +192,7 @@ a { color: inherit; text-decoration: none; }
   --sidebar-foreground: #0f172a;
   --sidebar-primary: #1d4ed7;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6ecf8;
+  --sidebar-accent: var(--doctor-hover-light, #e6ecf8);
   --sidebar-accent-foreground: #0f172a;
   --sidebar-border: #e2e8f0;
   --sidebar-ring: #1d4ed7;
@@ -211,7 +211,7 @@ a { color: inherit; text-decoration: none; }
   --secondary-foreground: #f1f5f9;
   --muted: #182235;
   --muted-foreground: #94a3b8;
-  --accent: #1e293b;
+  --accent: var(--doctor-hover-dark, #1e293b);
   --accent-foreground: #f8fafc;
   --destructive: #ef4444;
   --success: #34d399;
@@ -223,7 +223,7 @@ a { color: inherit; text-decoration: none; }
   --sidebar-foreground: #f8fafc;
   --sidebar-primary: #3b82f6;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #1f2a44;
+  --sidebar-accent: var(--doctor-hover-dark, #1f2a44);
   --sidebar-accent-foreground: #f8fafc;
   --sidebar-border: #233048;
   --sidebar-ring: #3b82f6;
@@ -237,7 +237,7 @@ a { color: inherit; text-decoration: none; }
 
 .clinic-theme [data-sidebar="menu-button"][data-active="true"]:hover,
 .clinic-theme [data-sidebar="menu-sub-button"][data-active="true"]:hover {
-  background-color: var(--sidebar-primary);
+  background-color: var(--doctor-accent-hover, var(--sidebar-primary));
   color: var(--sidebar-primary-foreground);
 }
 
@@ -249,4 +249,14 @@ a { color: inherit; text-decoration: none; }
 input[type="password"]::-ms-reveal,
 input[type="password"]::-ms-clear {
   display: none;
+}
+
+:root {
+  --doctor-accent-text: var(--doctor-accent-text-light, #2563EB);
+  --doctor-accent-2-text: var(--doctor-accent-2-text-light, #0284C7);
+}
+
+.dark {
+  --doctor-accent-text: var(--doctor-accent-text-dark, #38BDF8);
+  --doctor-accent-2-text: var(--doctor-accent-2-text-dark, #7DD3FC);
 }

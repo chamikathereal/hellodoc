@@ -268,10 +268,10 @@ export function SessionQueuePage() {
     index?: number;
     actions?: ReactNode;
   }) => (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#2563EB]/[0.045] px-4 py-3 transition-colors hover:bg-[#2563EB]/[0.075] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] px-4 py-3 transition-colors hover:bg-[var(--doctor-accent,#2563EB)]/[0.075] dark:bg-white/[0.05] dark:hover:bg-white/[0.08]">
       <div className="flex min-w-0 items-center gap-3">
         {typeof index === 'number' ? (
-          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/12 text-xs font-semibold text-[#2563EB] tabular-nums dark:bg-sky-400/15 dark:text-sky-300">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-xs font-semibold text-[var(--doctor-accent-text,#2563EB)] tabular-nums">
             {index + 1}
           </span>
         ) : null}
@@ -383,7 +383,7 @@ export function SessionQueuePage() {
             <Button
               type="button"
               disabled={busy}
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               onClick={() => void run(() => api(`/clinic/sessions/${id}/open`, { method: 'POST', json: {} }))}
             >
               <Play className="size-4" />
@@ -410,7 +410,7 @@ export function SessionQueuePage() {
             <Button
               type="button"
               disabled={busy}
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               onClick={() => void run(() => api(`/clinic/sessions/${id}/resume`, { method: 'POST', json: {} }))}
             >
               <Play className="size-4" />
@@ -420,7 +420,7 @@ export function SessionQueuePage() {
           <Button
             type="button"
             disabled={busy || board.session.status !== 'OPEN'}
-            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             onClick={() =>
               void run(() => api(`/clinic/sessions/${id}/queue/call-next`, { method: 'POST', json: {} }))
             }
@@ -437,7 +437,7 @@ export function SessionQueuePage() {
               className="h-9 cursor-pointer gap-1.5 rounded-full border-white/80 bg-white/70 px-4 text-xs font-semibold backdrop-blur-sm hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
               onClick={() => setConfirmComplete(true)}
             >
-              <CheckCircle2 className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <CheckCircle2 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               Complete session
             </Button>
           ) : null}
@@ -565,7 +565,7 @@ export function SessionQueuePage() {
             </Button>
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={busy}
               onClick={() => {
                 setConfirmComplete(false);
@@ -688,7 +688,7 @@ export function SessionQueuePage() {
                     onClick={() => setSecondaryTab('booked')}
                     className={
                       secondaryTab === 'booked'
-                        ? 'cursor-pointer rounded-full bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white shadow-xs'
+                        ? 'cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-xs'
                         : 'cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
                     }
                   >
@@ -699,7 +699,7 @@ export function SessionQueuePage() {
                     onClick={() => setSecondaryTab('held')}
                     className={
                       secondaryTab === 'held'
-                        ? 'cursor-pointer rounded-full bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white shadow-xs'
+                        ? 'cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-xs'
                         : 'cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
                     }
                   >
@@ -710,7 +710,7 @@ export function SessionQueuePage() {
                     onClick={() => setSecondaryTab('skipped')}
                     className={
                       secondaryTab === 'skipped'
-                        ? 'cursor-pointer rounded-full bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white shadow-xs'
+                        ? 'cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 py-1 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-xs'
                         : 'cursor-pointer rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground'
                     }
                   >
@@ -762,7 +762,7 @@ export function SessionQueuePage() {
                               )
                             }
                           >
-                            <CheckCircle2 className="size-3.5 text-[#2563EB] dark:text-sky-400" />
+                            <CheckCircle2 className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
                             Check in
                           </Button>
                         ) : null}
@@ -811,7 +811,7 @@ export function SessionQueuePage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 px-6 pt-5 pb-2">
               <div className="flex items-center gap-3">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <Stethoscope className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <Stethoscope className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <h2 className="text-base font-semibold">Now</h2>
               </div>
@@ -878,7 +878,7 @@ export function SessionQueuePage() {
                           <Button
                             size="sm"
                             disabled={busy}
-                            className="h-9 flex-1 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                            className="h-9 flex-1 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                             onClick={() =>
                               void run(() =>
                                 api(`/clinic/queue/${nowPrimary.id}/start-turn`, {
@@ -910,7 +910,7 @@ export function SessionQueuePage() {
                         <Button
                           size="sm"
                           disabled={busy}
-                          className="h-9 w-full cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                          className="h-9 w-full cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                           onClick={() =>
                             void run(() =>
                               api(`/clinic/queue/${nowPrimary.id}/finish-turn`, {
@@ -954,7 +954,7 @@ export function SessionQueuePage() {
                             <Button
                               size="sm"
                               disabled={busy}
-                              className="h-8 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                              className="h-8 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                               onClick={() =>
                                 void run(() =>
                                   api(`/clinic/queue/${entry.id}/start-turn`, {
@@ -986,7 +986,7 @@ export function SessionQueuePage() {
                           <Button
                             size="sm"
                             disabled={busy}
-                            className="h-8 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                            className="h-8 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                             onClick={() =>
                               void run(() =>
                                 api(`/clinic/queue/${entry.id}/finish-turn`, {
@@ -1090,7 +1090,7 @@ export function SessionQueuePage() {
             </Button>
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={
                 busy ||
                 (skipReasonChoice === 'OTHER' && skipCustomReason.trim().length < 3)
@@ -1195,7 +1195,7 @@ export function SessionQueuePage() {
             </Button>
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={
                 busy ||
                 (pauseReasonChoice === 'OTHER' && pauseCustomReason.trim().length < 3)
@@ -1286,7 +1286,7 @@ export function SessionQueuePage() {
             </Button>
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={
                 busy ||
                 (holdReasonChoice === 'OTHER' && holdCustomReason.trim().length < 3)
