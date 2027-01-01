@@ -1072,6 +1072,7 @@ export class BillingService {
                   {
                     amount: totalDue,
                     method: dto.method,
+                    cardType: dto.cardType,
                     accountId: dto.accountId,
                     externalReference: dto.externalReference,
                   },
@@ -1125,8 +1126,8 @@ export class BillingService {
           );
           await client.query(
             `INSERT INTO ${ctx.quotedSchema}.payments
-              (id, payment_reference, receipt_number, invoice_id, amount, method, account_id, external_reference, idempotency_key, recorded_by)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+              (id, payment_reference, receipt_number, invoice_id, amount, method, card_type, account_id, external_reference, idempotency_key, recorded_by)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
             [
               paymentId,
               paymentReference,
@@ -1134,6 +1135,7 @@ export class BillingService {
               id,
               line.amount,
               line.method,
+              line.method === 'CARD_EXTERNAL' ? line.cardType ?? null : null,
               resolvedAccountId,
               line.externalReference?.trim() || null,
               lineIdempotencyKey,
@@ -1463,8 +1465,8 @@ export class BillingService {
         );
         await client.query(
           `INSERT INTO ${ctx.quotedSchema}.payments
-            (id, payment_reference, receipt_number, invoice_id, amount, method, account_id, external_reference, idempotency_key, recorded_by)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+            (id, payment_reference, receipt_number, invoice_id, amount, method, card_type, account_id, external_reference, idempotency_key, recorded_by)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
           [
             paymentId,
             paymentReference,
@@ -1472,6 +1474,7 @@ export class BillingService {
             invoiceId,
             amount,
             dto.method,
+            dto.method === 'CARD_EXTERNAL' ? dto.cardType ?? null : null,
             resolvedAccountId,
             dto.externalReference?.trim() || null,
             dto.idempotencyKey,
@@ -2029,6 +2032,7 @@ export class BillingService {
       notes?: string;
       bankName?: string;
       payableDate?: string;
+      chequeType?: 'OPEN' | 'CROSSED';
     },
   ) {
     const datePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -2122,12 +2126,12 @@ export class BillingService {
           await client.query(
             `INSERT INTO ${ctx.quotedSchema}.cheques (
               id, cheque_number, direction, party_type, party_id, party_name,
-              bank_name, payable_date, amount, status, account_id,
+              bank_name, payable_date, cheque_type, amount, status, account_id,
               source_table, source_id, notes, created_by
             ) VALUES (
               $1, $2, 'OUTGOING', 'DOCTOR', $3, $4,
-              $5, $6::date, $7::numeric(14,2), 'IN_HAND', $8,
-              'doctor_fee_payouts', $9, $10, $11
+              $5, $6::date, $7, $8::numeric(14,2), 'IN_HAND', $9,
+              'doctor_fee_payouts', $10, $11, $12
             )`,
             [
               randomUUID(),
@@ -2136,6 +2140,7 @@ export class BillingService {
               doc.rows[0].display_name,
               body.bankName?.trim() || 'Clinic Bank',
               (body.payableDate ?? today).slice(0, 10),
+              body.chequeType === 'OPEN' ? 'OPEN' : 'CROSSED',
               amount,
               resolvedAccountId,
               id,

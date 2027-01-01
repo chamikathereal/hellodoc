@@ -26,6 +26,7 @@ import { RegisterPage } from '@/pages/register-page';
 import { BillingReportsPage } from '@/pages/billing-reports-page';
 import { BillingSettingsPage } from '@/pages/billing-settings-page';
 import { FinanceBanksPage } from '@/pages/finance-banks-page';
+import { FinanceCashBookPage } from '@/pages/finance-cash-book-page';
 import { FinanceCashDrawerPage } from '@/pages/finance-cash-drawer-page';
 import { FinanceChequesPage } from '@/pages/finance-cheques-page';
 import { FinanceLedgerPage } from '@/pages/finance-ledger-page';
@@ -155,6 +156,7 @@ export default function App() {
                     <Route path="/billing/payments" element={<PaymentsPage />} />
                     <Route path="/billing/reports" element={<BillingReportsPage />} />
                     <Route path="/finance" element={<Navigate to="/finance/cash-drawer" replace />} />
+                    <Route path="/finance/cash-book" element={<FinanceCashBookPage />} />
                     <Route path="/finance/cash-drawer" element={<FinanceCashDrawerPage />} />
                     <Route path="/finance/banks" element={<FinanceBanksPage />} />
                     <Route path="/finance/ledger" element={<FinanceLedgerPage />} />

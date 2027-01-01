@@ -5,10 +5,12 @@ import {
   IsISO8601,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsPositive,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   Min,
 } from 'class-validator';
@@ -44,6 +46,9 @@ export type ChequeDirection = (typeof CHEQUE_DIRECTIONS)[number];
 
 export const CHEQUE_STATUSES = ['IN_HAND', 'DEPOSITED', 'CLEARED', 'BOUNCED'] as const;
 export type ChequeStatus = (typeof CHEQUE_STATUSES)[number];
+
+export const CHEQUE_TYPES = ['OPEN', 'CROSSED'] as const;
+export type ChequeType = (typeof CHEQUE_TYPES)[number];
 
 export class ListAccountsQueryDto {
   @IsOptional()
@@ -103,6 +108,14 @@ export class CreateAccountDto {
   @IsOptional()
   @IsBoolean()
   isDefault?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isMainIncome?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isMainExpense?: boolean;
 }
 
 export class UpdateAccountDto {
@@ -149,6 +162,14 @@ export class UpdateAccountDto {
   @IsOptional()
   @IsBoolean()
   isDefault?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isMainIncome?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isMainExpense?: boolean;
 
   @IsOptional()
   @IsBoolean()
@@ -331,6 +352,11 @@ export class CreateChequeDto {
   @IsISO8601()
   payableDate!: string;
 
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsIn(CHEQUE_TYPES, { message: 'Cheque type must be OPEN or CROSSED' })
+  chequeType?: ChequeType;
+
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive({ message: 'Cheque amount must be greater than 0' })
@@ -398,6 +424,51 @@ export class BounceChequeDto {
   @Transform(emptyToUndefined)
   @IsISO8601()
   bouncedAt?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
+}
+
+export const CASH_BOOK_DENOMINATIONS = [5000, 2000, 1000, 500, 100, 50, 20] as const;
+
+export class CashBookQueryDto {
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Invalid date format' })
+  date?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsUUID('4', { message: 'Invalid cash drawer' })
+  accountId?: string;
+}
+
+export class CloseCashBookDto {
+  @IsUUID('4', { message: 'Invalid cash drawer' })
+  accountId!: string;
+
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Invalid date format' })
+  date!: string;
+
+  @IsObject({ message: 'Invalid cash counts' })
+  denominations!: Record<string, number>;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+}
+
+export class ReopenCashBookDto {
+  @IsUUID('4', { message: 'Invalid cash drawer' })
+  accountId!: string;
+
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Invalid date format' })
+  date!: string;
 
   @IsOptional()
   @Transform(emptyToUndefined)

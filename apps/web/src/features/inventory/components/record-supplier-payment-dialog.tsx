@@ -20,7 +20,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
-import { useFinanceAccounts } from '@/features/finance/finance-api';
+import { useFinanceAccounts, type ChequeType } from '@/features/finance/finance-api';
+import { PaymentConfirmDialog } from '@/features/finance/payment-confirm-dialog';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
 import { SUPPLIER_PAYMENT_METHODS, type SupplierBill, type SupplierPayment } from '../types';
@@ -41,6 +42,7 @@ type PaymentLine = {
   accountId: string;
   bankName: string;
   payableDate: string;
+  chequeType: ChequeType;
 };
 
 type RecordSupplierPaymentDialogProps = {
@@ -76,9 +78,11 @@ export function RecordSupplierPaymentDialog({
       accountId: '',
       bankName: '',
       payableDate: new Date().toISOString().slice(0, 10),
+      chequeType: 'CROSSED',
     },
   ]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -93,6 +97,7 @@ export function RecordSupplierPaymentDialog({
           accountId: '',
           bankName: '',
           payableDate: today,
+          chequeType: 'CROSSED',
         },
       ]);
     } else {
@@ -105,10 +110,12 @@ export function RecordSupplierPaymentDialog({
           accountId: '',
           bankName: '',
           payableDate: today,
+          chequeType: 'CROSSED',
         },
       ]);
     }
     setNotes('');
+    setConfirmOpen(false);
   }, [open, grnTarget]);
 
   const totalSettling = lines.reduce((sum, line) => {
@@ -179,6 +186,7 @@ export function RecordSupplierPaymentDialog({
           accountId: '',
           bankName: '',
           payableDate: new Date().toISOString().slice(0, 10),
+          chequeType: 'CROSSED',
         },
       ];
     });
@@ -202,30 +210,38 @@ export function RecordSupplierPaymentDialog({
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsedLines = lines.map((l) => ({
-      paymentMethod: l.paymentMethod,
-      amount: Number(l.amount),
-      accountId:
-        l.paymentMethod === 'CREDIT_POOL' || !l.accountId ? undefined : l.accountId,
-      referenceNo: l.referenceNo.trim() || undefined,
-      bankName:
-        l.paymentMethod === 'CHEQUE' ? l.bankName.trim() || undefined : undefined,
-      payableDate:
-        l.paymentMethod === 'CHEQUE' ? l.payableDate || undefined : undefined,
-    }));
+  const validateBeforePay = () => {
+    const parsedLines = lines.map((l) => {
+      const selectedAcc = l.accountId
+        ? accountsData?.items.find((a) => a.id === l.accountId)
+        : undefined;
+      return {
+        paymentMethod: l.paymentMethod,
+        amount: Number(l.amount),
+        accountId:
+          l.paymentMethod === 'CREDIT_POOL' || !l.accountId ? undefined : l.accountId,
+        referenceNo: l.referenceNo.trim() || undefined,
+        bankName:
+          l.paymentMethod === 'CHEQUE'
+            ? (selectedAcc?.bankName || selectedAcc?.name || l.bankName.trim() || undefined)
+            : undefined,
+        payableDate:
+          l.paymentMethod === 'CHEQUE' ? l.payableDate || undefined : undefined,
+        chequeType:
+          l.paymentMethod === 'CHEQUE' ? l.chequeType : undefined,
+      };
+    });
 
     if (parsedLines.some((l) => !Number.isFinite(l.amount) || l.amount <= 0)) {
       notify.error('Every payment method amount must be greater than 0');
-      return;
+      return null;
     }
 
     if (grnTarget && totalSettling > Number(grnTarget.outstandingAmount) + 0.01) {
       notify.error(
         `Total settling (LKR ${totalSettling.toFixed(2)}) exceeds remaining balance (LKR ${Number(grnTarget.outstandingAmount).toFixed(2)})`,
       );
-      return;
+      return null;
     }
 
     const creditUsed = parsedLines
@@ -235,6 +251,22 @@ export function RecordSupplierPaymentDialog({
       notify.error(
         `Available Credit used (LKR ${creditUsed.toFixed(2)}) exceeds supplier credit (LKR ${availableCredit.toFixed(2)})`,
       );
+      return null;
+    }
+
+    return parsedLines;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validateBeforePay()) return;
+    setConfirmOpen(true);
+  };
+
+  const handleConfirmPayment = async () => {
+    const parsedLines = validateBeforePay();
+    if (!parsedLines) {
+      setConfirmOpen(false);
       return;
     }
 
@@ -254,6 +286,7 @@ export function RecordSupplierPaymentDialog({
       void queryClient.invalidateQueries({ queryKey: ['supplier-cashbook-outstanding'] });
       void queryClient.invalidateQueries({ queryKey: ['supplier-cashbook-payments'] });
       void queryClient.invalidateQueries({ queryKey: ['inventory-suppliers'] });
+      setConfirmOpen(false);
       onSuccess();
       onOpenChange(false);
     } catch (err) {
@@ -419,16 +452,20 @@ export function RecordSupplierPaymentDialog({
                   {line.paymentMethod === 'CHEQUE' && (
                     <>
                       <div className="col-span-12 space-y-1 sm:col-span-6">
-                        <Label className="text-xs">Cheque Bank Name</Label>
-                        <Input
-                          placeholder="e.g. Commercial Bank"
-                          value={line.bankName}
-                          onChange={(e) => updateLine(index, { bankName: e.target.value })}
-                          className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
-                        />
+                        <Label className="text-xs">Cheque Type</Label>
+                        <select
+                          value={line.chequeType}
+                          onChange={(e) =>
+                            updateLine(index, { chequeType: e.target.value as ChequeType })
+                          }
+                          className="flex h-9 w-full rounded-full border border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
+                        >
+                          <option value="CROSSED">Crossed (A/C payee)</option>
+                          <option value="OPEN">Open (can encash)</option>
+                        </select>
                       </div>
                       <div className="col-span-12 space-y-1 sm:col-span-6">
-                        <Label className="text-xs">Payable Date</Label>
+                        <Label className="text-xs">Cheque Date</Label>
                         <Input
                           type="date"
                           value={line.payableDate}
@@ -436,6 +473,13 @@ export function RecordSupplierPaymentDialog({
                           className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                         />
                       </div>
+                      {line.payableDate > new Date().toISOString().slice(0, 10) ? (
+                        <div className="col-span-12">
+                          <p className="text-[11px] font-medium text-[#2563EB] dark:text-sky-400">
+                            Post-dated cheque · cannot be cleared before {line.payableDate}.
+                          </p>
+                        </div>
+                      ) : null}
                     </>
                   )}
 
@@ -493,6 +537,46 @@ export function RecordSupplierPaymentDialog({
           </DialogFooter>
         </form>
       </DialogContent>
+
+      <PaymentConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Confirm Supplier Payment"
+        description="Please review the supplier payment details before confirming."
+        amount={totalSettling}
+        loading={isSubmitting}
+        confirmLabel="Confirm & Pay"
+        rows={[
+          ...(grnTarget?.supplierName
+            ? [{ label: 'Supplier', value: grnTarget.supplierName }]
+            : []),
+          ...(grnTarget
+            ? [{ label: 'GRN', value: grnTarget.grnNumber }]
+            : selectedGrnId !== 'NONE'
+              ? [
+                  {
+                    label: 'GRN',
+                    value: bills.find((b) => b.id === selectedGrnId)?.grnNumber ?? 'Selected GRN',
+                  },
+                ]
+              : []),
+          {
+            label: 'Method(s)',
+            value: Array.from(new Set(lines.map((l) => l.paymentMethod.replace('_', ' ')))).join(' + '),
+          },
+          ...(lines.length === 1 && lines[0]?.accountId
+            ? [
+                {
+                  label: 'Account',
+                  value:
+                    accountsData?.items.find((a) => a.id === lines[0].accountId)?.name ??
+                    'Selected Account',
+                },
+              ]
+            : []),
+        ]}
+        onConfirm={handleConfirmPayment}
+      />
     </Dialog>
   );
 }

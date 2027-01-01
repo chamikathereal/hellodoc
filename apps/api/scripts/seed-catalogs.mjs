@@ -269,6 +269,21 @@ const examinationFindings = [
   { name: 'Neck supple, no meningeal signs', category: 'Neurology' },
 ];
 
+const banks = [
+  { name: 'Cargills Bank PLC', logoUrl: '/banks/cargills-bank-logo.webp' },
+  { name: 'Bank of Ceylon', logoUrl: '/banks/bank-of-ceylon-logo.png' },
+  { name: "People's Bank", logoUrl: '/banks/peoples-bank-logo.jpeg' },
+  { name: 'Hatton National Bank PLC', logoUrl: '/banks/hatton-national-bank-logo.png' },
+  { name: 'Pan Asia Banking Corporation PLC', logoUrl: '/banks/pan-asia-bank-logo.jpeg' },
+  { name: 'Sampath Bank PLC', logoUrl: '/banks/sampath-bank-logo.png' },
+  { name: 'Seylan Bank PLC', logoUrl: '/banks/seylan-bank-logo.jpg' },
+  { name: 'Nations Trust Bank PLC', logoUrl: '/banks/nations-trust-bank-logo.jpg' },
+  { name: 'HSBC', logoUrl: '/banks/hsbc-bank-logo.jpg' },
+  { name: 'National Development Bank PLC', logoUrl: '/banks/national-development-bank-plc-logo.jpg' },
+  { name: 'Union Bank of Colombo PLC', logoUrl: '/banks/union-bank-of-colombo-logo.jpg' },
+  { name: 'Commercial Bank of Ceylon PLC', logoUrl: '/banks/commercial-bank-logo.jpeg' },
+];
+
 function norm(name) {
   return name.trim().replace(/\s+/g, ' ').toLowerCase();
 }
@@ -334,8 +349,21 @@ try {
       [randomUUID(), item.name, norm(item.name), item.category ?? null],
     );
   }
+  for (const bank of banks) {
+    await client.query(
+      `INSERT INTO platform."Bank"
+        (id, name, "nameNormalized", "logoUrl", active, "createdAt", "updatedAt")
+       VALUES ($1,$2,$3,$4,true,NOW(),NOW())
+       ON CONFLICT ("nameNormalized") DO UPDATE SET
+         name = EXCLUDED.name,
+         "logoUrl" = EXCLUDED."logoUrl",
+         active = true,
+         "updatedAt" = NOW()`,
+      [randomUUID(), bank.name, norm(bank.name), bank.logoUrl],
+    );
+  }
   console.log(
-    `Seeded ${specializations.length} specializations, ${qualifications.length} qualifications, ${medicalConditions.length} medical conditions, ${chiefComplaints.length} chief complaints, and ${examinationFindings.length} examination findings`,
+    `Seeded ${specializations.length} specializations, ${qualifications.length} qualifications, ${medicalConditions.length} medical conditions, ${chiefComplaints.length} chief complaints, ${examinationFindings.length} examination findings, and ${banks.length} banks`,
   );
 } finally {
   client.release();

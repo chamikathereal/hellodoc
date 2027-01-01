@@ -22,6 +22,7 @@ import {
 const MONEY = /^\d+(\.\d{1,2})?$/;
 const PREFIX = /^[A-Z0-9]{2,8}$/;
 const METHODS = ['CASH', 'CARD_EXTERNAL', 'BANK_TRANSFER'] as const;
+const CARD_TYPES = ['VISA', 'MASTER', 'AMEX', 'OTHER'] as const;
 
 export class InviteCashierDto {
   @IsString()
@@ -294,6 +295,10 @@ export class CheckoutPaymentLineDto {
   method!: (typeof METHODS)[number];
 
   @IsOptional()
+  @IsIn(CARD_TYPES)
+  cardType?: (typeof CARD_TYPES)[number];
+
+  @IsOptional()
   @IsUUID()
   accountId?: string;
 
@@ -307,6 +312,10 @@ export class CheckoutInvoiceDto extends CreateInvoiceDto {
   @IsOptional()
   @IsIn(METHODS)
   method?: (typeof METHODS)[number];
+
+  @IsOptional()
+  @IsIn(CARD_TYPES)
+  cardType?: (typeof CARD_TYPES)[number];
 
   @IsOptional()
   @IsUUID()
@@ -347,6 +356,10 @@ export class RecordPaymentDto {
   method!: (typeof METHODS)[number];
 
   @IsOptional()
+  @IsIn(CARD_TYPES)
+  cardType?: (typeof CARD_TYPES)[number];
+
+  @IsOptional()
   @IsUUID()
   accountId?: string;
 
@@ -368,6 +381,10 @@ export class RefundDto {
 
   @IsIn(METHODS)
   method!: (typeof METHODS)[number];
+
+  @IsOptional()
+  @IsIn(CARD_TYPES)
+  cardType?: (typeof CARD_TYPES)[number];
 
   @IsOptional()
   @IsUUID()
@@ -501,4 +518,9 @@ export class MarkDoctorFeePaidDto {
   @IsString()
   @MaxLength(64)
   payableDate?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  chequeType?: 'OPEN' | 'CROSSED';
 }

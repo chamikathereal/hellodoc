@@ -14,7 +14,9 @@ import type { AuthenticatedSession } from '../auth/session.service.js';
 import { ClinicContextService } from '../clinic-context/clinic-context.service.js';
 import {
   BounceChequeDto,
+  CashBookQueryDto,
   ClearChequeDto,
+  CloseCashBookDto,
   CreateAccountDto,
   CreateAdjustmentDto,
   CreateChequeDto,
@@ -25,8 +27,10 @@ import {
   LedgerQueryDto,
   ListAccountsQueryDto,
   ListChequesQueryDto,
+  ReopenCashBookDto,
   UpdateAccountDto,
 } from './dto/finance.dto.js';
+import { FinanceCashBookService } from './finance-cash-book.service.js';
 import { FinanceLedgerService } from './finance-ledger.service.js';
 import { FinanceService } from './finance.service.js';
 
@@ -35,6 +39,7 @@ export class FinanceController {
   constructor(
     private readonly finance: FinanceService,
     private readonly ledger: FinanceLedgerService,
+    private readonly cashBook: FinanceCashBookService,
     private readonly clinicContext: ClinicContextService,
   ) {}
 
@@ -197,5 +202,47 @@ export class FinanceController {
   async getOutstanding(@CurrentSession() session: AuthenticatedSession) {
     const ctx = await this.clinicContext.resolveFinance(session);
     return this.finance.getOutstanding(ctx);
+  }
+
+  // Daily Cash Book
+  @Roles('clinic_manager', 'clinic_cashier')
+  @Get('cash-book')
+  @Header('Cache-Control', 'no-store')
+  async getDailyCashBook(
+    @CurrentSession() session: AuthenticatedSession,
+    @Query() query: CashBookQueryDto,
+  ) {
+    const ctx = await this.clinicContext.resolveFinance(session);
+    return this.cashBook.getDailyCashBook(ctx, query);
+  }
+
+  @Roles('clinic_manager', 'clinic_cashier')
+  @Post('cash-book/draft')
+  async saveCashBookDraft(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: CloseCashBookDto,
+  ) {
+    const ctx = await this.clinicContext.resolveFinance(session);
+    return this.cashBook.saveDraft(ctx, dto);
+  }
+
+  @Roles('clinic_manager', 'clinic_cashier')
+  @Post('cash-book/close')
+  async closeCashBook(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: CloseCashBookDto,
+  ) {
+    const ctx = await this.clinicContext.resolveFinance(session);
+    return this.cashBook.closeCashBook(ctx, dto);
+  }
+
+  @Roles('clinic_manager')
+  @Post('cash-book/reopen')
+  async reopenCashBook(
+    @CurrentSession() session: AuthenticatedSession,
+    @Body() dto: ReopenCashBookDto,
+  ) {
+    const ctx = await this.clinicContext.resolve(session);
+    return this.cashBook.reopenCashBook(ctx, dto);
   }
 }

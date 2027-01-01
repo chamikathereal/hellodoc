@@ -5,12 +5,16 @@ import { Label } from '@/components/ui/label';
 import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
 
 export type CheckoutPaymentMethod = 'CASH' | 'CARD_EXTERNAL' | 'BANK_TRANSFER';
+export type CardType = 'VISA' | 'MASTER' | 'AMEX';
+
+export const CARD_TYPE_OPTIONS: CardType[] = ['VISA', 'MASTER', 'AMEX'];
 
 export type SplitPaymentLine = {
   id: string;
   method: CheckoutPaymentMethod;
   amount: string;
   accountId: string;
+  cardType?: CardType;
 };
 
 const METHOD_META: Record<
@@ -36,6 +40,7 @@ export function createSplitLine(
     method,
     amount,
     accountId: '',
+    cardType: method === 'CARD_EXTERNAL' ? 'VISA' : undefined,
   };
 }
 
@@ -65,6 +70,8 @@ type Props = {
   allowedMethods?: CheckoutPaymentMethod[];
   paymentMethod: CheckoutPaymentMethod;
   onPaymentMethodChange: (method: CheckoutPaymentMethod) => void;
+  cardType?: CardType;
+  onCardTypeChange?: (cardType: CardType) => void;
   accountId: string;
   onAccountIdChange: (id: string) => void;
   tenderedCash: string;
@@ -82,6 +89,8 @@ export function CheckoutPaymentPanel({
   allowedMethods = ['CASH', 'CARD_EXTERNAL', 'BANK_TRANSFER'],
   paymentMethod,
   onPaymentMethodChange,
+  cardType = 'VISA',
+  onCardTypeChange,
   accountId,
   onAccountIdChange,
   tenderedCash,
@@ -274,21 +283,51 @@ export function CheckoutPaymentPanel({
             </div>
           ) : (
             <div
-              className={`space-y-1 border px-3 py-2 ${
+              className={`space-y-2 border px-3 py-2 ${
                 glass
                   ? 'rounded-2xl border-white/75 bg-white/50 px-3.5 py-2.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]'
                   : 'rounded-xl border-border bg-muted/20'
               }`}
             >
-              <Label className="text-[11px] text-muted-foreground">
-                Bank Account
-              </Label>
-              <FinanceAccountSelect
-                method={paymentMethod}
-                value={accountId}
-                onChange={onAccountIdChange}
-                className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs"
-              />
+              {paymentMethod === 'CARD_EXTERNAL' && onCardTypeChange ? (
+                <div className="space-y-1">
+                  <Label className="text-[11px] text-muted-foreground">Card Type</Label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {CARD_TYPE_OPTIONS.map((ct) => {
+                      const active = cardType === ct;
+                      return (
+                        <button
+                          key={ct}
+                          type="button"
+                          onClick={() => onCardTypeChange(ct)}
+                          className={`h-7 cursor-pointer border text-[11px] font-semibold transition-all ${
+                            glass
+                              ? active
+                                ? 'rounded-full border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] shadow-2xs'
+                                : 'rounded-full border-white/80 bg-white/70 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
+                              : active
+                                ? 'rounded-md border-primary bg-primary text-primary-foreground'
+                                : 'rounded-md border-border bg-background text-muted-foreground hover:bg-muted/50'
+                          }`}
+                        >
+                          {ct}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+              <div className="space-y-1">
+                <Label className="text-[11px] text-muted-foreground">
+                  Bank Account
+                </Label>
+                <FinanceAccountSelect
+                  method={paymentMethod}
+                  value={accountId}
+                  onChange={onAccountIdChange}
+                  className="h-8 w-full rounded-md border border-input bg-background px-2.5 text-xs"
+                />
+              </div>
             </div>
           )}
         </>
@@ -313,12 +352,14 @@ export function CheckoutPaymentPanel({
                 <div className="flex items-center gap-1.5">
                   <select
                     value={line.method}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const nextMethod = e.target.value as CheckoutPaymentMethod;
                       updateLine(line.id, {
-                        method: e.target.value as CheckoutPaymentMethod,
+                        method: nextMethod,
                         accountId: '',
-                      })
-                    }
+                        cardType: nextMethod === 'CARD_EXTERNAL' ? line.cardType ?? 'VISA' : undefined,
+                      });
+                    }}
                     className={`h-8 flex-1 border px-3 text-xs ${
                       glass
                         ? 'rounded-full border-white/80 bg-white/85 shadow-2xs dark:border-white/15 dark:bg-white/[0.08]'
@@ -358,6 +399,31 @@ export function CheckoutPaymentPanel({
                     </button>
                   ) : null}
                 </div>
+                {line.method === 'CARD_EXTERNAL' ? (
+                  <div className="grid grid-cols-3 gap-1">
+                    {CARD_TYPE_OPTIONS.map((ct) => {
+                      const active = (line.cardType ?? 'VISA') === ct;
+                      return (
+                        <button
+                          key={ct}
+                          type="button"
+                          onClick={() => updateLine(line.id, { cardType: ct })}
+                          className={`h-6 cursor-pointer border text-[10px] font-semibold transition-all ${
+                            glass
+                              ? active
+                                ? 'rounded-full border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)]'
+                                : 'rounded-full border-white/80 bg-white/70 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
+                              : active
+                                ? 'rounded-md border-primary bg-primary text-primary-foreground'
+                                : 'rounded-md border-border bg-background text-muted-foreground hover:bg-muted/50'
+                          }`}
+                        >
+                          {ct}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 <FinanceAccountSelect
                   method={line.method}
                   value={line.accountId}

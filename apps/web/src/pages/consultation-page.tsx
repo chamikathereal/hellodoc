@@ -448,37 +448,42 @@ export function ConsultationPage() {
     return s.name.toLowerCase().includes(q) || s.serviceCode.toLowerCase().includes(q);
   });
 
+  const persistLabRequests = async () => {
+    if (!id) return;
+    const res = await api<{
+      items: Array<{
+        labServiceId: string;
+        serviceCode: string;
+        name: string;
+        sellingPrice: string;
+        notes: string | null;
+      }>;
+    }>(`/clinic/lab/encounters/${id}/requests`, {
+      method: 'PUT',
+      toast: false,
+      json: {
+        requests: labRequests.map((r) => ({
+          labServiceId: r.labServiceId,
+          ...(r.notes.trim() ? { notes: r.notes.trim() } : {}),
+        })),
+      },
+    });
+    setLabRequests(
+      (res.items ?? []).map((r) => ({
+        labServiceId: r.labServiceId,
+        serviceCode: r.serviceCode,
+        name: r.name,
+        sellingPrice: r.sellingPrice,
+        notes: r.notes ?? '',
+      })),
+    );
+  };
+
   const saveLabRequests = async () => {
     if (!id) return;
     setSavingLabRequests(true);
     try {
-      const res = await api<{
-        items: Array<{
-          labServiceId: string;
-          serviceCode: string;
-          name: string;
-          sellingPrice: string;
-          notes: string | null;
-        }>;
-      }>(`/clinic/lab/encounters/${id}/requests`, {
-        method: 'PUT',
-        toast: false,
-        json: {
-          requests: labRequests.map((r) => ({
-            labServiceId: r.labServiceId,
-            ...(r.notes.trim() ? { notes: r.notes.trim() } : {}),
-          })),
-        },
-      });
-      setLabRequests(
-        (res.items ?? []).map((r) => ({
-          labServiceId: r.labServiceId,
-          serviceCode: r.serviceCode,
-          name: r.name,
-          sellingPrice: r.sellingPrice,
-          notes: r.notes ?? '',
-        })),
-      );
+      await persistLabRequests();
       notify.success('Lab test orders saved');
     } catch (err) {
       notify.error(err instanceof ApiError ? err.message : 'Failed to save lab orders');
@@ -526,6 +531,8 @@ export function ConsultationPage() {
 
   const persistEncounterSign = async (): Promise<Encounter> => {
     const saved = await persistEncounterDraft();
+    // Save any pending lab test orders BEFORE signing so the encounter isn't locked prematurely.
+    await persistLabRequests();
     return api<Encounter>(`/clinic/encounters/${encounter.id}/sign`, {
       method: 'POST',
       json: { version: saved.version },
@@ -549,13 +556,39 @@ export function ConsultationPage() {
   };
 
   const signEncounter = async () => {
+    const hasPendingMedicines = !rxLocked && medicines.some((row) => row.medicineName.trim() !== '');
+    if (hasPendingMedicines) {
+      const validationError = validateMedicines(medicines);
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+    }
     setBusy(true);
     setError(null);
     try {
       const signed = await persistEncounterSign();
       const refreshed = await api<Encounter>(`/clinic/encounters/${encounter.id}`);
       setEncounter({ ...signed, vitals: refreshed.vitals, allergies: refreshed.allergies });
-      setMessage('Consultation signed');
+      if (hasPendingMedicines) {
+        const drafted = await persistPrescriptionDraft();
+        const signedRx = await api<Prescription>(`/clinic/prescriptions/${drafted.id}/sign`, {
+          method: 'POST',
+          json: { version: drafted.version },
+        });
+        setPrescription(signedRx);
+        setMessage(
+          labRequests.length > 0
+            ? 'Consultation, lab orders, and prescription signed. The cashier can now bill this visit from POS.'
+            : 'Consultation and prescription signed. The cashier can now bill this visit from POS.',
+        );
+      } else {
+        setMessage(
+          labRequests.length > 0
+            ? 'Consultation and lab orders signed. The cashier can now bill this visit from POS.'
+            : 'Consultation signed',
+        );
+      }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Sign failed');
       await load();
@@ -753,7 +786,9 @@ export function ConsultationPage() {
       setPrescription(signed);
       setMessage(
         wasUnsigned
-          ? 'Consultation and prescription signed. The cashier can now bill this visit from POS.'
+          ? labRequests.length > 0
+            ? 'Consultation, lab orders, and prescription signed. The cashier can now bill this visit from POS.'
+            : 'Consultation and prescription signed. The cashier can now bill this visit from POS.'
           : 'Prescription signed. The cashier can now bill this visit from POS.',
       );
     } catch (err) {
@@ -1622,7 +1657,9 @@ export function ConsultationPage() {
                   </div>
                   <div>
                     <CardTitle>Lab Test Orders</CardTitle>
-                    <CardDescription>Sent to Billing / POS when saved.</CardDescription>
+                    <CardDescription>
+                      Sent to Billing / POS when saved. You can also add lab orders after signing.
+                    </CardDescription>
                   </div>
                 </div>
                 <Badge tone={labRequests.length > 0 ? 'info' : 'pending'}>
@@ -1747,7 +1784,7 @@ export function ConsultationPage() {
                 <Button
                   type="button"
                   onClick={() => void saveLabRequests()}
-                  disabled={savingLabRequests}
+                  disabled={savingLabRequests || busy}
                   className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 >
                   {savingLabRequests ? 'Saving...' : 'Save Lab Orders'}

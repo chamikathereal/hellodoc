@@ -15,6 +15,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
@@ -28,6 +36,8 @@ import {
   type FinanceAccount,
   type FinanceAccountType,
 } from './finance-api';
+import { BankAccountDialog } from './bank-account-dialog';
+import { BankLogo } from './bank-select';
 
 type FormState = {
   id: string | null;
@@ -64,6 +74,8 @@ export function BankAccountsCard() {
   const invalidate = useInvalidateFinanceAccounts();
 
   const [open, setOpen] = useState(false);
+  const [bankDialogOpen, setBankDialogOpen] = useState(false);
+  const [editingBank, setEditingBank] = useState<FinanceAccount | null>(null);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -71,11 +83,21 @@ export function BankAccountsCard() {
   const accounts = data?.items ?? [];
 
   function openCreate(type: FinanceAccountType = 'BANK') {
+    if (type === 'BANK') {
+      setEditingBank(null);
+      setBankDialogOpen(true);
+      return;
+    }
     setForm({ ...EMPTY_FORM, accountType: type, openingBalanceDate: todayStr() });
     setOpen(true);
   }
 
   function openEdit(acc: FinanceAccount) {
+    if (acc.accountType === 'BANK') {
+      setEditingBank(acc);
+      setBankDialogOpen(true);
+      return;
+    }
     setForm({
       id: acc.id,
       accountType: acc.accountType,
@@ -201,93 +223,157 @@ export function BankAccountsCard() {
               No accounts configured yet.
             </p>
           ) : (
-            <div className="divide-y divide-white/50 dark:divide-white/10">
-              {accounts.map((acc) => (
-                <div
-                  key={acc.id}
-                  className={cn(
-                    'flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 transition-colors hover:bg-white/50 dark:hover:bg-white/[0.04]',
-                    !acc.active && 'bg-muted/30 opacity-65',
-                  )}
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-                      {acc.accountType === 'BANK' ? (
-                        <Building2 className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
-                      ) : (
-                        <Wallet className="size-4 text-emerald-600 dark:text-emerald-400" />
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-white/50 hover:bg-transparent dark:border-white/10">
+                    <TableHead className="pl-6 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Bank / Type
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Account Name
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Branch
+                    </TableHead>
+                    <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Account Number &amp; Usage
+                    </TableHead>
+                    <TableHead className="text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Balance
+                    </TableHead>
+                    <TableHead className="pr-6 text-right text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {accounts.map((acc) => (
+                    <TableRow
+                      key={acc.id}
+                      className={cn(
+                        'border-white/50 transition-colors hover:bg-white/50 dark:border-white/10 dark:hover:bg-white/[0.04]',
+                        !acc.active && 'bg-muted/30 opacity-65',
                       )}
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-foreground">{acc.name}</span>
-                        <Badge tone="suspended" className="rounded-full px-2 py-0 text-[10px] font-semibold">
-                          {acc.accountType}
-                        </Badge>
-                        {acc.isDefault ? (
-                          <Badge tone="active" className="gap-1 rounded-full px-2 py-0 text-[10px] font-semibold">
-                            <Star className="size-2.5 fill-current" />
-                            Default
-                          </Badge>
-                        ) : acc.active ? (
-                          <button
+                    >
+                      <TableCell className="pl-6 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className={cn(GLASS_ICON_CIRCLE, 'size-9 shrink-0 overflow-hidden')}>
+                            {acc.accountType === 'BANK' ? (
+                              <BankLogo
+                                bankName={acc.bankName}
+                                className="size-6 rounded-md p-0.5 ring-0"
+                                iconClassName="size-4 text-[var(--doctor-accent-text,#2563EB)]"
+                              />
+                            ) : (
+                              <Wallet className="size-4 text-emerald-600 dark:text-emerald-400" />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">
+                              {acc.accountType === 'BANK'
+                                ? acc.bankName || 'Bank Account'
+                                : 'Cash Drawer'}
+                            </p>
+                            <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                              {acc.accountType}
+                              {!acc.active ? ' · Inactive' : ''}
+                            </p>
+                          </div>
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="py-3.5 text-sm font-medium text-foreground">
+                        {acc.name}
+                      </TableCell>
+
+                      <TableCell className="py-3.5 text-sm text-muted-foreground">
+                        {acc.accountType === 'BANK' ? acc.branchName || '—' : '—'}
+                      </TableCell>
+
+                      <TableCell className="py-3.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {acc.accountType === 'BANK' ? (
+                            <>
+                              <span className="text-sm font-semibold tabular-nums text-foreground">
+                                {acc.accountNumber || '—'}
+                              </span>
+                              {acc.isMainIncome ? (
+                                <span className="inline-flex items-center rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                                  Main Income
+                                </span>
+                              ) : null}
+                              {acc.isMainExpense ? (
+                                <span className="inline-flex items-center rounded-md bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                                  Main Expense
+                                </span>
+                              ) : null}
+                              {!acc.isMainIncome && !acc.isMainExpense ? (
+                                <span className="text-[11px] text-muted-foreground">—</span>
+                              ) : null}
+                            </>
+                          ) : (
+                            <>
+                              <span className="text-xs text-muted-foreground">Physical drawer</span>
+                              {acc.isDefault ? (
+                                <Badge tone="active" className="gap-1 rounded-full px-2 py-0 text-[10px] font-semibold">
+                                  <Star className="size-2.5 fill-current" />
+                                  Default
+                                </Badge>
+                              ) : acc.active ? (
+                                <button
+                                  type="button"
+                                  disabled={busyId === acc.id}
+                                  onClick={() => void toggleDefault(acc)}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2 py-0 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-[var(--doctor-accent,#2563EB)]/30 hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)] disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06]"
+                                >
+                                  <Star className="size-2.5" />
+                                  Set default
+                                </button>
+                              ) : null}
+                            </>
+                          )}
+                        </div>
+                        {acc.accountType === 'BANK' && acc.odLimit > 0 ? (
+                          <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                            OD Limit: {formatLkr(acc.odLimit)}
+                          </p>
+                        ) : null}
+                      </TableCell>
+
+                      <TableCell className="py-3.5 text-right">
+                        <p className="text-sm font-semibold tabular-nums text-foreground">
+                          {formatLkr(acc.currentBalance)}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground tabular-nums">
+                          Opening: {formatLkr(acc.openingBalance)}
+                        </p>
+                      </TableCell>
+
+                      <TableCell className="pr-6 py-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <Button
                             type="button"
-                            disabled={busyId === acc.id}
-                            onClick={() => void toggleDefault(acc)}
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/80 bg-white/75 px-2 py-0 text-[10px] font-semibold text-muted-foreground transition-colors hover:border-[var(--doctor-accent,#2563EB)]/30 hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] hover:text-[var(--doctor-accent-text,#2563EB)] disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06]"
+                            variant="outline"
+                            size="icon"
+                            className="size-8 cursor-pointer rounded-full border-white/80 bg-white/70 backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
+                            onClick={() => openEdit(acc)}
+                            title="Edit account"
                           >
-                            <Star className="size-2.5" />
-                            Set default
-                          </button>
-                        ) : null}
-                        {!acc.active ? (
-                          <Badge tone="suspended" className="rounded-full px-2 py-0 text-[10px]">
-                            Inactive
-                          </Badge>
-                        ) : null}
-                      </div>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {acc.accountType === 'BANK'
-                          ? [acc.bankName, acc.branchName, acc.accountNumber]
-                              .filter(Boolean)
-                              .join(' · ') || 'Bank account'
-                          : 'Physical cash drawer'}
-                        {acc.accountType === 'BANK' && acc.odLimit > 0
-                          ? ` · OD: ${formatLkr(acc.odLimit)}`
-                          : ''}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
-                      <p className="text-sm font-semibold tabular-nums text-foreground">
-                        {formatLkr(acc.currentBalance)}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground tabular-nums">
-                        Opening: {formatLkr(acc.openingBalance)}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="size-8 cursor-pointer rounded-full border-white/80 bg-white/70 backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
-                        onClick={() => openEdit(acc)}
-                        title="Edit account"
-                      >
-                        <Pencil className="size-3.5" />
-                      </Button>
-                      <Switch
-                        checked={acc.active}
-                        disabled={busyId === acc.id}
-                        onCheckedChange={() => void toggleActive(acc)}
-                        aria-label={`Toggle ${acc.name} active`}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Switch
+                            checked={acc.active}
+                            disabled={busyId === acc.id}
+                            onCheckedChange={() => void toggleActive(acc)}
+                            aria-label={`Toggle ${acc.name} active`}
+                          />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>
@@ -442,6 +528,15 @@ export function BankAccountsCard() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <BankAccountDialog
+        open={bankDialogOpen}
+        onOpenChange={setBankDialogOpen}
+        account={editingBank}
+        onSaved={async () => {
+          await invalidate();
+        }}
+      />
     </>
   );
 }

@@ -30,6 +30,11 @@ export class CreateCatalogItemDto {
   @IsString()
   @MaxLength(60)
   category?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  logoUrl?: string;
 }
 
 export class UpdateCatalogItemDto {
@@ -48,6 +53,11 @@ export class UpdateCatalogItemDto {
   @IsString()
   @MaxLength(60)
   category?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  logoUrl?: string;
 
   @IsOptional()
   @IsBoolean()

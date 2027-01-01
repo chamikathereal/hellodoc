@@ -26,6 +26,8 @@ export type FinanceAccount = {
   openingBalance: number;
   openingBalanceDate: string;
   isDefault: boolean;
+  isMainIncome: boolean;
+  isMainExpense: boolean;
   active: boolean;
   currentBalance: number;
   availableBalance: number;
@@ -44,6 +46,8 @@ export type CreateFinanceAccountInput = {
   openingBalance?: number;
   openingBalanceDate?: string;
   isDefault?: boolean;
+  isMainIncome?: boolean;
+  isMainExpense?: boolean;
 };
 
 export type UpdateFinanceAccountInput = Partial<
@@ -117,6 +121,7 @@ export type LatestReconciliationResponse = {
 
 export type ChequeDirection = 'INCOMING' | 'OUTGOING';
 export type ChequeStatus = 'IN_HAND' | 'DEPOSITED' | 'CLEARED' | 'BOUNCED';
+export type ChequeType = 'OPEN' | 'CROSSED';
 
 export type ChequeItem = {
   id: string;
@@ -127,6 +132,7 @@ export type ChequeItem = {
   partyName: string;
   bankName: string;
   payableDate: string;
+  chequeType: ChequeType;
   amount: number;
   status: ChequeStatus;
   accountId: string | null;
@@ -347,6 +353,7 @@ export function createCheque(input: {
   partyName: string;
   bankName: string;
   payableDate: string;
+  chequeType?: ChequeType;
   amount: number;
   accountId?: string;
   notes?: string;
@@ -420,6 +427,26 @@ export function useCheques(params?: {
   });
 }
 
+export type CatalogBank = {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+};
+
+export const CLINIC_BANKS_QUERY_KEY = ['clinic-catalog', 'banks'] as const;
+
+export function listClinicBanks() {
+  return api<CatalogBank[]>('/clinic/catalog/banks');
+}
+
+export function useClinicBanks() {
+  return useQuery({
+    queryKey: CLINIC_BANKS_QUERY_KEY,
+    queryFn: listClinicBanks,
+    staleTime: 5 * 60_000,
+  });
+}
+
 export function useOutstanding() {
   return useQuery({
     queryKey: FINANCE_OUTSTANDING_QUERY_KEY,
@@ -442,20 +469,32 @@ export function useInvalidateAllFinance() {
       queryClient.invalidateQueries({ queryKey: FINANCE_CHEQUES_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: FINANCE_OUTSTANDING_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: FINANCE_RECON_QUERY_KEY }),
+      queryClient.invalidateQueries({ queryKey: FINANCE_CASH_BOOK_QUERY_KEY }),
     ]);
 }
 
 export function defaultAccountIdForMethod(
   accounts: FinanceAccount[] | undefined,
   method: string,
+  flow?: 'IN' | 'OUT',
 ): string {
   if (!accounts || accounts.length === 0) return '';
   const active = accounts.filter((a) => a.active);
   const preferredType: FinanceAccountType =
     method.trim().toUpperCase() === 'CASH' ? 'CASH' : 'BANK';
+  const typed = active.filter((a) => a.accountType === preferredType);
+  const flowMatches =
+    flow === 'IN'
+      ? typed.filter((a) => a.isMainIncome)
+      : flow === 'OUT'
+        ? typed.filter((a) => a.isMainExpense)
+        : [];
+
   const match =
-    active.find((a) => a.accountType === preferredType && a.isDefault) ??
-    active.find((a) => a.accountType === preferredType) ??
+    flowMatches.find((a) => a.isDefault) ??
+    flowMatches[0] ??
+    typed.find((a) => a.isDefault) ??
+    typed[0] ??
     active.find((a) => a.isDefault) ??
     active[0];
   return match?.id ?? '';
@@ -513,3 +552,263 @@ export const TX_CATEGORY_LABELS: Record<FinanceTxCategory, string> = {
   ADJUSTMENT: 'Adjustment',
   REVERSAL: 'Reversal',
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Daily Cash Book
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const CASH_BOOK_DENOMINATIONS = [5000, 2000, 1000, 500, 100, 50, 20] as const;
+
+export const FINANCE_CASH_BOOK_QUERY_KEY = ['finance', 'cash-book'] as const;
+
+export type CashBookBill = {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  invoiceType: string | null;
+  receiptNumber: string;
+  patientRef: string;
+  patientName: string;
+  amount: number;
+  receivedAt: string;
+};
+
+export type CashBookCardOrBankBill = CashBookBill & {
+  cardType?: 'VISA' | 'MASTER' | 'AMEX' | 'OTHER' | null;
+  bankName: string | null;
+  accountName: string | null;
+  accountNumber: string | null;
+  externalReference: string | null;
+};
+
+export type CashBookChequeBill = {
+  id: string;
+  chequeNumber: string;
+  partyName: string;
+  bankName: string;
+  payableDate: string;
+  chequeType: string;
+  amount: number;
+  status: 'IN_HAND' | 'DEPOSITED' | 'CLEARED' | 'BOUNCED';
+  accountName: string | null;
+  accountType: 'CASH' | 'BANK' | null;
+};
+
+export type CashBookSettledPreviousBill = {
+  id: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  receiptNumber: string;
+  patientRef: string;
+  patientName: string;
+  method: 'CASH' | 'CARD_EXTERNAL' | 'BANK_TRANSFER';
+  bankName: string | null;
+  accountName: string | null;
+  externalReference: string | null;
+  amount: number;
+  receivedAt: string;
+};
+
+export type CashBookCreditBill = {
+  id: string;
+  invoiceNumber: string;
+  invoiceType: string | null;
+  patientRef: string;
+  patientName: string;
+  invoiceTotal: number;
+  paidAmount: number;
+  creditNoteAmount: number;
+  balanceDue: number;
+  issuedAt: string;
+};
+
+export type CashBookOutflowItem = {
+  id: string;
+  referenceNo: string;
+  txCategory: FinanceTxCategory;
+  partyName: string | null;
+  description: string;
+  externalReference: string | null;
+  amount: number;
+  txDate: string;
+};
+
+export type CashBookReconciliationRow = {
+  cash: number;
+  card: number;
+  bankTransfer: number;
+  cheque: number;
+  credit: number;
+  total: number;
+};
+
+export type CashBookBankOutflowItem = CashBookOutflowItem & {
+  accountId: string;
+  accountName: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+};
+
+export type DailyCashBookResponse = {
+  timezone: string;
+  date: string;
+  account: {
+    id: string;
+    name: string;
+    isDefault: boolean;
+  };
+  status: 'OPEN' | 'CLOSED';
+  closing: {
+    id: string;
+    status: 'OPEN' | 'CLOSED';
+    openingFloat: number;
+    expectedCash: number;
+    physicalClosingBalance: number;
+    variance: number;
+    denominations: Record<string, number>;
+    notes: string | null;
+    closedBy: string | null;
+    closedAt: string | null;
+    reopenedBy: string | null;
+    reopenedAt: string | null;
+    reopenReason: string | null;
+  } | null;
+  summary: {
+    cashInDrawer: number;
+    expectedCashInDrawer: number;
+    openingFloat: number;
+    cashOutflows: number;
+    ledgerCredits: number;
+    netReceived: number;
+  };
+  salesSummary: {
+    cash: number;
+    card: number;
+    visa?: number;
+    master?: number;
+    amex?: number;
+    otherCard?: number;
+    bankTransfer: number;
+    cheque: number;
+    credit: number;
+    bankCardTotal: number;
+    totalSale: number;
+  };
+  cashBills: CashBookBill[];
+  cardBills: CashBookCardOrBankBill[];
+  bankBills: CashBookCardOrBankBill[];
+  chequeBills: CashBookChequeBill[];
+  chequeSummary: {
+    received: number;
+    clearedAsCash: number;
+    clearedToBank: number;
+    pendingClearance: number;
+  };
+  settledPreviousBills: CashBookSettledPreviousBill[];
+  settledPreviousTotal: number;
+  newCreditBills: CashBookCreditBill[];
+  newCreditTotal: number;
+  cashOutflows: CashBookOutflowItem[];
+  cashOutflowsTotal: number;
+  bankOutflows?: CashBookBankOutflowItem[];
+  bankOutflowsTotal?: number;
+  outgoingCheques?: CashBookChequeBill[];
+  outgoingChequeSummary?: {
+    issued: number;
+    cleared: number;
+    pendingClearance: number;
+    bounced: number;
+  };
+  reconciliation: {
+    rows: {
+      openingBalance: CashBookReconciliationRow;
+      salesRevenue: CashBookReconciliationRow;
+      oldCreditCollected: CashBookReconciliationRow;
+      cashOutflows: CashBookReconciliationRow;
+      netTotal: CashBookReconciliationRow;
+    };
+    expectedCashInTill: number;
+    physicalClosingBalance: number | null;
+    variance: number | null;
+  };
+};
+
+export function useDailyCashBook(date: string, accountId?: string, enabled = true) {
+  return useQuery({
+    queryKey: [...FINANCE_CASH_BOOK_QUERY_KEY, date, accountId ?? 'default'],
+    enabled: Boolean(date) && enabled,
+    queryFn: () => {
+      const qs = new URLSearchParams({ date });
+      if (accountId) qs.set('accountId', accountId);
+      return api<DailyCashBookResponse>(`/clinic/finance/cash-book?${qs.toString()}`);
+    },
+  });
+}
+
+export async function saveCashBookDraft(input: {
+  accountId: string;
+  date: string;
+  denominations: Record<string, number>;
+  notes?: string;
+}) {
+  return api<{
+    id: string;
+    accountId: string;
+    bookDate: string;
+    status: 'OPEN' | 'CLOSED';
+    openingFloat: number;
+    expectedCash: number;
+    physicalClosingBalance: number;
+    variance: number;
+    denominations: Record<string, number>;
+    notes: string | null;
+  }>('/clinic/finance/cash-book/draft', {
+    method: 'POST',
+    json: input,
+  });
+}
+
+export async function closeCashBook(input: {
+  accountId: string;
+  date: string;
+  denominations: Record<string, number>;
+  notes?: string;
+}) {
+  return api<{
+    id: string;
+    accountId: string;
+    bookDate: string;
+    status: 'CLOSED';
+    openingFloat: number;
+    expectedCash: number;
+    physicalClosingBalance: number;
+    variance: number;
+    denominations: Record<string, number>;
+    notes: string | null;
+    closedBy: string | null;
+    closedAt: string | null;
+  }>('/clinic/finance/cash-book/close', {
+    method: 'POST',
+    json: input,
+  });
+}
+
+export async function reopenCashBook(input: {
+  accountId: string;
+  date: string;
+  reason?: string;
+}) {
+  return api<{
+    id: string;
+    accountId: string;
+    bookDate: string;
+    status: 'OPEN';
+    reopenedBy: string | null;
+    reopenedAt: string | null;
+    reopenReason: string | null;
+  }>('/clinic/finance/cash-book/reopen', {
+    method: 'POST',
+    json: input,
+  });
+}

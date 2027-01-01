@@ -47,4 +47,10 @@ export class ClinicCatalogController {
   searchExamFindings(@Query('q') q?: string) {
     return this.catalogs.searchActive('exam-finding', q, 100);
   }
+
+  @Roles('clinic_manager', 'clinic_receptionist')
+  @Get('banks')
+  searchBanks(@Query('q') q?: string) {
+    return this.catalogs.searchActive('bank', q, 100);
+  }
 }

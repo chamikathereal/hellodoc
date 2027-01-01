@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { PatientAvatar } from '@/components/patient-avatar';
+import { PaymentConfirmDialog } from '@/features/finance/payment-confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +53,7 @@ import {
   CheckoutPaymentPanel,
   formatCheckoutMethods,
   getSplitTotals,
+  type CardType,
   type SplitPaymentLine,
 } from './CheckoutPaymentPanel';
 import { PrintDocumentDialog } from '@/components/print-document-button';
@@ -464,6 +466,7 @@ export function PosRegister({
 
   // Payment
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
+  const [cardType, setCardType] = useState<CardType>('VISA');
   const [accountId, setAccountId] = useState('');
   const [tenderedInput, setTenderedInput] = useState('');
   const [splitEnabled, setSplitEnabled] = useState(false);
@@ -471,6 +474,7 @@ export function PosRegister({
 
   // Processing & Feedback
   const [processing, setProcessing] = useState(false);
+  const [confirmPayOpen, setConfirmPayOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [completedSale, setCompletedSale] = useState<CompletedSale | null>(null);
   const [printPreview, setPrintPreview] = useState<{ path: string; title: string } | null>(null);
@@ -719,6 +723,7 @@ export function PosRegister({
             items: buildInvoiceItemsPayload(),
             payments: splitLines.map((line) => ({
               method: line.method,
+              cardType: line.method === 'CARD_EXTERNAL' ? line.cardType ?? 'VISA' : undefined,
               amount: Number.parseFloat(line.amount).toFixed(2),
               accountId: line.accountId || undefined,
             })),
@@ -730,6 +735,7 @@ export function PosRegister({
             invoiceType: 'RECEPTION',
             items: buildInvoiceItemsPayload(),
             method: paymentMethod,
+            cardType: paymentMethod === 'CARD_EXTERNAL' ? cardType : undefined,
             accountId: accountId || undefined,
             idempotencyKey: crypto.randomUUID(),
           };
@@ -1387,6 +1393,8 @@ export function PosRegister({
               grandTotal={grandTotal}
               paymentMethod={paymentMethod}
               onPaymentMethodChange={setPaymentMethod}
+              cardType={cardType}
+              onCardTypeChange={setCardType}
               accountId={accountId}
               onAccountIdChange={setAccountId}
               tenderedCash={tenderedInput}
@@ -1415,7 +1423,7 @@ export function PosRegister({
                 type="button"
                 size="default"
                 disabled={processing || cart.length === 0 || !patientId}
-                onClick={() => void handleChargeAndIssue()}
+                onClick={() => setConfirmPayOpen(true)}
                 className="h-10 flex-[2] min-w-0 cursor-pointer gap-1.5 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
               >
                 <Printer className="size-3.5 shrink-0" />
@@ -1427,6 +1435,29 @@ export function PosRegister({
           </CardContent>
         </Card>
       </div>
+
+      <PaymentConfirmDialog
+        open={confirmPayOpen}
+        onOpenChange={setConfirmPayOpen}
+        title="Confirm Reception Payment"
+        description="Please verify the payment details before charging and issuing the invoice."
+        amount={grandTotal}
+        loading={processing}
+        confirmLabel="Confirm & Pay"
+        rows={[
+          {
+            label: 'Method',
+            value: splitEnabled
+              ? formatCheckoutMethods(splitLines.map((l) => l.method))
+              : formatCheckoutMethods([paymentMethod]),
+          },
+          { label: 'Items', value: `${cart.length}` },
+        ]}
+        onConfirm={async () => {
+          setConfirmPayOpen(false);
+          await handleChargeAndIssue();
+        }}
+      />
 
       {/* ======================================================== */}
       {/* MODAL: POS Receipt & Completion Dialog                   */}

@@ -427,8 +427,8 @@ export class LabService {
         if (ctx.role === 'CLINIC_DOCTOR' && enc.doctor_id !== ctx.doctorId) {
           throw new BadRequestException('You can only update lab requests for your own encounters');
         }
-        if (enc.status !== 'DRAFT') {
-          throw new ConflictException('Cannot modify lab requests on a signed encounter');
+        if (enc.status !== 'DRAFT' && enc.status !== 'SIGNED') {
+          throw new ConflictException('Cannot modify lab requests on this encounter');
         }
 
         // Preserve existing rows (IDs, timestamps, created_by) via diff/upsert.

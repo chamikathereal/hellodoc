@@ -793,12 +793,12 @@ export class InventoryService {
                 await client.query(
                   `INSERT INTO ${ctx.quotedSchema}.cheques (
                     id, cheque_number, direction, party_type, party_id, party_name,
-                    bank_name, payable_date, amount, status, account_id,
+                    bank_name, payable_date, cheque_type, amount, status, account_id,
                     source_table, source_id, notes, created_by
                   ) VALUES (
                     $1, $2, 'OUTGOING', 'SUPPLIER', $3, $4,
-                    $5, $6::date, $7::numeric(14,2), 'IN_HAND', $8,
-                    'supplier_payments', $9, $10, $11
+                    $5, $6::date, $7, $8::numeric(14,2), 'IN_HAND', $9,
+                    'supplier_payments', $10, $11, $12
                   )`,
                   [
                     randomUUID(),
@@ -807,6 +807,7 @@ export class InventoryService {
                     supplierName,
                     cleanOptional(line.bankName) ?? 'Clinic Bank',
                     payableDate,
+                    line.chequeType === 'OPEN' ? 'OPEN' : 'CROSSED',
                     take.toFixed(2),
                     resolvedAccountId,
                     row.id,

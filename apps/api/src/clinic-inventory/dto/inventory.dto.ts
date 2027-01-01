@@ -148,6 +148,12 @@ export class SupplierPaymentLineDto {
   @Transform(emptyToUndefined)
   @IsISO8601()
   payableDate?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(20)
+  chequeType?: 'OPEN' | 'CROSSED';
 }
 
 export class RecordSupplierPaymentDto {
@@ -194,6 +200,12 @@ export class RecordSupplierPaymentDto {
   @Transform(emptyToUndefined)
   @IsISO8601()
   payableDate?: string;
+
+  @IsOptional()
+  @Transform(emptyToUndefined)
+  @IsString()
+  @MaxLength(20)
+  chequeType?: 'OPEN' | 'CROSSED';
 
   @IsOptional()
   @IsArray()

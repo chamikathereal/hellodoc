@@ -27,6 +27,8 @@ import { api, ApiError } from '@/lib/api';
 import { useClinicAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { cn } from '@/lib/utils';
+import { BankLogo, BankSelect } from '@/features/finance/bank-select';
+import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
 import {
   bounceCheque,
   clearCheque,
@@ -42,6 +44,7 @@ import {
   type ChequeDirection,
   type ChequeItem,
   type ChequeStatus,
+  type ChequeType,
 } from '@/features/finance/finance-api';
 
 type TabId = 'ALL' | 'INCOMING' | 'IN_HAND' | 'OUTGOING';
@@ -236,6 +239,7 @@ export function FinanceChequesPage() {
   const [partyName, setPartyName] = useState('');
   const [bankName, setBankName] = useState('');
   const [payableDate, setPayableDate] = useState(todayStr());
+  const [chequeType, setChequeType] = useState<ChequeType>('CROSSED');
   const [amount, setAmount] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
@@ -308,6 +312,7 @@ export function FinanceChequesPage() {
         partyName: partyName.trim(),
         bankName: bankName.trim(),
         payableDate,
+        chequeType,
         amount: amt,
         notes: notes.trim() || undefined,
       });
@@ -318,6 +323,7 @@ export function FinanceChequesPage() {
       setPartyId('');
       setPartyName('');
       setBankName('');
+      setChequeType('CROSSED');
       setAmount('');
       setNotes('');
     } catch (err) {
@@ -477,115 +483,169 @@ export function FinanceChequesPage() {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40">
-              <TableHead className="text-[11px]">CHEQUE #</TableHead>
-              <TableHead className="text-[11px]">DIRECTION</TableHead>
+              <TableHead className="text-[11px]">CHEQUE</TableHead>
               <TableHead className="text-[11px]">PARTY</TableHead>
               <TableHead className="text-[11px]">BANK</TableHead>
-              <TableHead className="text-[11px]">PAYABLE DATE</TableHead>
+              <TableHead className="text-[11px]">CHEQUE DATE</TableHead>
               <TableHead className="text-right text-[11px]">AMOUNT (LKR)</TableHead>
               <TableHead className="text-[11px]">STATUS</TableHead>
-              <TableHead className="text-[11px]">TARGET ACCOUNT</TableHead>
               <TableHead className="text-right text-[11px]">ACTIONS</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
                   <Loader2 className="mr-2 inline size-4 animate-spin" />
                   Loading cheques…
                 </TableCell>
               </TableRow>
             ) : items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="py-10 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={7} className="py-10 text-center text-sm text-muted-foreground">
                   No cheques found.
                 </TableCell>
               </TableRow>
             ) : (
-              items.map((chq) => (
-                <TableRow key={chq.id}>
-                  <TableCell className="font-mono text-xs font-medium">{chq.chequeNumber}</TableCell>
-                  <TableCell className="text-xs">
-                    <Badge variant="outline" className="text-[10px]">
-                      {chq.direction}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-xs">
-                    <div className="font-medium">{chq.partyName}</div>
-                    <div className="text-[10px] text-muted-foreground">{chq.partyType}</div>
-                  </TableCell>
-                  <TableCell className="text-xs">{chq.bankName}</TableCell>
-                  <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                    {chq.payableDate}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums">
-                    {formatAmount(chq.amount)}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusBadgeVariant(chq.status)} className="text-[10px]">
-                      {chq.status.replace('_', ' ')}
-                    </Badge>
-                    {chq.status === 'BOUNCED' && chq.notes ? (
-                      <div
-                        className="mt-1 max-w-[180px] truncate text-[10px] text-muted-foreground"
-                        title={chq.notes}
-                      >
-                        {chq.notes}
+              items.map((chq) => {
+                const isPostDated = chq.payableDate > todayStr();
+                const isOpenCheque = chq.chequeType === 'OPEN';
+                const lockTitle = isPostDated
+                  ? `Post-dated cheque: available on ${chq.payableDate}`
+                  : undefined;
+
+                return (
+                  <TableRow key={chq.id}>
+                    <TableCell className="text-xs">
+                      <div className="font-mono font-semibold text-foreground">{chq.chequeNumber}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <span
+                          className={cn(
+                            'rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide',
+                            isOpenCheque
+                              ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
+                              : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+                          )}
+                          title={
+                            isOpenCheque
+                              ? 'Open cheque (can encash directly)'
+                              : 'Crossed cheque (A/C payee — bank deposit required)'
+                          }
+                        >
+                          {isOpenCheque ? 'Open' : 'Crossed'}
+                        </span>
+                        <span className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                          {chq.direction}
+                        </span>
                       </div>
-                    ) : null}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {chq.accountName || '—'}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-right">
-                    <div className="inline-flex gap-1">
-                      {chq.status === 'IN_HAND' ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => {
-                            setActionBankId(chq.accountId || bankAccounts[0]?.id || '');
-                            setAction({ type: 'deposit', cheque: chq });
-                          }}
-                        >
-                          Deposit
-                        </Button>
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      <div className="font-medium text-foreground">{chq.partyName}</div>
+                      <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                        {chq.partyType}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      <div className="flex items-center gap-2">
+                        <BankLogo
+                          bankName={chq.bankName}
+                          className="size-5 rounded-sm p-0"
+                          iconClassName="size-3.5"
+                        />
+                        <span className="font-medium text-foreground">{chq.bankName}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-xs">
+                      <div className="font-medium tabular-nums text-foreground">
+                        {chq.payableDate}
+                      </div>
+                      {isPostDated && (chq.status === 'IN_HAND' || chq.status === 'DEPOSITED') ? (
+                        <div className="mt-0.5 text-[10px] font-medium text-[#2563EB] dark:text-sky-400">
+                          Post-dated
+                        </div>
                       ) : null}
-                      {chq.status === 'IN_HAND' || chq.status === 'DEPOSITED' ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          className="h-7 px-2 text-xs"
-                          onClick={() => {
-                            setActionBankId(chq.accountId || bankAccounts[0]?.id || '');
-                            setAction({ type: 'clear', cheque: chq });
-                          }}
-                        >
-                          Clear
-                        </Button>
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums text-foreground">
+                      {formatAmount(chq.amount)}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusBadgeVariant(chq.status)} className="text-[10px]">
+                        {chq.status.replace('_', ' ')}
+                      </Badge>
+                      {chq.accountName ? (
+                        <div className="mt-1 text-[10px] text-muted-foreground">
+                          {chq.accountName}
+                        </div>
                       ) : null}
-                      {isManager && chq.status !== 'BOUNCED' ? (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 px-2 text-xs text-destructive hover:text-destructive"
-                          onClick={() => {
-                            setBounceReasonChoice('');
-                            setActionNote('');
-                            setAction({ type: 'bounce', cheque: chq });
-                          }}
+                      {chq.status === 'BOUNCED' && chq.notes ? (
+                        <div
+                          className="mt-0.5 max-w-[180px] truncate text-[10px] text-muted-foreground"
+                          title={chq.notes}
                         >
-                          Bounce
-                        </Button>
+                          {chq.notes}
+                        </div>
                       ) : null}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-right">
+                      <div className="inline-flex items-center gap-1">
+                        {chq.status === 'IN_HAND' && chq.direction === 'INCOMING' ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={isPostDated}
+                            title={lockTitle}
+                            className="h-7 px-2 text-xs"
+                            onClick={() => {
+                              setActionBankId(chq.accountId || bankAccounts[0]?.id || '');
+                              setAction({ type: 'deposit', cheque: chq });
+                            }}
+                          >
+                            Deposit
+                          </Button>
+                        ) : null}
+                        {chq.status === 'IN_HAND' || chq.status === 'DEPOSITED' ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={isPostDated}
+                            title={lockTitle}
+                            className="h-7 px-2 text-xs"
+                            onClick={() => {
+                              setActionBankId(chq.accountId || bankAccounts[0]?.id || '');
+                              setAction({ type: 'clear', cheque: chq });
+                            }}
+                          >
+                            Clear
+                          </Button>
+                        ) : null}
+                        {isManager && chq.status !== 'BOUNCED' ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={isPostDated && chq.status !== 'CLEARED'}
+                            title={chq.status !== 'CLEARED' ? lockTitle : undefined}
+                            className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                            onClick={() => {
+                              setBounceReasonChoice('');
+                              setActionNote('');
+                              setAction({ type: 'bounce', cheque: chq });
+                            }}
+                          >
+                            Bounce
+                          </Button>
+                        ) : null}
+                      </div>
+                      {isPostDated && (chq.status === 'IN_HAND' || chq.status === 'DEPOSITED') ? (
+                        <div className="mt-1 text-[10px] text-muted-foreground">
+                          Unlocks {chq.payableDate}
+                        </div>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>
@@ -687,35 +747,55 @@ export function FinanceChequesPage() {
                 )}
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
-                <Label htmlFor="cq-bank">Bank Name</Label>
-                <Input
+                <Label htmlFor="cq-bank">Drawer&apos;s Bank</Label>
+                <BankSelect
                   id="cq-bank"
                   value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
+                  onValueChange={setBankName}
+                  placeholder="Select drawer's bank"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="cq-date">Payable Date</Label>
+                <Label htmlFor="cq-type">Cheque Type</Label>
+                <select
+                  id="cq-type"
+                  value={chequeType}
+                  onChange={(e) => setChequeType(e.target.value as ChequeType)}
+                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
+                >
+                  <option value="CROSSED">Crossed (A/C payee)</option>
+                  <option value="OPEN">Open (can encash)</option>
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="cq-date">Cheque Date</Label>
                 <Input
                   id="cq-date"
                   type="date"
                   value={payableDate}
                   onChange={(e) => setPayableDate(e.target.value)}
                 />
+                {payableDate > todayStr() ? (
+                  <p className="text-[11px] font-medium text-[#2563EB] dark:text-sky-400">
+                    Post-dated cheque · cannot be cleared before {payableDate}.
+                  </p>
+                ) : null}
               </div>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="cq-amt">Amount (LKR)</Label>
-              <Input
-                id="cq-amt"
-                type="number"
-                step="0.01"
-                min="0.01"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-              />
+              <div className="grid gap-1.5">
+                <Label htmlFor="cq-amt">Amount (LKR)</Label>
+                <Input
+                  id="cq-amt"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </div>
             </div>
             <div className="grid gap-1.5">
               <Label htmlFor="cq-notes">Notes (Optional)</Label>
@@ -757,22 +837,20 @@ export function FinanceChequesPage() {
             {action?.type === 'deposit' || action?.type === 'clear' ? (
               <div className="grid gap-1.5">
                 <Label htmlFor="act-bank">Bank Account</Label>
-                <select
+                <FinanceAccountSelect
                   id="act-bank"
+                  method="BANK_TRANSFER"
+                  accountType="BANK"
                   value={actionBankId}
-                  onChange={(e) => setActionBankId(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm"
-                >
-                  {bankAccounts.length === 0 ? (
-                    <option value="">No active bank account</option>
-                  ) : (
-                    bankAccounts.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))
-                  )}
-                </select>
+                  onChange={setActionBankId}
+                  flow={action.cheque.direction === 'OUTGOING' ? 'OUT' : 'IN'}
+                  requiredAmount={
+                    action.type === 'clear' && action.cheque.direction === 'OUTGOING'
+                      ? action.cheque.amount
+                      : undefined
+                  }
+                  placeholder="Select bank account"
+                />
               </div>
             ) : null}
             {action?.type === 'bounce' ? (

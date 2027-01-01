@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD, LIQUID_GLASS_SUBCARD } from '@/features/dashboard/glass';
 import { FinanceAccountSelect } from '@/features/finance/finance-account-select';
+import { PaymentConfirmDialog } from '@/features/finance/payment-confirm-dialog';
 import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
@@ -92,7 +93,10 @@ export function InvoiceDetailPage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState('CASH');
+  const [cardType, setCardType] = useState<'VISA' | 'MASTER' | 'AMEX'>('VISA');
   const [accountId, setAccountId] = useState('');
+  const [confirmPayOpen, setConfirmPayOpen] = useState(false);
+  const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const payKey = useRef(crypto.randomUUID());
@@ -461,6 +465,23 @@ export function InvoiceDetailPage() {
                   <option value="BANK_TRANSFER">Bank transfer</option>
                 </select>
               </div>
+              {method === 'CARD_EXTERNAL' ? (
+                <div>
+                  <Label htmlFor="payment-card-type" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                    Card Type
+                  </Label>
+                  <select
+                    id="payment-card-type"
+                    className="mt-1 h-9 w-full rounded-full border border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
+                    value={cardType}
+                    onChange={(e) => setCardType(e.target.value as 'VISA' | 'MASTER' | 'AMEX')}
+                  >
+                    <option value="VISA">VISA</option>
+                    <option value="MASTER">MASTER</option>
+                    <option value="AMEX">AMEX</option>
+                  </select>
+                </div>
+              ) : null}
               <div>
                 <Label htmlFor="payment-account" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   {method === 'CASH' ? 'Cash Drawer' : 'Bank Account'}
@@ -475,26 +496,16 @@ export function InvoiceDetailPage() {
               </div>
               <Button
                 type="button"
+                disabled={paying || Number(amount) <= 0 || !Number.isFinite(Number(amount))}
                 className="h-10 w-full cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
-                onClick={async () => {
+                onClick={() => {
                   setError(null);
-                  try {
-                    const paid = await api<Invoice>(`/clinic/invoices/${id}/payments`, {
-                      method: 'POST',
-                      json: {
-                        amount,
-                        method,
-                        accountId: accountId || undefined,
-                        idempotencyKey: payKey.current,
-                      },
-                    });
-                    payKey.current = crypto.randomUUID();
-                    showInvoice(paid);
-                    setAmount(paid.balance);
-                    setMessage('Payment recorded');
-                  } catch (err) {
-                    setError(err instanceof ApiError ? err.message : 'Payment was not recorded');
+                  const num = Number(amount);
+                  if (!Number.isFinite(num) || num <= 0) {
+                    setError('Enter a valid payment amount greater than 0');
+                    return;
                   }
+                  setConfirmPayOpen(true);
                 }}
               >
                 Confirm payment
@@ -503,6 +514,46 @@ export function InvoiceDetailPage() {
           </Card>
         ) : null}
       </div>
+
+      <PaymentConfirmDialog
+        open={confirmPayOpen}
+        onOpenChange={setConfirmPayOpen}
+        title="Confirm Invoice Payment"
+        description="Please verify the payment details before recording."
+        amount={amount}
+        loading={paying}
+        confirmLabel="Confirm & Pay"
+        rows={[
+          { label: 'Patient', value: invoice.patientName },
+          { label: 'Invoice No', value: invoice.invoiceNumber ?? 'Draft' },
+          { label: 'Method', value: PAYMENT_METHOD_LABELS[method] ?? method },
+        ]}
+        onConfirm={async () => {
+          setPaying(true);
+          setError(null);
+          try {
+            const paid = await api<Invoice>(`/clinic/invoices/${id}/payments`, {
+              method: 'POST',
+              json: {
+                amount,
+                method,
+                cardType: method === 'CARD_EXTERNAL' ? cardType : undefined,
+                accountId: accountId || undefined,
+                idempotencyKey: payKey.current,
+              },
+            });
+            payKey.current = crypto.randomUUID();
+            showInvoice(paid);
+            setAmount(paid.balance);
+            setConfirmPayOpen(false);
+            setMessage('Payment recorded');
+          } catch (err) {
+            setError(err instanceof ApiError ? err.message : 'Payment was not recorded');
+          } finally {
+            setPaying(false);
+          }
+        }}
+      />
     </div>
   );
 }

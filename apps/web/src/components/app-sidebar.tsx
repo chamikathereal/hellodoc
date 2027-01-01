@@ -103,6 +103,7 @@ const clinicLabNav = [
 ] as const;
 
 const clinicFinanceNav = [
+  { title: 'Daily Cash Book', to: '/finance/cash-book', icon: BookOpenCheck },
   { title: 'Cash & Banks', to: '/finance/cash-drawer', icon: Landmark },
   { title: 'Cheques', to: '/finance/cheques', icon: Receipt },
   { title: 'Outstanding', to: '/finance/outstanding', icon: Scale },

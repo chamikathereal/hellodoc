@@ -22,7 +22,8 @@ type CatalogKind =
   | 'pause-reason'
   | 'condition'
   | 'chief-complaint'
-  | 'exam-finding';
+  | 'exam-finding'
+  | 'bank';
 
 export type HybridConditionResult = {
   id: string;
@@ -104,6 +105,15 @@ export class CatalogsService {
       ]);
       return { items, total, limit, offset, activeCount, inactiveCount, totalAll: activeCount + inactiveCount };
     }
+    if (kind === 'bank') {
+      const [total, items, activeCount, inactiveCount] = await this.prisma.$transaction([
+        this.prisma.bank.count({ where }),
+        this.prisma.bank.findMany({ where, orderBy, skip: offset, take: limit }),
+        this.prisma.bank.count({ where: { active: true } }),
+        this.prisma.bank.count({ where: { active: false } }),
+      ]);
+      return { items, total, limit, offset, activeCount, inactiveCount, totalAll: activeCount + inactiveCount };
+    }
     const conditionWhere = {
       ...(query.q?.trim()
         ? {
@@ -179,6 +189,14 @@ export class CatalogsService {
         orderBy: { name: 'asc' },
         take,
         select: { id: true, name: true, category: true },
+      });
+    }
+    if (kind === 'bank') {
+      return this.prisma.bank.findMany({
+        where,
+        orderBy: { name: 'asc' },
+        take,
+        select: { id: true, name: true, logoUrl: true },
       });
     }
     return this.prisma.medicalCondition.findMany({
@@ -327,6 +345,10 @@ export class CatalogsService {
         item = await this.prisma.examinationFinding.create({
           data: { name, nameNormalized, category: dto.category?.trim() || null, active: true },
         });
+      } else if (kind === 'bank') {
+        item = await this.prisma.bank.create({
+          data: { name, nameNormalized, logoUrl: dto.logoUrl?.trim() || null, active: true },
+        });
       } else {
         item = await this.prisma.medicalCondition.create({
           data: {
@@ -368,6 +390,8 @@ export class CatalogsService {
       existing = await this.prisma.chiefComplaint.findUnique({ where: { id } });
     } else if (kind === 'exam-finding') {
       existing = await this.prisma.examinationFinding.findUnique({ where: { id } });
+    } else if (kind === 'bank') {
+      existing = await this.prisma.bank.findUnique({ where: { id } });
     } else {
       existing = await this.prisma.medicalCondition.findUnique({ where: { id } });
     }
@@ -378,6 +402,7 @@ export class CatalogsService {
       nameNormalized?: string;
       icd10Code?: string | null;
       category?: string | null;
+      logoUrl?: string | null;
       active?: boolean;
     } = {};
     if (dto.name != null) {
@@ -391,6 +416,8 @@ export class CatalogsService {
       if (dto.category !== undefined) data.category = dto.category.trim() || null;
     } else if (kind === 'chief-complaint' || kind === 'exam-finding') {
       if (dto.category !== undefined) data.category = dto.category.trim() || null;
+    } else if (kind === 'bank') {
+      if (dto.logoUrl !== undefined) data.logoUrl = dto.logoUrl.trim() || null;
     }
     if (dto.active != null) data.active = dto.active;
 
@@ -408,6 +435,8 @@ export class CatalogsService {
         item = await this.prisma.chiefComplaint.update({ where: { id }, data });
       } else if (kind === 'exam-finding') {
         item = await this.prisma.examinationFinding.update({ where: { id }, data });
+      } else if (kind === 'bank') {
+        item = await this.prisma.bank.update({ where: { id }, data });
       } else {
         item = await this.prisma.medicalCondition.update({ where: { id }, data });
       }
@@ -441,6 +470,8 @@ export class CatalogsService {
       item = await this.prisma.chiefComplaint.findUnique({ where: { id } });
     } else if (kind === 'exam-finding') {
       item = await this.prisma.examinationFinding.findUnique({ where: { id } });
+    } else if (kind === 'bank') {
+      item = await this.prisma.bank.findUnique({ where: { id } });
     } else {
       item = await this.prisma.medicalCondition.findUnique({ where: { id } });
     }

@@ -11,6 +11,7 @@ import type {
   BounceChequeDto,
   ChequeDirection,
   ChequeStatus,
+  ChequeType,
   ClearChequeDto,
   CreateAccountDto,
   CreateChequeDto,
@@ -34,6 +35,8 @@ type AccountRow = {
   opening_balance: string;
   opening_balance_date: Date | string;
   is_default: boolean;
+  is_main_income: boolean;
+  is_main_expense: boolean;
   active: boolean;
   created_at: Date;
   updated_at: Date;
@@ -50,6 +53,7 @@ type ChequeRow = {
   party_name: string;
   bank_name: string;
   payable_date: Date | string;
+  cheque_type: ChequeType;
   amount: string;
   status: ChequeStatus;
   account_id: string | null;
@@ -104,6 +108,8 @@ function mapAccount(row: AccountRow) {
     openingBalance: toNum(row.opening_balance),
     openingBalanceDate: toDateOnly(row.opening_balance_date),
     isDefault: row.is_default,
+    isMainIncome: Boolean(row.is_main_income),
+    isMainExpense: Boolean(row.is_main_expense),
     active: row.active,
     currentBalance,
     availableBalance,
@@ -123,6 +129,7 @@ function mapCheque(row: ChequeRow) {
     partyName: row.party_name,
     bankName: row.bank_name,
     payableDate: toDateOnly(row.payable_date),
+    chequeType: row.cheque_type === 'OPEN' ? 'OPEN' : 'CROSSED',
     amount: toNum(row.amount),
     status: row.status,
     accountId: row.account_id,
@@ -166,7 +173,7 @@ export class FinanceService {
       const res = await client.query<AccountRow>(
         `SELECT a.id, a.name, a.account_type, a.bank_name, a.branch_name, a.account_number,
                 a.od_limit::text, a.opening_balance::text, a.opening_balance_date,
-                a.is_default, a.active, a.created_at, a.updated_at,
+                a.is_default, a.is_main_income, a.is_main_expense, a.active, a.created_at, a.updated_at,
                 (
                   a.opening_balance
                   + COALESCE((
@@ -213,10 +220,12 @@ export class FinanceService {
         await client.query(
           `INSERT INTO ${ctx.quotedSchema}.finance_accounts (
             id, name, account_type, bank_name, branch_name, account_number,
-            od_limit, opening_balance, opening_balance_date, is_default, active, created_by
+            od_limit, opening_balance, opening_balance_date, is_default,
+            is_main_income, is_main_expense, active, created_by
           ) VALUES (
             $1, $2, $3, $4, $5, $6,
-            $7::numeric(14,2), $8::numeric(14,2), $9::date, $10, TRUE, $11
+            $7::numeric(14,2), $8::numeric(14,2), $9::date, $10,
+            $11, $12, TRUE, $13
           )`,
           [
             id,
@@ -229,6 +238,8 @@ export class FinanceService {
             toNum(dto.openingBalance ?? 0).toFixed(2),
             openingDate,
             shouldDefault,
+            Boolean(dto.isMainIncome),
+            Boolean(dto.isMainExpense),
             ctx.userId,
           ],
         );
@@ -299,6 +310,12 @@ export class FinanceService {
         if (dto.openingBalanceDate !== undefined) {
           pushField('opening_balance_date', dto.openingBalanceDate.slice(0, 10), '::date');
         }
+        if (dto.isMainIncome !== undefined) {
+          pushField('is_main_income', Boolean(dto.isMainIncome));
+        }
+        if (dto.isMainExpense !== undefined) {
+          pushField('is_main_expense', Boolean(dto.isMainExpense));
+        }
 
         await client.query(
           `UPDATE ${ctx.quotedSchema}.finance_accounts
@@ -321,7 +338,7 @@ export class FinanceService {
       const res = await client.query<AccountRow>(
         `SELECT a.id, a.name, a.account_type, a.bank_name, a.branch_name, a.account_number,
                 a.od_limit::text, a.opening_balance::text, a.opening_balance_date,
-                a.is_default, a.active, a.created_at, a.updated_at,
+                a.is_default, a.is_main_income, a.is_main_expense, a.active, a.created_at, a.updated_at,
                 (
                   a.opening_balance
                   + COALESCE((
@@ -384,14 +401,14 @@ export class FinanceService {
       const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
       const itemsRes = await client.query<ChequeRow>(
         `SELECT c.id, c.cheque_number, c.direction, c.party_type, c.party_id, c.party_name,
-                c.bank_name, c.payable_date, c.amount::text, c.status,
+                c.bank_name, c.payable_date, c.cheque_type, c.amount::text, c.status,
                 c.account_id, a.name AS account_name,
                 c.source_table, c.source_id, c.notes,
                 c.deposited_at, c.cleared_at, c.bounced_at, c.created_by, c.created_at
          FROM ${ctx.quotedSchema}.cheques c
          LEFT JOIN ${ctx.quotedSchema}.finance_accounts a ON a.id = c.account_id
          ${where}
-         ORDER BY c.payable_date ASC, c.created_at DESC`,
+         ORDER BY c.created_at DESC`,
         params,
       );
 
@@ -447,12 +464,12 @@ export class FinanceService {
       await client.query(
         `INSERT INTO ${ctx.quotedSchema}.cheques (
           id, cheque_number, direction, party_type, party_id, party_name,
-          bank_name, payable_date, amount, status, account_id,
+          bank_name, payable_date, cheque_type, amount, status, account_id,
           source_table, source_id, notes, created_by
         ) VALUES (
           $1, $2, $3, $4, $5, $6,
-          $7, $8::date, $9::numeric(14,2), 'IN_HAND', $10,
-          $11, $12, $13, $14
+          $7, $8::date, $9, $10::numeric(14,2), 'IN_HAND', $11,
+          $12, $13, $14, $15
         )`,
         [
           id,
@@ -463,6 +480,7 @@ export class FinanceService {
           dto.partyName.trim(),
           dto.bankName.trim(),
           dto.payableDate.slice(0, 10),
+          dto.chequeType === 'OPEN' ? 'OPEN' : 'CROSSED',
           toNum(dto.amount).toFixed(2),
           dto.accountId ?? null,
           cleanOptional(dto.sourceTable),
@@ -683,7 +701,7 @@ export class FinanceService {
     return this.sql.withClient(async (client) => {
       const res = await client.query<ChequeRow>(
         `SELECT c.id, c.cheque_number, c.direction, c.party_type, c.party_id, c.party_name,
-                c.bank_name, c.payable_date, c.amount::text, c.status,
+                c.bank_name, c.payable_date, c.cheque_type, c.amount::text, c.status,
                 c.account_id, a.name AS account_name,
                 c.source_table, c.source_id, c.notes,
                 c.deposited_at, c.cleared_at, c.bounced_at, c.created_by, c.created_at

@@ -19,10 +19,12 @@ import {
 } from 'lucide-react';
 import { PatientAvatar } from '@/components/patient-avatar';
 import { PrintDocumentDialog } from '@/components/print-document-button';
+import { PaymentConfirmDialog } from '@/features/finance/payment-confirm-dialog';
 import {
   CheckoutPaymentPanel,
   formatCheckoutMethods,
   getSplitTotals,
+  type CardType,
   type SplitPaymentLine,
 } from './CheckoutPaymentPanel';
 import { Badge } from '@/components/ui/badge';
@@ -262,11 +264,13 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
   // Cart & Payment
   const [cart, setCart] = useState<PosCartItem[]>([]);
   const [paymentMethod, setPaymentMethod] = useState<'CASH' | 'CARD_EXTERNAL' | 'BANK_TRANSFER'>('CASH');
+  const [cardType, setCardType] = useState<CardType>('VISA');
   const [accountId, setAccountId] = useState('');
   const [tenderedCash, setTenderedCash] = useState('');
   const [splitEnabled, setSplitEnabled] = useState(false);
   const [splitLines, setSplitLines] = useState<SplitPaymentLine[]>([]);
   const [processing, setProcessing] = useState(false);
+  const [confirmPayOpen, setConfirmPayOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Completed Sale & Print Preview
@@ -945,6 +949,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
             items: buildInvoiceItemsPayload(),
             payments: splitLines.map((line) => ({
               method: line.method,
+              cardType: line.method === 'CARD_EXTERNAL' ? line.cardType ?? 'VISA' : undefined,
               amount: Number.parseFloat(line.amount).toFixed(2),
               accountId: line.accountId || undefined,
             })),
@@ -960,6 +965,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
             invoiceType,
             items: buildInvoiceItemsPayload(),
             method: paymentMethod,
+            cardType: paymentMethod === 'CARD_EXTERNAL' ? cardType : undefined,
             accountId: accountId || undefined,
             idempotencyKey: crypto.randomUUID(),
           };
@@ -1768,6 +1774,8 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 allowedMethods={allowedMethods}
                 paymentMethod={paymentMethod}
                 onPaymentMethodChange={setPaymentMethod}
+                cardType={cardType}
+                onCardTypeChange={setCardType}
                 accountId={accountId}
                 onAccountIdChange={setAccountId}
                 tenderedCash={tenderedCash}
@@ -1818,7 +1826,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     (!splitEnabled && isShortCash) ||
                     receptionBlocked
                   }
-                  onClick={handleCheckout}
+                  onClick={() => setConfirmPayOpen(true)}
                 >
                   {processing ? 'Processing...' : `Pay & Issue (${invoiceType})`}
                 </Button>
@@ -1827,6 +1835,30 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
           </Card>
         </div>
       </div>
+
+      <PaymentConfirmDialog
+        open={confirmPayOpen}
+        onOpenChange={setConfirmPayOpen}
+        title={`Confirm ${invoiceType} Payment`}
+        description="Please verify the payment details before issuing the invoice."
+        amount={grandTotal}
+        loading={processing}
+        confirmLabel="Confirm & Pay"
+        rows={[
+          { label: 'Invoice Type', value: invoiceType },
+          {
+            label: 'Method',
+            value: splitEnabled
+              ? formatCheckoutMethods(splitLines.map((l) => l.method))
+              : formatCheckoutMethods([paymentMethod]),
+          },
+          { label: 'Items', value: `${billableCart.length}` },
+        ]}
+        onConfirm={async () => {
+          setConfirmPayOpen(false);
+          await handleCheckout();
+        }}
+      />
 
       {/* Completed Sale Modal */}
       {completedSale ? (

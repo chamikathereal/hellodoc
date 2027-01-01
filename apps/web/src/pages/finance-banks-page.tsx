@@ -3,28 +3,16 @@ import { Building2, Loader2, Pencil, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { ApiError } from '@/lib/api';
 import { useClinicAuth } from '@/lib/auth';
-import { notify } from '@/lib/notify';
 import { CashFlowChart } from '@/features/finance/cash-flow-chart';
+import { BankAccountDialog } from '@/features/finance/bank-account-dialog';
+import { BankLogo } from '@/features/finance/bank-select';
 import {
-  createFinanceAccount,
   formatLkr,
   formatLkrCompact,
   startOfMonthStr,
   todayStr,
-  updateFinanceAccount,
   useFinanceAccounts,
   useFinanceLedger,
   useInvalidateAllFinance,
@@ -32,30 +20,6 @@ import {
 } from '@/features/finance/finance-api';
 import { LedgerTable } from '@/features/finance/ledger-table';
 import { FinanceSubNav } from '@/features/finance/finance-sub-nav';
-
-type BankForm = {
-  id: string | null;
-  name: string;
-  bankName: string;
-  branchName: string;
-  accountNumber: string;
-  openingBalance: string;
-  openingBalanceDate: string;
-  odLimit: string;
-  isDefault: boolean;
-};
-
-const EMPTY_FORM: BankForm = {
-  id: null,
-  name: '',
-  bankName: '',
-  branchName: '',
-  accountNumber: '',
-  openingBalance: '0',
-  openingBalanceDate: todayStr(),
-  odLimit: '0',
-  isDefault: false,
-};
 
 export function FinanceBanksPage() {
   const { user } = useClinicAuth();
@@ -72,8 +36,7 @@ export function FinanceBanksPage() {
   const [to, setTo] = useState(todayStr());
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [form, setForm] = useState<BankForm>(EMPTY_FORM);
-  const [saving, setSaving] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<FinanceAccount | null>(null);
 
   useEffect(() => {
     if (bankAccounts.length > 0 && !bankAccounts.some((a) => a.id === selectedId)) {
@@ -89,60 +52,13 @@ export function FinanceBanksPage() {
   );
 
   function openAdd() {
-    setForm({ ...EMPTY_FORM, openingBalanceDate: todayStr() });
+    setEditingAccount(null);
     setModalOpen(true);
   }
 
   function openEdit(acc: FinanceAccount) {
-    setForm({
-      id: acc.id,
-      name: acc.name,
-      bankName: acc.bankName ?? '',
-      branchName: acc.branchName ?? '',
-      accountNumber: acc.accountNumber ?? '',
-      openingBalance: String(acc.openingBalance ?? 0),
-      openingBalanceDate: acc.openingBalanceDate || todayStr(),
-      odLimit: String(acc.odLimit ?? 0),
-      isDefault: acc.isDefault,
-    });
+    setEditingAccount(acc);
     setModalOpen(true);
-  }
-
-  async function handleSaveBank() {
-    if (!form.name.trim()) {
-      notify.error('Account name is required');
-      return;
-    }
-    setSaving(true);
-    try {
-      const basePayload = {
-        name: form.name.trim(),
-        bankName: form.bankName.trim() || undefined,
-        branchName: form.branchName.trim() || undefined,
-        accountNumber: form.accountNumber.trim() || undefined,
-        openingBalance: Number(form.openingBalance || 0),
-        openingBalanceDate: form.openingBalanceDate || todayStr(),
-        odLimit: Number(form.odLimit || 0),
-        isDefault: form.isDefault,
-      };
-      if (form.id) {
-        await updateFinanceAccount(form.id, basePayload);
-        notify.success('Bank account updated');
-      } else {
-        const created = await createFinanceAccount({
-          ...basePayload,
-          accountType: 'BANK',
-        });
-        setSelectedId(created.id);
-        notify.success('Bank account added');
-      }
-      await invalidateAll();
-      setModalOpen(false);
-    } catch (err) {
-      notify.error(err instanceof ApiError ? err.message : 'Unable to save bank account');
-    } finally {
-      setSaving(false);
-    }
   }
 
   return (
@@ -210,8 +126,34 @@ export function FinanceBanksPage() {
                   }`}
                 >
                   <div className="flex items-center gap-2 font-medium">
-                    <Building2 className="size-3.5" />
+                    <BankLogo
+                      bankName={acc.bankName}
+                      className="size-5 rounded-sm p-0"
+                      iconClassName="size-3.5 text-current"
+                    />
                     <span>{acc.name}</span>
+                    {acc.isMainIncome ? (
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                          active
+                            ? 'bg-emerald-400/25 text-emerald-100'
+                            : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                        }`}
+                      >
+                        IN
+                      </span>
+                    ) : null}
+                    {acc.isMainExpense ? (
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+                          active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                        }`}
+                      >
+                        OUT
+                      </span>
+                    ) : null}
                   </div>
                   <div
                     className={`mt-0.5 text-xs tabular-nums ${
@@ -350,104 +292,15 @@ export function FinanceBanksPage() {
       )}
 
       {/* Add/Edit Bank Dialog */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{form.id ? 'Edit Bank Account' : 'Add Bank Account'}</DialogTitle>
-            <DialogDescription>
-              Bank balances update automatically from posted receipts, transfers, payouts, and cleared cheques.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-3 py-2">
-            <div className="grid gap-1.5">
-              <Label htmlFor="bk-name">Display Name</Label>
-              <Input
-                id="bk-name"
-                placeholder="e.g. BOC Current Account"
-                value={form.name}
-                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor="bk-bank">Bank Name</Label>
-                <Input
-                  id="bk-bank"
-                  value={form.bankName}
-                  onChange={(e) => setForm((f) => ({ ...f, bankName: e.target.value }))}
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="bk-branch">Branch</Label>
-                <Input
-                  id="bk-branch"
-                  value={form.branchName}
-                  onChange={(e) => setForm((f) => ({ ...f, branchName: e.target.value }))}
-                />
-              </div>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="bk-no">Account Number</Label>
-              <Input
-                id="bk-no"
-                value={form.accountNumber}
-                onChange={(e) => setForm((f) => ({ ...f, accountNumber: e.target.value }))}
-              />
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="grid gap-1.5">
-                <Label htmlFor="bk-open">Opening Balance (LKR)</Label>
-                <Input
-                  id="bk-open"
-                  type="number"
-                  step="0.01"
-                  value={form.openingBalance}
-                  onChange={(e) => setForm((f) => ({ ...f, openingBalance: e.target.value }))}
-                />
-              </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="bk-open-date">Opening Date</Label>
-                <Input
-                  id="bk-open-date"
-                  type="date"
-                  value={form.openingBalanceDate}
-                  onChange={(e) => setForm((f) => ({ ...f, openingBalanceDate: e.target.value }))}
-                />
-              </div>
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="bk-od">OD Limit (LKR)</Label>
-              <Input
-                id="bk-od"
-                type="number"
-                step="0.01"
-                min="0"
-                value={form.odLimit}
-                onChange={(e) => setForm((f) => ({ ...f, odLimit: e.target.value }))}
-              />
-            </div>
-            <div className="flex items-center justify-between rounded-md border p-3">
-              <div>
-                <p className="text-sm font-medium">Set as default bank account</p>
-                <p className="text-xs text-muted-foreground">Pre-selected in payment forms.</p>
-              </div>
-              <Switch
-                checked={form.isDefault}
-                onCheckedChange={(checked) => setForm((f) => ({ ...f, isDefault: checked }))}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="button" disabled={saving} onClick={() => void handleSaveBank()}>
-              {saving ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : null}
-              Save
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <BankAccountDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        account={editingAccount}
+        onSaved={async (saved) => {
+          setSelectedId(saved.id);
+          await invalidateAll();
+        }}
+      />
     </div>
   );
 }
