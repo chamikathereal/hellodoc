@@ -206,8 +206,8 @@ export function CheckoutPaymentPanel({
                   className={`relative flex items-center justify-center gap-1.5 border px-2 py-2 text-xs transition-all cursor-pointer ${
                     glass
                       ? active
-                        ? 'rounded-full border-[#2563EB]/35 bg-[#2563EB]/15 font-semibold text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                        : 'rounded-full border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]'
+                        ? 'rounded-full border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] font-semibold text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                        : 'rounded-full border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200'
                       : active
                         ? 'rounded-xl border-primary bg-primary/10 font-semibold text-primary'
                         : 'rounded-xl border-border text-muted-foreground hover:bg-muted/50'
@@ -218,7 +218,7 @@ export function CheckoutPaymentPanel({
                   {active ? (
                     <CheckCircle2
                       className={`size-3.5 shrink-0 ${
-                        glass ? 'text-[#2563EB] dark:text-sky-300' : 'text-primary'
+                        glass ? 'text-[var(--doctor-accent-text,#2563EB)]' : 'text-primary'
                       }`}
                     />
                   ) : null}

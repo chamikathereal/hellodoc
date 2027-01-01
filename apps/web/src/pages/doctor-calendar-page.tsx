@@ -108,7 +108,7 @@ export function DoctorCalendarPage() {
               </div>
             </div>
             <div className={GLASS_ICON_CIRCLE}>
-              <Clock className="size-4 text-sky-600 dark:text-sky-400" />
+              <Clock className="size-4 text-[var(--doctor-accent-2-text,#0284C7)]" />
             </div>
           </CardContent>
         </Card>
@@ -125,7 +125,7 @@ export function DoctorCalendarPage() {
               </div>
             </div>
             <div className={GLASS_ICON_CIRCLE}>
-              <Users className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+              <Users className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
           </CardContent>
         </Card>

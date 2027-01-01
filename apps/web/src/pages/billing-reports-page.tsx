@@ -448,7 +448,7 @@ export function BillingReportsPage() {
               <TabsTrigger
                 key={c.id}
                 value={c.id}
-                className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+                className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
               >
                 <Icon className="size-3.5" />
                 {c.label}
@@ -697,9 +697,19 @@ export function BillingReportsPage() {
                   key={kpi.label}
                   className={cn(
                     kpi.hero
-                      ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
+                      ? 'rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200'
                       : cn(LIQUID_GLASS_CARD, kpi.tint),
                   )}
+                  style={
+                    kpi.hero
+                      ? {
+                          background: 'var(--doctor-hero-soft-bg)',
+                          borderColor: 'var(--doctor-hero-soft-border)',
+                          boxShadow: 'var(--doctor-hero-soft-shadow)',
+                          color: 'var(--doctor-hero-fg, #FFFFFF)',
+                        }
+                      : undefined
+                  }
                 >
                   <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
                     <div
@@ -767,7 +777,7 @@ export function BillingReportsPage() {
         <CardHeader className="gap-4 border-b border-white/60 pb-4 lg:flex-row lg:items-end lg:justify-between dark:border-white/10">
           <div className="flex items-start gap-3">
             <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-              <FileText className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <FileText className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div className="space-y-0.5">
               <CardTitle className="text-base font-semibold">
@@ -798,7 +808,7 @@ export function BillingReportsPage() {
                 <Button
                   type="button"
                   disabled={!exportable || loading || exporting !== null}
-                  className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                  className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 >
                   <Download className="size-4" />
                   {exporting ? 'Exporting…' : 'Export'}

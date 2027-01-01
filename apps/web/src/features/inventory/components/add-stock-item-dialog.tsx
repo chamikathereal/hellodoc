@@ -253,7 +253,7 @@ export function AddStockItemDialog({
                   type="button"
                   variant="link"
                   size="sm"
-                  className="h-auto p-0 text-xs font-semibold text-[#2563EB]"
+                  className="h-auto p-0 text-xs font-semibold text-[var(--doctor-accent-text,#2563EB)]"
                   onClick={onOpenAddBrand}
                 >
                   + New Brand
@@ -540,7 +540,7 @@ export function AddStockItemDialog({
             <Button
               type="submit"
               disabled={isSubmitting || brands.length === 0}
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               {isSubmitting ? 'Saving...' : isEdit ? 'Update Item' : 'Save Item'}
             </Button>

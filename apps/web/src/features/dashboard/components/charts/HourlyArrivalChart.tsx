@@ -20,7 +20,7 @@ export function HourlyArrivalChart({ data }: HourlyArrivalChartProps) {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className={GLASS_ICON_CIRCLE}>
-              <Clock className="size-4 text-blue-600 dark:text-blue-400" />
+              <Clock className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Peak Patient Arrival Hours</CardTitle>
@@ -77,7 +77,7 @@ export function HourlyArrivalChart({ data }: HourlyArrivalChartProps) {
                         <span
                           className={cn(
                             'absolute bottom-full left-1/2 -translate-x-1/2 pb-0.5 text-[10px] font-semibold leading-none tabular-nums',
-                            isPeak ? 'text-[#1D4ED8] dark:text-blue-400' : 'text-foreground',
+                            isPeak ? 'text-[var(--doctor-accent-text,#2563EB)]' : 'text-foreground',
                           )}
                         >
                           {item.count}
@@ -86,7 +86,9 @@ export function HourlyArrivalChart({ data }: HourlyArrivalChartProps) {
                       <div
                         className={cn(
                           'h-full w-full rounded-t-full transition-all duration-300',
-                          isPeak ? 'bg-[#1D4ED8]' : 'bg-[#0EA5E9]/70 hover:bg-[#0EA5E9]',
+                          isPeak
+                            ? 'bg-[var(--doctor-accent-hover,#1D4ED8)]'
+                            : 'bg-[var(--doctor-accent-2,#0EA5E9)]/70 hover:bg-[var(--doctor-accent-2,#0EA5E9)]',
                         )}
                       />
                     </div>

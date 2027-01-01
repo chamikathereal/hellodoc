@@ -259,7 +259,7 @@ export function ServicesPage() {
               setSelectedService(null);
               setFormOpen(true);
             }}
-            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
           >
             <Plus className="size-4" />
             Add Service
@@ -289,26 +289,32 @@ export function ServicesPage() {
             }
           }}
           className={cn(
-            'cursor-pointer rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+            'cursor-pointer rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             tab === 'ALL' && 'ring-2 ring-white/50',
           )}
+          style={{
+            background: 'var(--doctor-hero-soft-bg)',
+            borderColor: 'var(--doctor-hero-soft-border)',
+            boxShadow: 'var(--doctor-hero-soft-shadow)',
+            color: 'var(--doctor-hero-fg, #FFFFFF)',
+          }}
         >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
               <Layers className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/85 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider opacity-85 sm:text-xs">
                 Total Services
               </p>
               {loading && services.length === 0 ? (
                 <Skeleton className="mt-1 h-7 w-14 bg-white/25" />
               ) : (
-                <p className="mt-0.5 text-2xl font-bold tracking-tight text-white tabular-nums">
+                <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                   {kpis.total.toLocaleString()}
                 </p>
               )}
-              <p className="mt-0.5 truncate text-[11px] text-white/80">
+              <p className="mt-0.5 truncate text-[11px] opacity-80">
                 Catalog items registered
               </p>
             </div>
@@ -330,7 +336,7 @@ export function ServicesPage() {
           className={cn(
             LIQUID_GLASS_CARD,
             'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-            tab === 'ACTIVE' && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+            tab === 'ACTIVE' && 'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
           )}
         >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
@@ -370,7 +376,7 @@ export function ServicesPage() {
           className={cn(
             LIQUID_GLASS_CARD,
             'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-            tab === 'INACTIVE' && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+            tab === 'INACTIVE' && 'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
           )}
         >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
@@ -397,7 +403,7 @@ export function ServicesPage() {
 
         <Card className={LIQUID_GLASS_CARD}>
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-sky-600 dark:text-sky-400')}>
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[var(--doctor-accent-2-text,#0284C7)]')}>
               <DollarSign className="size-5" />
             </div>
             <div className="min-w-0">
@@ -424,7 +430,7 @@ export function ServicesPage() {
         <CardHeader className="gap-4 border-b border-white/60 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <Tag className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <Tag className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Service catalog</CardTitle>
@@ -452,8 +458,8 @@ export function ServicesPage() {
                     className={cn(
                       'inline-flex h-8 cursor-pointer items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-all',
                       active
-                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                        ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                     )}
                   >
                     {item.label}

@@ -179,7 +179,7 @@ export function DoctorsPage() {
         <Button
           type="button"
           onClick={openCreate}
-          className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           <Plus className="size-4" />
           Add Doctor
@@ -194,7 +194,7 @@ export function DoctorsPage() {
         <CardHeader className="gap-4 border-b border-white/60 pb-0 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <UserRound className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <UserRound className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Doctor directory</CardTitle>
@@ -221,8 +221,8 @@ export function DoctorsPage() {
                     className={cn(
                       'cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
                       active
-                        ? 'bg-[#2563EB] text-white shadow-xs'
-                        : 'border border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                        ? 'bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] shadow-xs'
+                        : 'border border-white/75 bg-white/65 text-slate-700 hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-200',
                     )}
                   >
                     {tab.label}
@@ -298,7 +298,7 @@ export function DoctorsPage() {
                   variant={viewMode === 'list' ? 'default' : 'ghost'}
                   className={cn(
                     'size-7 cursor-pointer rounded-full',
-                    viewMode === 'list' && 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]',
+                    viewMode === 'list' && 'bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]',
                   )}
                   aria-label="List view"
                   aria-pressed={viewMode === 'list'}
@@ -312,7 +312,7 @@ export function DoctorsPage() {
                   variant={viewMode === 'grid' ? 'default' : 'ghost'}
                   className={cn(
                     'size-7 cursor-pointer rounded-full',
-                    viewMode === 'grid' && 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]',
+                    viewMode === 'grid' && 'bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]',
                   )}
                   aria-label="Grid view"
                   aria-pressed={viewMode === 'grid'}

@@ -62,7 +62,7 @@ export function SessionsCalendarView({
         <div className="flex items-center gap-2.5">
           {ownSessions ? (
             <div className={GLASS_ICON_CIRCLE}>
-              <Calendar className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+              <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
           ) : null}
           <div>
@@ -85,11 +85,7 @@ export function SessionsCalendarView({
             type="button"
             size="sm"
             onClick={() => onWeekChange(startOfWeekIso(today))}
-            className={
-              ownSessions
-                ? 'h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
-                : 'h-8 cursor-pointer rounded-full bg-blue-600 px-3.5 text-xs font-semibold text-white! shadow-sm hover:bg-blue-700 hover:text-white!'
-            }
+            className="h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-[var(--doctor-accent-fg,#FFFFFF)]!"
           >
             Today
           </Button>

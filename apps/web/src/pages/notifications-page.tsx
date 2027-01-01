@@ -349,7 +349,7 @@ export function NotificationsPage() {
           <Button
             asChild
             size="sm"
-            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white! shadow-sm transition-colors hover:bg-[#1D4ED8] hover:text-white!"
+            className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)]! shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-white!"
           >
             <Link to="/settings/notifications">
               <Settings className="size-3.5" />
@@ -379,27 +379,33 @@ export function NotificationsPage() {
             }
           }}
           className={cn(
-            'cursor-pointer rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+            'cursor-pointer rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             status === '' && 'ring-2 ring-white/50',
           )}
+          style={{
+            background: 'var(--doctor-hero-soft-bg)',
+            borderColor: 'var(--doctor-hero-soft-border)',
+            boxShadow: 'var(--doctor-hero-soft-shadow)',
+            color: 'var(--doctor-hero-fg, #FFFFFF)',
+          }}
         >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md">
               <Receipt className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/85 sm:text-xs">
+              <p className="truncate text-[11px] font-semibold uppercase tracking-wider opacity-85 sm:text-xs">
                 Total SMS Spend
               </p>
               {loading && !summary ? (
                 <Skeleton className="mt-1 h-7 w-24 bg-white/25" />
               ) : (
-                <p className="mt-0.5 truncate text-2xl font-bold tracking-tight text-white tabular-nums">
+                <p className="mt-0.5 truncate text-2xl font-bold tracking-tight tabular-nums">
                   LKR {summary?.totalSpendLkr ?? '0.00'}
                 </p>
               )}
-              <p className="mt-0.5 truncate text-[11px] text-white/80">
-                <span className="font-semibold text-white">
+              <p className="mt-0.5 truncate text-[11px] opacity-80">
+                <span className="font-semibold">
                   {summary?.sentCount ?? 0} billable SMS
                 </span>{' '}
                 (@ LKR {(summary?.unitPriceLkr ?? 0.6).toFixed(2)})
@@ -411,7 +417,7 @@ export function NotificationsPage() {
         {/* Card 2: Dispatched Messages */}
         <Card className={LIQUID_GLASS_CARD}>
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
-            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-sky-600 dark:text-sky-400')}>
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[var(--doctor-accent-2-text,#0284C7)]')}>
               <Send className="size-5" />
             </div>
             <div className="min-w-0">
@@ -440,7 +446,7 @@ export function NotificationsPage() {
           className={cn(
             LIQUID_GLASS_CARD,
             (status === 'DELIVERED' || status === 'SUBMITTED' || status === 'FAILED') &&
-              'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+              'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
           )}
         >
           <CardContent className="flex items-center gap-2.5 p-3.5 sm:p-4">
@@ -492,7 +498,7 @@ export function NotificationsPage() {
                         }}
                         className={cn(
                           'min-w-0 cursor-pointer rounded-xl bg-white/45 px-2 py-1.5 text-left transition-colors hover:bg-white/80 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]',
-                          active && 'bg-white/90 ring-1 ring-[#2563EB]/35 dark:bg-white/10',
+                          active && 'bg-white/90 ring-1 ring-[var(--doctor-accent,#2563EB)]/35 dark:bg-white/10',
                         )}
                       >
                         <p className={cn('truncate text-base font-bold leading-tight tabular-nums', item.accent)}>
@@ -530,7 +536,7 @@ export function NotificationsPage() {
           className={cn(
             LIQUID_GLASS_CARD,
             'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-            status === 'SKIPPED' && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+            status === 'SKIPPED' && 'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
           )}
         >
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
@@ -564,7 +570,7 @@ export function NotificationsPage() {
         <CardHeader className="gap-4 border-b border-white/60 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <MessageSquare className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <MessageSquare className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Notification log</CardTitle>
@@ -735,7 +741,7 @@ export function NotificationsPage() {
                         {row.appointmentId ? (
                           <Link
                             onClick={(e) => e.stopPropagation()}
-                            className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-0.5 text-[11px] font-medium text-[#2563EB] transition-colors hover:bg-[#2563EB]/15 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300"
+                            className="mt-1 inline-flex items-center gap-1 rounded-full border border-[var(--doctor-accent,#2563EB)]/20 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-2 py-0.5 text-[11px] font-medium text-[var(--doctor-accent-text,#2563EB)] transition-colors hover:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]"
                             to={`/appointments/${row.appointmentId}`}
                           >
                             Appointment

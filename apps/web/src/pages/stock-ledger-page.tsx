@@ -111,7 +111,7 @@ export function StockLedgerPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-            <BookOpen className="size-5 text-[#2563EB] dark:text-sky-400" />
+            <BookOpen className="size-5 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Stock Ledger</h1>
@@ -163,7 +163,7 @@ export function StockLedgerPage() {
           </div>
         ) : (
           <div className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/60 px-3.5 py-2 text-xs text-muted-foreground backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.04]">
-            <Info className="size-3.5 shrink-0 text-[#2563EB] dark:text-sky-400" />
+            <Info className="size-3.5 shrink-0 text-[var(--doctor-accent-text,#2563EB)]" />
             <span>Select a stock item to view Opening &amp; Closing Balance</span>
           </div>
         )}
@@ -212,7 +212,7 @@ export function StockLedgerPage() {
             <Button
               onClick={clearFilters}
               title="Reset filters"
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] sm:ml-auto"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] sm:ml-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -231,7 +231,7 @@ export function StockLedgerPage() {
                     className={cn(
                       'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-all',
                       active
-                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
                         : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                     )}
                     onClick={() => setInOutType(pill.value)}
@@ -240,7 +240,7 @@ export function StockLedgerPage() {
                     <span
                       className={
                         active
-                          ? 'rounded-full bg-[#2563EB]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#2563EB] tabular-nums dark:bg-sky-400/20 dark:text-sky-300'
+                          ? 'rounded-full bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--doctor-accent-text,#2563EB)] tabular-nums'
                           : 'rounded-full bg-white/80 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground tabular-nums dark:bg-white/10'
                       }
                     >

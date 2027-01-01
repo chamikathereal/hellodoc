@@ -73,25 +73,25 @@ function OpenSessionsCard({
       }}
       title={active ? 'Showing open sessions' : 'Click to view open sessions'}
       className={cn(
-        'cursor-pointer rounded-3xl border border-emerald-500/30 bg-emerald-500/10 shadow-[0_8px_28px_rgba(16,185,129,0.1)] ring-1 ring-emerald-500/15 backdrop-blur-xl transition-all duration-200 hover:border-emerald-500/45 hover:bg-emerald-500/16 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring dark:bg-emerald-500/14',
-        active && 'border-emerald-600 ring-2 ring-emerald-500/35',
+        'cursor-pointer rounded-3xl border border-[var(--doctor-accent,#2563EB)]/30 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] shadow-[0_8px_28px_rgba(15,23,42,0.06)] ring-1 ring-[var(--doctor-accent,#2563EB)]/15 backdrop-blur-xl transition-all duration-200 hover:border-[var(--doctor-accent,#2563EB)]/45 hover:brightness-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring dark:hover:brightness-110',
+        active && 'border-[var(--doctor-accent,#2563EB)] ring-2 ring-[var(--doctor-accent,#2563EB)]/35',
       )}
     >
       <CardContent className="flex items-center gap-3.5 px-4 py-4">
-        <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/15 text-emerald-700 backdrop-blur-sm dark:text-emerald-400">
+        <div className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--doctor-accent,#2563EB)]/25 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] backdrop-blur-sm">
           <CalendarCheck className="size-5" />
           {count > 0 ? (
-            <span className="absolute -top-0.5 -right-0.5 size-2.5 animate-pulse rounded-full bg-emerald-500" />
+            <span className="absolute -top-0.5 -right-0.5 size-2.5 animate-pulse rounded-full bg-[var(--doctor-accent,#2563EB)]" />
           ) : null}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+          <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-[var(--doctor-accent-text,#2563EB)]">
             Open Sessions
           </p>
-          <p className="mt-0.5 text-2xl font-bold leading-none tabular-nums text-emerald-700 dark:text-emerald-300">
+          <p className="mt-0.5 text-2xl font-bold leading-none tabular-nums text-[var(--doctor-accent-text,#2563EB)]">
             {count}
           </p>
-          <p className="mt-1 truncate text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+          <p className="mt-1 truncate text-[11px] text-[var(--doctor-accent-text,#2563EB)] opacity-80">
             {active ? 'Showing open sessions' : 'Click to manage queues'}
           </p>
         </div>
@@ -144,7 +144,7 @@ export function SessionsSummaryCards({
         label="Today's Sessions"
         value={summary.todayCount}
         hint="Scheduled for today"
-        iconClassName="text-[#2563EB] dark:text-sky-400"
+        iconClassName="text-[var(--doctor-accent-text,#2563EB)]"
       />
       <SummaryCard
         icon={Layers}
@@ -158,7 +158,7 @@ export function SessionsSummaryCards({
         label="Scheduled Capacity"
         value={summary.scheduledCapacity}
         hint="Patient slots available"
-        iconClassName="text-sky-600 dark:text-sky-400"
+        iconClassName="text-[var(--doctor-accent-2-text,#0284C7)]"
       />
       <SummaryCard
         icon={XCircle}

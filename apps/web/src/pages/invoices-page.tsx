@@ -192,7 +192,7 @@ export function InvoicesPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-            <Receipt className="size-5 text-[#2563EB] dark:text-sky-400" />
+            <Receipt className="size-5 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
@@ -210,14 +210,14 @@ export function InvoicesPage() {
         <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="pos"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <Store className="size-3.5" />
             <span>Reception Billing</span>
           </TabsTrigger>
           <TabsTrigger
             value="invoices"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <FileText className="size-3.5" />
             <span>Invoices</span>
@@ -243,7 +243,7 @@ export function InvoicesPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
                   <div className={GLASS_ICON_CIRCLE}>
-                    <Receipt className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <Receipt className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <div className="space-y-0.5">
                     <CardTitle className="text-base font-semibold">Invoice list</CardTitle>
@@ -346,7 +346,7 @@ export function InvoicesPage() {
                 <div className="flex items-end gap-2">
                   <ResetButton
                     onClick={handleResetFilters}
-                    className="h-9 rounded-full border-transparent bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] hover:text-white"
+                    className="h-9 rounded-full border-transparent bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-white"
                     title="Reset filters to today"
                   />
                 </div>

@@ -246,7 +246,7 @@ export function AppointmentDetailPage() {
                 <Button
                   type="button"
                   disabled={busy}
-                  className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                  className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                   onClick={async () => {
                     setBusy(true);
                     try {
@@ -329,12 +329,12 @@ export function AppointmentDetailPage() {
         <Card className={`${LIQUID_GLASS_CARD} overflow-hidden`}>
           <CardHeader className="flex-row items-center gap-3 px-6 pt-5 pb-2">
             <div className={GLASS_ICON_CIRCLE}>
-              <User className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <User className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <h2 className="text-sm font-semibold">Patient</h2>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4 px-6 pt-2 pb-5">
-            <div className="flex items-center gap-4 rounded-2xl bg-[#2563EB]/[0.045] p-3.5 dark:bg-white/[0.04]">
+            <div className="flex items-center gap-4 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] p-3.5 dark:bg-white/[0.04]">
               <PatientAvatar
                 patientId={appointment.patientId}
                 displayName={appointment.patientFullName ?? 'Patient'}
@@ -352,7 +352,7 @@ export function AppointmentDetailPage() {
             </div>
             <Link to={`/patients/${appointment.patientId}`} className="block">
               <Button
-                className="h-9 w-full cursor-pointer rounded-full bg-[#2563EB] text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                className="h-9 w-full cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 variant="default"
                 type="button"
               >
@@ -366,12 +366,12 @@ export function AppointmentDetailPage() {
         <Card className={`${LIQUID_GLASS_CARD} overflow-hidden`}>
           <CardHeader className="flex-row items-center gap-3 px-6 pt-5 pb-2">
             <div className={GLASS_ICON_CIRCLE}>
-              <Stethoscope className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <Stethoscope className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <h2 className="text-sm font-semibold">Session</h2>
           </CardHeader>
           <CardContent className="flex flex-1 flex-col justify-between gap-4 px-6 pt-2 pb-5">
-            <div className="grid gap-4 rounded-2xl bg-[#2563EB]/[0.045] p-3.5 sm:grid-cols-2 sm:items-center dark:bg-white/[0.04]">
+            <div className="grid gap-4 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] p-3.5 sm:grid-cols-2 sm:items-center dark:bg-white/[0.04]">
               <div className="flex items-center gap-3.5">
                 {appointment.doctorId ? (
                   <DoctorAvatar
@@ -419,12 +419,12 @@ export function AppointmentDetailPage() {
       <Card className={`${LIQUID_GLASS_CARD} overflow-hidden`}>
         <CardHeader className="flex-row items-center gap-3 px-6 pt-5 pb-2">
           <div className={GLASS_ICON_CIRCLE}>
-            <Calendar className="size-4 text-[#2563EB] dark:text-sky-400" />
+            <Calendar className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <h2 className="text-sm font-semibold">Booking Details</h2>
         </CardHeader>
         <CardContent className="px-6 pt-2 pb-5">
-          <div className="grid gap-4 rounded-2xl bg-[#2563EB]/[0.045] p-4 sm:grid-cols-2 lg:grid-cols-5 dark:bg-white/[0.04]">
+          <div className="grid gap-4 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] p-4 sm:grid-cols-2 lg:grid-cols-5 dark:bg-white/[0.04]">
             <div className="space-y-1">
               <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Bookmark className="size-3.5" />
@@ -610,7 +610,7 @@ export function AppointmentDetailPage() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CalendarClock className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <CalendarClock className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               Reschedule appointment
             </DialogTitle>
             <DialogDescription>
@@ -661,7 +661,7 @@ export function AppointmentDetailPage() {
             </Button>
             <Button
               type="button"
-              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
               disabled={busy || !newSessionId}
               onClick={() => void onReschedule()}
             >

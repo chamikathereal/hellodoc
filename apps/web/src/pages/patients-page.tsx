@@ -279,7 +279,7 @@ function PatientsDirectory() {
       icon: CalendarDays,
       hero: false,
       filterStatus: null,
-      iconClass: 'text-sky-600 dark:text-sky-400',
+      iconClass: 'text-[var(--doctor-accent-2-text,#0284C7)]',
       label: 'Registered This Month',
       value: counts?.thisMonth,
       hint: `New in ${monthLabel}`,
@@ -300,7 +300,7 @@ function PatientsDirectory() {
         <Button
           type="button"
           onClick={openCreate}
-          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+          className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         >
           <Plus className="size-4" />
           Register Patient
@@ -341,12 +341,22 @@ function PatientsDirectory() {
               }
               className={cn(
                 card.hero
-                  ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
+                  ? 'rounded-3xl border ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200'
                   : LIQUID_GLASS_CARD,
                 isClickable && 'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
-                isActive && !card.hero && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
+                isActive && !card.hero && 'border-[var(--doctor-accent,#2563EB)]/45 ring-2 ring-[var(--doctor-accent,#2563EB)]/25',
                 isActive && card.hero && 'ring-2 ring-white/50',
               )}
+              style={
+                card.hero
+                  ? {
+                      background: 'var(--doctor-hero-soft-bg)',
+                      borderColor: 'var(--doctor-hero-soft-border)',
+                      boxShadow: 'var(--doctor-hero-soft-shadow)',
+                      color: 'var(--doctor-hero-fg, #FFFFFF)',
+                    }
+                  : undefined
+              }
             >
               <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
                 <div
@@ -399,7 +409,7 @@ function PatientsDirectory() {
         <CardHeader className="gap-4 border-b border-white/60 pb-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <Users className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <Users className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <div>
               <CardTitle className="text-base font-semibold">Patient directory</CardTitle>
@@ -498,7 +508,7 @@ function PatientsDirectory() {
                 variant={viewMode === 'list' ? 'default' : 'ghost'}
                 className={cn(
                   'size-7 cursor-pointer rounded-full',
-                  viewMode === 'list' && 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]',
+                  viewMode === 'list' && 'bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]',
                 )}
                 aria-label="List view"
                 aria-pressed={viewMode === 'list'}
@@ -512,7 +522,7 @@ function PatientsDirectory() {
                 variant={viewMode === 'grid' ? 'default' : 'ghost'}
                 className={cn(
                   'size-7 cursor-pointer rounded-full',
-                  viewMode === 'grid' && 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]',
+                  viewMode === 'grid' && 'bg-[var(--doctor-accent,#2563EB)] text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]',
                 )}
                 aria-label="Grid view"
                 aria-pressed={viewMode === 'grid'}
@@ -583,7 +593,7 @@ function PatientsDirectory() {
                   <Button
                     type="button"
                     size="sm"
-                    className="h-8 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                    className="h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                     onClick={openCreate}
                   >
                     Register first patient

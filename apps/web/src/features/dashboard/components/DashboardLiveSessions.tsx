@@ -85,7 +85,7 @@ export function DashboardLiveSessions({ sessions }: DashboardLiveSessionsProps) 
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
         <div className="flex items-center gap-2.5">
           <div className={GLASS_ICON_CIRCLE}>
-            <CalendarClock className="size-4 text-blue-600 dark:text-blue-400" />
+            <CalendarClock className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <CardTitle className="text-base font-semibold">Active &amp; Upcoming Sessions</CardTitle>
@@ -165,7 +165,7 @@ export function DashboardLiveSessions({ sessions }: DashboardLiveSessionsProps) 
                           <div
                             className={cn(
                               'h-full rounded-full transition-all duration-500',
-                              isFull ? 'bg-amber-500' : 'bg-[#1D4ED8]',
+                              isFull ? 'bg-amber-500' : 'bg-[var(--doctor-accent-hover,#1D4ED8)]',
                             )}
                             style={{ width: `${Math.min(100, bookedPct)}%` }}
                           />
@@ -189,7 +189,7 @@ export function DashboardLiveSessions({ sessions }: DashboardLiveSessionsProps) 
                       <Button
                         asChild
                         size="sm"
-                        className="h-7 rounded-full bg-blue-600 px-3 text-xs font-medium hover:bg-blue-700 text-white! hover:text-white!"
+                        className="h-7 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-medium text-[var(--doctor-accent-fg,#FFFFFF)]! hover:bg-[var(--doctor-accent-hover,#1D4ED8)] hover:text-[var(--doctor-accent-fg,#FFFFFF)]!"
                       >
                         <Link to={`/sessions/${session.id}/queue`}>
                           <Play className="mr-1 size-3" />

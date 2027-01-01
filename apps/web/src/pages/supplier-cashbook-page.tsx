@@ -343,7 +343,7 @@ export function SupplierCashbookPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-            <Building2 className="size-5 text-[#2563EB] dark:text-sky-400" />
+            <Building2 className="size-5 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Supplier Management</h1>
@@ -358,28 +358,28 @@ export function SupplierCashbookPage({
         <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="suppliers"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <Building2 className="h-3.5 w-3.5" />
             Suppliers
           </TabsTrigger>
           <TabsTrigger
             value="outstanding"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <Receipt className="h-3.5 w-3.5" />
             Outstanding
           </TabsTrigger>
           <TabsTrigger
             value="make-payment"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <Banknote className="h-3.5 w-3.5" />
             Make Payment
           </TabsTrigger>
           <TabsTrigger
             value="history"
-            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
           >
             <History className="h-3.5 w-3.5" />
             Payment History
@@ -404,13 +404,21 @@ export function SupplierCashbookPage({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 p-5 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+            <div
+              className="rounded-3xl border p-5 ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200"
+              style={{
+                background: 'var(--doctor-hero-soft-bg)',
+                borderColor: 'var(--doctor-hero-soft-border)',
+                boxShadow: 'var(--doctor-hero-soft-shadow)',
+                color: 'var(--doctor-hero-fg, #FFFFFF)',
+              }}
+            >
               <div className="flex items-center gap-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
                   <Wallet className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold tracking-wider text-white/80 uppercase">Total Outstanding</p>
+                  <p className="text-[11px] font-semibold tracking-wider uppercase opacity-85">Total Outstanding</p>
                   <p
                     className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums"
                     title={`LKR ${formatMoney(summary?.totalOutstanding ?? 0)}`}
@@ -423,7 +431,7 @@ export function SupplierCashbookPage({
             <Card className={cn(LIQUID_GLASS_CARD, 'p-5')}>
               <div className="flex items-center gap-3.5">
                 <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
-                  <Users className="h-5 w-5 text-[#2563EB] dark:text-sky-400" />
+                  <Users className="h-5 w-5 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Suppliers with Outstanding</p>
@@ -480,7 +488,7 @@ export function SupplierCashbookPage({
                   className={cn(
                     'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
                     outstandingView === 'by_supplier'
-                      ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                      ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
                       : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                   )}
                 >
@@ -492,7 +500,7 @@ export function SupplierCashbookPage({
                   className={cn(
                     'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
                     outstandingView === 'unpaid_grns'
-                      ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                      ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
                       : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
                   )}
                 >
@@ -560,7 +568,7 @@ export function SupplierCashbookPage({
                             <TableCell className="py-3 text-right first:pl-6 last:pr-6">
                               <Button
                                 size="sm"
-                                className="h-8 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                                className="h-8 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                                 onClick={() => openPayGrnModal(grn)}
                               >
                                 Pay GRN
@@ -675,7 +683,7 @@ export function SupplierCashbookPage({
             <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
               <CardTitle className="flex items-center gap-2.5 text-base">
                 <div className={GLASS_ICON_CIRCLE}>
-                  <Banknote className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  <Banknote className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 </div>
                 Record Supplier / Multi-GRN Payment
               </CardTitle>
@@ -978,7 +986,7 @@ export function SupplierCashbookPage({
                   <Button
                     type="submit"
                     disabled={mpSubmitting || !mpSupplierId || mpTotalSettling <= 0 || hasMpInsufficientBalance}
-                    className="h-10 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                    className="h-10 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                   >
                     {mpSubmitting ? 'Recording...' : `Pay LKR ${formatMoney(mpTotalSettling)}`}
                   </Button>
@@ -1005,7 +1013,7 @@ export function SupplierCashbookPage({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <CardTitle className="flex items-center gap-2.5 text-base">
                   <div className={GLASS_ICON_CIRCLE}>
-                    <History className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <History className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <span>
                     Cash Book Ledger — Total Paid:{' '}
@@ -1017,7 +1025,7 @@ export function SupplierCashbookPage({
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
-                    className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                    className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-3.5 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                     onClick={() => {
                       setHistorySearch('');
                       setHistorySupplierId('ALL');

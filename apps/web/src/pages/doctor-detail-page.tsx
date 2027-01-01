@@ -312,7 +312,7 @@ export function DoctorDetailPage() {
                   size="sm"
                   disabled={reviewing}
                   onClick={() => setConfirmSigningAction('VERIFIED')}
-                  className="h-7 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3 text-xs text-white hover:bg-[#1D4ED8]"
+                  className="h-7 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 >
                   <Check className="size-3.5" />
                   Verify for signing
@@ -338,7 +338,7 @@ export function DoctorDetailPage() {
             <Button
               type="button"
               size="sm"
-              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+              className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
             >
               <Plus className="size-4" />
               Create Session
@@ -364,14 +364,14 @@ export function DoctorDetailPage() {
           <TabsList className="h-auto gap-2 bg-transparent p-0">
             <TabsTrigger
               value="schedule"
-              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
             >
               <CalendarDays className="size-3.5" />
               Schedule
             </TabsTrigger>
             <TabsTrigger
               value="payouts"
-              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent hover:text-foreground data-[state=active]:border-[var(--doctor-accent,#2563EB)]/35! data-[state=active]:bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))]! data-[state=active]:text-[var(--doctor-accent-text,#2563EB)]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
             >
               <Wallet className="size-3.5" />
               Payouts
@@ -392,7 +392,7 @@ export function DoctorDetailPage() {
           <CardHeader className="relative z-10 pb-3">
             <div className="flex items-center gap-3">
               <div className={GLASS_ICON_CIRCLE}>
-                <UserRound className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <UserRound className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <h2 className="text-base font-semibold text-foreground">Profile</h2>
             </div>
@@ -434,7 +434,7 @@ export function DoctorDetailPage() {
         <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
             <div className={GLASS_ICON_CIRCLE}>
-              <CalendarDays className="size-4 text-[#2563EB] dark:text-sky-400" />
+              <CalendarDays className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
             </div>
             <h2 className="text-base font-semibold text-foreground">Manage weekly schedule</h2>
           </div>
@@ -449,13 +449,13 @@ export function DoctorDetailPage() {
                   className={cn(
                     'flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition-all select-none',
                     checked
-                      ? 'border-[#2563EB]/40 bg-[#2563EB]/12 font-semibold text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
+                      ? 'border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] font-semibold text-[var(--doctor-accent-text,#2563EB)]'
                       : 'border-white/80 bg-white/60 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.05]',
                   )}
                 >
                   <input
                     type="checkbox"
-                    className="accent-[#2563EB] size-3.5 cursor-pointer"
+                    className="accent-[var(--doctor-accent,#2563EB)] size-3.5 cursor-pointer"
                     checked={checked}
                     onChange={(e) => {
                       setSelectedDays((prev) =>
@@ -554,7 +554,7 @@ export function DoctorDetailPage() {
             <div className={horizonOption === 'custom' ? 'sm:col-span-2 lg:col-span-6' : 'sm:col-span-2 lg:col-span-1'}>
               <Button
                 type="button"
-                className="h-9 w-full cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+                className="h-9 w-full cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 disabled={saving || selectedDays.length === 0 || doctor.status !== 'ACTIVE'}
                 onClick={async () => {
                   const validationError = horizonValid
@@ -611,7 +611,7 @@ export function DoctorDetailPage() {
           {templates.length > 0 ? (
             <div className="space-y-3 border-t border-white/50 pt-4 dark:border-white/10">
               <div className="flex items-center gap-2">
-                <Layers className="size-4 text-[#2563EB] dark:text-sky-400" />
+                <Layers className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                 <h3 className="text-sm font-semibold text-foreground">Current templates</h3>
               </div>
               <div className="overflow-hidden rounded-2xl border border-white/65 bg-white/40 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.03]">
@@ -732,13 +732,21 @@ export function DoctorDetailPage() {
           <TabsContent value="payouts" className="mt-0 space-y-4">
             {/* Top-level KPI Summary Cards */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 p-5 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+              <div
+                className="rounded-3xl border p-5 ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200"
+                style={{
+                  background: 'var(--doctor-hero-soft-bg)',
+                  borderColor: 'var(--doctor-hero-soft-border)',
+                  boxShadow: 'var(--doctor-hero-soft-shadow)',
+                  color: 'var(--doctor-hero-fg, #FFFFFF)',
+                }}
+              >
                 <div className="flex items-center gap-3.5">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm">
                     <Banknote className="size-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold tracking-wider text-white/80 uppercase">
+                    <p className="text-[11px] font-semibold tracking-wider uppercase opacity-85">
                       Total Earned
                     </p>
                     <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
@@ -825,7 +833,7 @@ export function DoctorDetailPage() {
               <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
                 <div className="flex items-center gap-3">
                   <div className={GLASS_ICON_CIRCLE}>
-                    <Wallet className="size-4 text-[#2563EB] dark:text-sky-400" />
+                    <Wallet className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -853,7 +861,7 @@ export function DoctorDetailPage() {
                 <Button
                   type="button"
                   size="sm"
-                  className="h-9 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+                  className="h-9 cursor-pointer gap-1.5 rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                   onClick={() => {
                     setPayoutTargetDate(null);
                     setPayoutDialogOpen(true);
@@ -898,8 +906,8 @@ export function DoctorDetailPage() {
                           className={cn(
                             'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
                             payoutView === 'earnings'
-                              ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                              : 'border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                              ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                              : 'border-white/75 bg-white/65 text-slate-700 hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200',
                           )}
                         >
                           Daily Earnings ({allDays.length})
@@ -910,8 +918,8 @@ export function DoctorDetailPage() {
                           className={cn(
                             'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
                             payoutView === 'history'
-                              ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
-                              : 'border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                              ? 'border-[var(--doctor-accent,#2563EB)]/35 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)] shadow-2xs'
+                              : 'border-white/75 bg-white/65 text-slate-700 hover:border-[var(--doctor-accent,#2563EB)]/25 hover:bg-accent dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200',
                           )}
                         >
                           Payout History ({allHistory.length})
@@ -940,7 +948,7 @@ export function DoctorDetailPage() {
                                   earningsStatusFilter === f.id
                                     ? f.id === 'OUTSTANDING'
                                       ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                                      : 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
+                                      : 'border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)]'
                                     : 'border-white/75 bg-white/60 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
                                 )}
                               >
@@ -968,7 +976,7 @@ export function DoctorDetailPage() {
                                 className={cn(
                                   'cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
                                   historyMethodFilter === f.id
-                                    ? 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
+                                    ? 'border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)]'
                                     : 'border-white/75 bg-white/60 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
                                 )}
                               >

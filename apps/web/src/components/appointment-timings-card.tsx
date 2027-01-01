@@ -55,7 +55,7 @@ export function AppointmentTimingsCard({ appointment }: { appointment: Appointme
       <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 px-6 pt-5 pb-2">
         <div className="flex items-center gap-3">
           <div className={GLASS_ICON_CIRCLE}>
-            <Layers className="size-4 text-[#2563EB] dark:text-sky-400" />
+            <Layers className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <h2 className="text-sm font-semibold">Queue Timeline</h2>
         </div>
@@ -66,7 +66,7 @@ export function AppointmentTimingsCard({ appointment }: { appointment: Appointme
 
       <CardContent className="px-6 pt-2 pb-5">
         {/* Stepper timeline */}
-        <div className="rounded-2xl bg-[#2563EB]/[0.045] px-5 py-6 sm:px-6 dark:bg-white/[0.04]">
+        <div className="rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] px-5 py-6 sm:px-6 dark:bg-white/[0.04]">
           <div className="grid grid-cols-1 gap-5 md:grid-cols-4 md:gap-0">
             {steps.map((step, idx) => {
               const isDone = Boolean(step.iso);
@@ -134,8 +134,8 @@ export function AppointmentTimingsCard({ appointment }: { appointment: Appointme
 
         {/* Bottom summary tiles: Waiting Time & Consultation Duration */}
         <div className="grid gap-3 pt-3 sm:grid-cols-2">
-          <div className="flex items-center gap-3.5 rounded-2xl bg-[#2563EB]/[0.045] px-5 py-4 dark:bg-white/[0.04]">
-            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[#2563EB] dark:text-sky-400')}>
+          <div className="flex items-center gap-3.5 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] px-5 py-4 dark:bg-white/[0.04]">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[var(--doctor-accent-text,#2563EB)]')}>
               <Clock className="size-5" />
             </div>
             <div className="min-w-0">
@@ -151,8 +151,8 @@ export function AppointmentTimingsCard({ appointment }: { appointment: Appointme
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 rounded-2xl bg-[#2563EB]/[0.045] px-5 py-4 dark:bg-white/[0.04]">
-            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[#2563EB] dark:text-sky-400')}>
+          <div className="flex items-center gap-3.5 rounded-2xl bg-[var(--doctor-accent,#2563EB)]/[0.045] px-5 py-4 dark:bg-white/[0.04]">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 text-[var(--doctor-accent-text,#2563EB)]')}>
               <Stethoscope className="size-5" />
             </div>
             <div className="min-w-0">

@@ -226,7 +226,7 @@ export function InvoiceDetailPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className={cn(LIQUID_GLASS_SUBCARD, 'space-y-1.5 p-3.5 text-xs')}>
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <User className="size-3.5 text-[#2563EB] dark:text-sky-400" />
+                  <User className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
                   Patient Details
                 </p>
                 <div className="flex justify-between gap-2">
@@ -241,7 +241,7 @@ export function InvoiceDetailPage() {
 
               <div className={cn(LIQUID_GLASS_SUBCARD, 'space-y-1.5 p-3.5 text-xs')}>
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <FileText className="size-3.5 text-[#2563EB] dark:text-sky-400" />
+                  <FileText className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
                   Invoice Status
                 </p>
                 <div className="flex justify-between gap-2">
@@ -355,7 +355,7 @@ export function InvoiceDetailPage() {
             <div className="flex flex-col gap-3 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between dark:border-white/12 dark:bg-white/[0.04]">
               <div className="space-y-1 text-xs">
                 <p className="flex items-center gap-1.5 font-semibold text-foreground">
-                  <CreditCard className="size-3.5 text-[#2563EB] dark:text-sky-400" />
+                  <CreditCard className="size-3.5 text-[var(--doctor-accent-text,#2563EB)]" />
                   Payment Details
                 </p>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
@@ -475,7 +475,7 @@ export function InvoiceDetailPage() {
               </div>
               <Button
                 type="button"
-                className="h-10 w-full cursor-pointer rounded-full bg-[#2563EB] text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                className="h-10 w-full cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
                 onClick={async () => {
                   setError(null);
                   try {

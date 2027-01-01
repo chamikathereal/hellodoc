@@ -384,8 +384,8 @@ export function DoctorFormDialog({
                         }}
                         className={`cursor-pointer rounded-full border px-2.5 py-0.5 text-[11px] transition-colors ${
                           selected
-                            ? 'border-[#2563EB]/40 bg-[#2563EB]/12 font-semibold text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
-                            : 'border-white/80 bg-white/60 text-muted-foreground hover:border-[#2563EB]/40 hover:text-foreground dark:border-white/12 dark:bg-white/[0.05]'
+                            ? 'border-[var(--doctor-accent,#2563EB)]/40 bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] font-semibold text-[var(--doctor-accent-text,#2563EB)]'
+                            : 'border-white/80 bg-white/60 text-muted-foreground hover:border-[var(--doctor-accent,#2563EB)]/40 hover:text-foreground dark:border-white/12 dark:bg-white/[0.05]'
                         }`}
                       >
                         {suggestion}
@@ -483,7 +483,7 @@ export function DoctorFormDialog({
             <div className="space-y-3 rounded-2xl border border-white/70 bg-white/50 p-3.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/12 text-[#2563EB] dark:bg-sky-400/15 dark:text-sky-300">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--doctor-accent-soft,rgba(37,99,235,0.12))] text-[var(--doctor-accent-text,#2563EB)]">
                     <KeyRound className="size-4" />
                   </div>
                   <div>
@@ -561,7 +561,7 @@ export function DoctorFormDialog({
       <Button
         type="submit"
         form="doctor-form-dialog"
-        className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#1D4ED8]"
+        className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm transition-colors hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
         disabled={form.formState.isSubmitting || loadingDoctor}
       >
         {form.formState.isSubmitting ? 'Saving…' : 'Save Doctor'}

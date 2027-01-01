@@ -25,7 +25,7 @@ const QUICK_ACTIONS = [
     description: 'Schedule sessions and view calendar',
     to: '/sessions',
     icon: CalendarClock,
-    color: 'text-sky-600 dark:text-sky-400 bg-sky-500/10',
+    color: 'text-[var(--doctor-accent-2-text,#0284C7)] bg-[var(--doctor-accent-2,#0EA5E9)]/12',
   },
   {
     title: 'Patient Directory',

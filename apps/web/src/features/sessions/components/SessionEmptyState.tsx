@@ -27,7 +27,7 @@ export function SessionEmptyState({
 
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-14 text-center">
-      <div className={cn(GLASS_ICON_CIRCLE, 'size-12 text-[#2563EB] dark:text-sky-400')}>
+      <div className={cn(GLASS_ICON_CIRCLE, 'size-12 text-[var(--doctor-accent-text,#2563EB)]')}>
         <CalendarPlus className="size-5" />
       </div>
       <div>
@@ -39,7 +39,7 @@ export function SessionEmptyState({
       <Button
         type="button"
         onClick={onCreate}
-        className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+        className="h-9 cursor-pointer rounded-full bg-[var(--doctor-accent,#2563EB)] px-4 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] shadow-sm hover:bg-[var(--doctor-accent-hover,#1D4ED8)]"
       >
         <CalendarPlus className="size-4" />
         Create Session

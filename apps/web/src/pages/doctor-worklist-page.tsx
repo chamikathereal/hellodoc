@@ -278,7 +278,7 @@ export function DoctorWorklistPage() {
               Waiting in Queue
             </CardTitle>
             <div className={GLASS_ICON_CIRCLE}>
-              <Clock className="size-4 text-sky-600 dark:text-sky-400" />
+              <Clock className="size-4 text-[var(--doctor-accent-2-text,#0284C7)]" />
             </div>
           </CardHeader>
           <CardContent>
@@ -332,7 +332,7 @@ export function DoctorWorklistPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <div className={GLASS_ICON_CIRCLE}>
-                <Stethoscope className="size-4 text-[var(--doctor-accent,#2563EB)]" />
+                <Stethoscope className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
               </div>
               <div>
                 <CardTitle className="text-base font-semibold">

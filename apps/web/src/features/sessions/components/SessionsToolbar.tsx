@@ -135,7 +135,7 @@ export function SessionsToolbar({ filters, doctors, onChange, onReset }: Props) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className={GLASS_ICON_CIRCLE}>
-            <CalendarDays className="size-4 text-[#2563EB] dark:text-sky-400" />
+            <CalendarDays className="size-4 text-[var(--doctor-accent-text,#2563EB)]" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-foreground">All sessions</h2>
@@ -152,7 +152,7 @@ export function SessionsToolbar({ filters, doctors, onChange, onReset }: Props) 
               variant={filters.view === 'list' ? 'default' : 'ghost'}
               className={
                 filters.view === 'list'
-                  ? 'h-7 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+                  ? 'h-7 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
                   : 'h-7 rounded-full px-3 text-xs'
               }
               onClick={() => setView('list')}
@@ -166,7 +166,7 @@ export function SessionsToolbar({ filters, doctors, onChange, onReset }: Props) 
               variant={filters.view === 'calendar' ? 'default' : 'ghost'}
               className={
                 filters.view === 'calendar'
-                  ? 'h-7 rounded-full bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+                  ? 'h-7 rounded-full bg-[var(--doctor-accent,#2563EB)] px-3 text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
                   : 'h-7 rounded-full px-3 text-xs'
               }
               onClick={() => setView('calendar')}
@@ -227,7 +227,7 @@ export function SessionsToolbar({ filters, doctors, onChange, onReset }: Props) 
           size="sm"
           className={
             filters.view === 'list'
-              ? 'h-8 flex-1 rounded-full bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+              ? 'h-8 flex-1 rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
               : 'h-8 flex-1 rounded-full text-xs'
           }
           variant={filters.view === 'list' ? 'default' : 'ghost'}
@@ -241,7 +241,7 @@ export function SessionsToolbar({ filters, doctors, onChange, onReset }: Props) 
           size="sm"
           className={
             filters.view === 'calendar'
-              ? 'h-8 flex-1 rounded-full bg-[#2563EB] text-xs font-semibold text-white hover:bg-[#1D4ED8]'
+              ? 'h-8 flex-1 rounded-full bg-[var(--doctor-accent,#2563EB)] text-xs font-semibold text-[var(--doctor-accent-fg,#FFFFFF)] hover:bg-[var(--doctor-accent-hover,#1D4ED8)]'
               : 'h-8 flex-1 rounded-full text-xs'
           }
           variant={filters.view === 'calendar' ? 'default' : 'ghost'}
