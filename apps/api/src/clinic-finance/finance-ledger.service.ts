@@ -511,10 +511,14 @@ export class FinanceLedgerService {
     return this.sql.withClient(async (client) => {
       await client.query('BEGIN');
       try {
+        // Lock both accounts in deterministic UUID order to avoid A->B vs B->A deadlocks.
+        const sortedIds = [dto.fromAccountId, dto.toAccountId].sort();
         const accountsRes = await client.query<{ id: string; name: string; active: boolean }>(
           `SELECT id, name, active FROM ${ctx.quotedSchema}.finance_accounts
-           WHERE id = ANY($1::uuid[])`,
-          [[dto.fromAccountId, dto.toAccountId]],
+           WHERE id = ANY($1::uuid[])
+           ORDER BY id ASC
+           FOR UPDATE`,
+          [sortedIds],
         );
         const fromAcc = accountsRes.rows.find((r) => r.id === dto.fromAccountId);
         const toAcc = accountsRes.rows.find((r) => r.id === dto.toAccountId);

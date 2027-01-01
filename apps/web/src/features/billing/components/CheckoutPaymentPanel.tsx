@@ -124,15 +124,44 @@ export function CheckoutPaymentPanel({
     }
   };
 
+  const parsePositiveAmount = (raw: string) => {
+    const val = Number.parseFloat(raw);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  };
+
+  const rebalanceLastLine = (lines: SplitPaymentLine[]): SplitPaymentLine[] => {
+    if (lines.length < 2) return lines;
+    const lastIndex = lines.length - 1;
+    const otherSum = lines.reduce(
+      (sum, line, idx) => (idx === lastIndex ? sum : sum + parsePositiveAmount(line.amount)),
+      0,
+    );
+    const remaining = Math.max(0, Math.round((grandTotal - otherSum) * 100) / 100);
+    return lines.map((line, idx) =>
+      idx === lastIndex
+        ? { ...line, amount: grandTotal > 0 ? remaining.toFixed(2) : '' }
+        : line,
+    );
+  };
+
   const updateLine = (id: string, patch: Partial<SplitPaymentLine>) => {
     onSplitLinesChange(
       splitLines.map((line) => (line.id === id ? { ...line, ...patch } : line)),
     );
   };
 
+  const updateLineAmount = (index: number, amount: string) => {
+    const next = splitLines.map((line, idx) =>
+      idx === index ? { ...line, amount } : line,
+    );
+    // Auto-calculate the last line whenever an earlier line changes.
+    onSplitLinesChange(index < next.length - 1 ? rebalanceLastLine(next) : next);
+  };
+
   const removeLine = (id: string) => {
     if (splitLines.length <= 1) return;
-    onSplitLinesChange(splitLines.filter((line) => line.id !== id));
+    const remainingLines = splitLines.filter((line) => line.id !== id);
+    onSplitLinesChange(rebalanceLastLine(remainingLines));
   };
 
   const addLine = () => {
@@ -307,7 +336,7 @@ export function CheckoutPaymentPanel({
                     min="0.01"
                     step="0.01"
                     value={line.amount}
-                    onChange={(e) => updateLine(line.id, { amount: e.target.value })}
+                    onChange={(e) => updateLineAmount(index, e.target.value)}
                     placeholder="0.00"
                     aria-label={`Payment line ${index + 1} amount`}
                     className={`h-8 w-28 text-right text-xs tabular-nums ${

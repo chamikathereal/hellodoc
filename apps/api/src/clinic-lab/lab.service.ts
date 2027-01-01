@@ -355,6 +355,20 @@ export class LabService {
 
   async listEncounterLabRequests(ctx: ClinicContext, encounterId: string) {
     return this.sql.withClient(async (client) => {
+      if (ctx.role === 'CLINIC_DOCTOR') {
+        const encRes = await client.query<{ doctor_id: string }>(
+          `SELECT doctor_id FROM ${ctx.quotedSchema}.clinical_encounters WHERE id = $1`,
+          [encounterId],
+        );
+        const enc = encRes.rows[0];
+        if (!enc) {
+          throw new NotFoundException('Encounter not found');
+        }
+        if (enc.doctor_id !== ctx.doctorId) {
+          throw new BadRequestException('You can only view lab requests for your own encounters');
+        }
+      }
+
       const res = await client.query<{
         id: string;
         lab_service_id: string;
@@ -397,30 +411,73 @@ export class LabService {
           id: string;
           appointment_id: string;
           patient_id: string;
+          doctor_id: string;
+          status: string;
         }>(
-          `SELECT id, appointment_id, patient_id
+          `SELECT id, appointment_id, patient_id, doctor_id, status
            FROM ${ctx.quotedSchema}.clinical_encounters
-           WHERE id = $1`,
+           WHERE id = $1
+           FOR UPDATE`,
           [encounterId],
         );
         const enc = encRes.rows[0];
         if (!enc) {
           throw new NotFoundException('Encounter not found');
         }
+        if (ctx.role === 'CLINIC_DOCTOR' && enc.doctor_id !== ctx.doctorId) {
+          throw new BadRequestException('You can only update lab requests for your own encounters');
+        }
+        if (enc.status !== 'DRAFT') {
+          throw new ConflictException('Cannot modify lab requests on a signed encounter');
+        }
 
-        await client.query(
-          `DELETE FROM ${ctx.quotedSchema}.encounter_lab_requests WHERE encounter_id = $1`,
+        // Preserve existing rows (IDs, timestamps, created_by) via diff/upsert.
+        const existingRes = await client.query<{
+          id: string;
+          lab_service_id: string;
+          notes: string | null;
+        }>(
+          `SELECT id, lab_service_id, notes
+           FROM ${ctx.quotedSchema}.encounter_lab_requests
+           WHERE encounter_id = $1`,
           [encounterId],
         );
+        const existingByService = new Map(existingRes.rows.map((row) => [row.lab_service_id, row]));
 
-        const seen = new Set<string>();
+        const desiredByService = new Map<string, string | null>();
         for (const req of dto.requests) {
-          if (seen.has(req.labServiceId)) continue;
-          seen.add(req.labServiceId);
+          if (desiredByService.has(req.labServiceId)) continue;
+          desiredByService.set(req.labServiceId, cleanOptional(req.notes));
+        }
+
+        const removedIds = existingRes.rows
+          .filter((row) => !desiredByService.has(row.lab_service_id))
+          .map((row) => row.id);
+        if (removedIds.length > 0) {
+          await client.query(
+            `DELETE FROM ${ctx.quotedSchema}.encounter_lab_requests
+             WHERE encounter_id = $1 AND id = ANY($2::uuid[])`,
+            [encounterId, removedIds],
+          );
+        }
+
+        for (const [labServiceId, notes] of desiredByService.entries()) {
+          const existing = existingByService.get(labServiceId);
+          if (existing) {
+            if ((existing.notes ?? null) !== (notes ?? null)) {
+              await client.query(
+                `UPDATE ${ctx.quotedSchema}.encounter_lab_requests
+                 SET notes = $2
+                 WHERE id = $1`,
+                [existing.id, notes],
+              );
+            }
+            continue;
+          }
 
           const svcRes = await client.query<{ id: string; active: boolean }>(
             `SELECT id, active FROM ${ctx.quotedSchema}.lab_services WHERE id = $1`,
-            [req.labServiceId],
+            [labServiceId],
           );
           if (!svcRes.rows[0] || !svcRes.rows[0].active) {
             throw new BadRequestException('One or more selected lab services are unavailable');
@@ -435,8 +492,8 @@ export class LabService {
               encounterId,
               enc.appointment_id,
               enc.patient_id,
-              req.labServiceId,
-              cleanOptional(req.notes),
+              labServiceId,
+              notes,
               ctx.userId,
             ],
           );

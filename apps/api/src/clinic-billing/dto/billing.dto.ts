@@ -452,3 +452,53 @@ export class PendingPrescriptionsQueryDto {
   @IsUUID()
   patientId?: string;
 }
+
+export class MarkDoctorFeePaidDto {
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  from?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  to?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(MONEY)
+  amount?: string;
+
+  @IsOptional()
+  @IsIn(['CASH', 'BANK_TRANSFER', 'CHEQUE'])
+  paymentMethod?: 'CASH' | 'BANK_TRANSFER' | 'CHEQUE';
+
+  @IsOptional()
+  @IsUUID()
+  accountId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  referenceNo?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  paidAt?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  notes?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  bankName?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  payableDate?: string;
+}

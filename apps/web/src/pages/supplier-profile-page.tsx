@@ -647,6 +647,7 @@ export function SupplierProfilePage() {
         onOpenChange={setPaymentOpen}
         supplierId={supplier.id}
         bills={bills}
+        payments={payments}
         onSuccess={() => {
           void queryClient.invalidateQueries({ queryKey: ['inventory-supplier-profile', id] });
           void queryClient.invalidateQueries({ queryKey: ['inventory-suppliers'] });

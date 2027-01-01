@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { api, ApiError } from '@/lib/api';
+import { useClinicAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { cn } from '@/lib/utils';
 import {
@@ -31,6 +32,7 @@ import {
   clearCheque,
   createCheque,
   depositCheque,
+  formatAmount,
   formatLkr,
   formatLkrCompact,
   todayStr,
@@ -208,6 +210,8 @@ function SearchablePartySelect({
 }
 
 export function FinanceChequesPage() {
+  const { user } = useClinicAuth();
+  const isManager = user?.role === 'clinic_manager';
   const invalidateAll = useInvalidateAllFinance();
   const { data: accountsData } = useFinanceAccounts();
   const bankAccounts = (accountsData?.items ?? []).filter(
@@ -515,11 +519,8 @@ export function FinanceChequesPage() {
                   <TableCell className="whitespace-nowrap text-xs tabular-nums">
                     {chq.payableDate}
                   </TableCell>
-                  <TableCell
-                    className="whitespace-nowrap text-right text-xs font-semibold tabular-nums"
-                    title={formatLkr(chq.amount)}
-                  >
-                    {formatLkrCompact(chq.amount)}
+                  <TableCell className="whitespace-nowrap text-right text-xs font-semibold tabular-nums">
+                    {formatAmount(chq.amount)}
                   </TableCell>
                   <TableCell>
                     <Badge variant={statusBadgeVariant(chq.status)} className="text-[10px]">
@@ -566,7 +567,7 @@ export function FinanceChequesPage() {
                           Clear
                         </Button>
                       ) : null}
-                      {chq.status !== 'BOUNCED' ? (
+                      {isManager && chq.status !== 'BOUNCED' ? (
                         <Button
                           type="button"
                           variant="ghost"

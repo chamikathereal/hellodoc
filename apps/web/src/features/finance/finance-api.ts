@@ -461,13 +461,17 @@ export function defaultAccountIdForMethod(
   return match?.id ?? '';
 }
 
-export function formatLkr(value: number | string | null | undefined): string {
+export function formatAmount(value: number | string | null | undefined): string {
   const n = Number(value ?? 0);
-  if (!Number.isFinite(n)) return 'LKR 0.00';
-  return `LKR ${n.toLocaleString('en-LK', {
+  if (!Number.isFinite(n)) return '0.00';
+  return n.toLocaleString('en-LK', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`;
+  });
+}
+
+export function formatLkr(value: number | string | null | undefined): string {
+  return `LKR ${formatAmount(value)}`;
 }
 
 export function formatLkrCompact(value: number | string | null | undefined): string {
@@ -483,11 +487,8 @@ export function formatLkrCompact(value: number | string | null | undefined): str
 
   if (abs >= 1_000_000_000) return fmt(abs / 1_000_000_000, 'B');
   if (abs >= 1_000_000) return fmt(abs / 1_000_000, 'M');
-  if (abs >= 1_000) return fmt(abs / 1_000, 'K');
-  return `${sign}LKR ${abs.toLocaleString('en-LK', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+  if (abs >= 100_000) return fmt(abs / 1_000, 'K');
+  return `${sign}LKR ${formatAmount(abs)}`;
 }
 
 export function startOfMonthStr(): string {

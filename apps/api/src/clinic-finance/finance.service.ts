@@ -476,39 +476,46 @@ export class FinanceService {
   }
 
   async depositCheque(ctx: ClinicContext, id: string, dto: DepositChequeDto) {
-    return this.sql.withClient(async (client) => {
-      const chequeRes = await client.query<{ id: string; status: ChequeStatus; notes: string | null }>(
-        `SELECT id, status, notes FROM ${ctx.quotedSchema}.cheques WHERE id = $1`,
-        [id],
-      );
-      const cheque = chequeRes.rows[0];
-      if (!cheque) throw new NotFoundException('Cheque not found');
-      if (cheque.status !== 'IN_HAND') {
-        throw new ConflictException(`Cannot deposit a cheque in ${cheque.status} status`);
+    await this.sql.withClient(async (client) => {
+      await client.query('BEGIN');
+      try {
+        const chequeRes = await client.query<{ id: string; status: ChequeStatus; notes: string | null }>(
+          `SELECT id, status, notes FROM ${ctx.quotedSchema}.cheques WHERE id = $1 FOR UPDATE`,
+          [id],
+        );
+        const cheque = chequeRes.rows[0];
+        if (!cheque) throw new NotFoundException('Cheque not found');
+        if (cheque.status !== 'IN_HAND') {
+          throw new ConflictException(`Cannot deposit a cheque in ${cheque.status} status`);
+        }
+
+        const accRes = await client.query<{ id: string; account_type: string; active: boolean }>(
+          `SELECT id, account_type, active FROM ${ctx.quotedSchema}.finance_accounts WHERE id = $1`,
+          [dto.accountId],
+        );
+        const acc = accRes.rows[0];
+        if (!acc || !acc.active || acc.account_type !== 'BANK') {
+          throw new BadRequestException('Select an active bank account to deposit this cheque');
+        }
+
+        const depositedAt = dto.depositedAt ? new Date(dto.depositedAt) : new Date();
+        const notes = dto.notes?.trim()
+          ? [cheque.notes, dto.notes.trim()].filter(Boolean).join(' | ')
+          : cheque.notes;
+
+        await client.query(
+          `UPDATE ${ctx.quotedSchema}.cheques
+           SET status = 'DEPOSITED', account_id = $2, deposited_at = $3, notes = $4
+           WHERE id = $1`,
+          [id, acc.id, depositedAt.toISOString(), notes],
+        );
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
       }
-
-      const accRes = await client.query<{ id: string; account_type: string; active: boolean }>(
-        `SELECT id, account_type, active FROM ${ctx.quotedSchema}.finance_accounts WHERE id = $1`,
-        [dto.accountId],
-      );
-      const acc = accRes.rows[0];
-      if (!acc || !acc.active || acc.account_type !== 'BANK') {
-        throw new BadRequestException('Select an active bank account to deposit this cheque');
-      }
-
-      const depositedAt = dto.depositedAt ? new Date(dto.depositedAt) : new Date();
-      const notes = dto.notes?.trim()
-        ? [cheque.notes, dto.notes.trim()].filter(Boolean).join(' | ')
-        : cheque.notes;
-
-      await client.query(
-        `UPDATE ${ctx.quotedSchema}.cheques
-         SET status = 'DEPOSITED', account_id = $2, deposited_at = $3, notes = $4
-         WHERE id = $1`,
-        [id, acc.id, depositedAt.toISOString(), notes],
-      );
-      return this.getChequeById(ctx, id);
     });
+    return this.getChequeById(ctx, id);
   }
 
   async clearCheque(ctx: ClinicContext, id: string, dto: ClearChequeDto) {

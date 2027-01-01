@@ -23,7 +23,7 @@ import { FinanceAccountSelect } from '@/features/finance/finance-account-select'
 import { useFinanceAccounts } from '@/features/finance/finance-api';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
-import { SUPPLIER_PAYMENT_METHODS, type SupplierBill } from '../types';
+import { SUPPLIER_PAYMENT_METHODS, type SupplierBill, type SupplierPayment } from '../types';
 
 export type PayGrnTarget = {
   id: string;
@@ -48,6 +48,7 @@ type RecordSupplierPaymentDialogProps = {
   onOpenChange: (open: boolean) => void;
   supplierId: string;
   bills: SupplierBill[];
+  payments?: SupplierPayment[];
   grnTarget?: PayGrnTarget | null;
   availableCredit?: number;
   onSuccess: () => void;
@@ -58,6 +59,7 @@ export function RecordSupplierPaymentDialog({
   onOpenChange,
   supplierId,
   bills,
+  payments,
   grnTarget,
   availableCredit = 0,
   onSuccess,
@@ -129,26 +131,75 @@ export function RecordSupplierPaymentDialog({
     },
   );
 
+  const parsePositiveAmount = (raw: string) => {
+    const val = Number(raw);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  };
+
+  const getSelectedGrnOutstanding = (): number => {
+    if (grnTarget) return Number(grnTarget.outstandingAmount) || 0;
+    if (selectedGrnId === 'NONE' || !payments) return 0;
+    const bill = bills.find((b) => b.id === selectedGrnId);
+    if (!bill) return 0;
+    const alreadyPaid = payments
+      .filter((p) => p.grnId === bill.id && p.status !== 'BOUNCED')
+      .reduce((sum, p) => sum + parsePositiveAmount(p.amount), 0);
+    return Math.max(0, Math.round((Number(bill.totalAmount) - alreadyPaid) * 100) / 100);
+  };
+
+  const targetOutstanding = getSelectedGrnOutstanding();
+  const hasFixedTarget = Boolean(grnTarget) || (selectedGrnId !== 'NONE' && Boolean(payments) && targetOutstanding > 0);
+
+  const rebalanceLastLine = (nextLines: PaymentLine[]): PaymentLine[] => {
+    if (!hasFixedTarget || targetOutstanding <= 0 || nextLines.length < 2) return nextLines;
+    const lastIndex = nextLines.length - 1;
+    const otherSum = nextLines.reduce(
+      (sum, line, idx) => (idx === lastIndex ? sum : sum + parsePositiveAmount(line.amount)),
+      0,
+    );
+    const remaining = Math.max(0, Math.round((targetOutstanding - otherSum) * 100) / 100);
+    return nextLines.map((line, idx) =>
+      idx === lastIndex ? { ...line, amount: remaining.toFixed(2) } : line,
+    );
+  };
+
   const addLine = () => {
-    setLines((prev) => [
-      ...prev,
-      {
-        paymentMethod: 'BANK_TRANSFER',
-        amount: '',
-        referenceNo: '',
-        accountId: '',
-        bankName: '',
-        payableDate: new Date().toISOString().slice(0, 10),
-      },
-    ]);
+    setLines((prev) => {
+      const currentTotal = prev.reduce((sum, line) => sum + parsePositiveAmount(line.amount), 0);
+      const remaining =
+        hasFixedTarget && targetOutstanding > 0
+          ? Math.max(0, Math.round((targetOutstanding - currentTotal) * 100) / 100)
+          : 0;
+      return [
+        ...prev,
+        {
+          paymentMethod: 'BANK_TRANSFER',
+          amount: remaining > 0 ? remaining.toFixed(2) : '',
+          referenceNo: '',
+          accountId: '',
+          bankName: '',
+          payableDate: new Date().toISOString().slice(0, 10),
+        },
+      ];
+    });
   };
 
   const removeLine = (index: number) => {
-    setLines((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== index) : prev));
+    setLines((prev) => {
+      if (prev.length <= 1) return prev;
+      return rebalanceLastLine(prev.filter((_, i) => i !== index));
+    });
   };
 
   const updateLine = (index: number, patch: Partial<PaymentLine>) => {
-    setLines((prev) => prev.map((line, i) => (i === index ? { ...line, ...patch } : line)));
+    setLines((prev) => {
+      const next = prev.map((line, i) => (i === index ? { ...line, ...patch } : line));
+      // When paying a specific GRN with multiple methods, auto-calculate the last line.
+      if (patch.amount !== undefined && hasFixedTarget && index < next.length - 1) {
+        return rebalanceLastLine(next);
+      }
+      return next;
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

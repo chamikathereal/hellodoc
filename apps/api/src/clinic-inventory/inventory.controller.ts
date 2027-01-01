@@ -79,23 +79,23 @@ export class InventoryController {
     return this.inventory.updateSupplier(ctx, id, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('suppliers/:id/deactivate')
   async deactivateSupplier(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.setSupplierActive(ctx, id, false);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('suppliers/:id/activate')
   async activateSupplier(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.setSupplierActive(ctx, id, true);
   }
 
@@ -153,33 +153,33 @@ export class InventoryController {
     return this.inventory.createBrand(ctx, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('brands/:id/deactivate')
   async deactivateBrand(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.setBrandActive(ctx, id, false);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('brands/:id/activate')
   async activateBrand(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.setBrandActive(ctx, id, true);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Delete('brands/:id')
   async deleteBrand(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.deleteBrand(ctx, id);
   }
 
@@ -204,14 +204,14 @@ export class InventoryController {
     return this.inventory.createStockItem(ctx, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Patch('stock-items/:id')
   async updateStockItem(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateStockItemDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.inventory.updateStockItem(ctx, id, dto);
   }
 

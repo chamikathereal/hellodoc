@@ -50,24 +50,24 @@ export class FinanceController {
     return this.finance.listAccounts(ctx, query);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('accounts')
   async createAccount(
     @CurrentSession() session: AuthenticatedSession,
     @Body() dto: CreateAccountDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.finance.createAccount(ctx, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Patch('accounts/:id')
   async updateAccount(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateAccountDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.finance.updateAccount(ctx, id, dto);
   }
 
@@ -83,33 +83,33 @@ export class FinanceController {
     return this.ledger.getLedger(ctx, query);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('transfers')
   async createTransfer(
     @CurrentSession() session: AuthenticatedSession,
     @Body() dto: CreateTransferDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.ledger.createTransfer(ctx, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('adjustments')
   async createAdjustment(
     @CurrentSession() session: AuthenticatedSession,
     @Body() dto: CreateAdjustmentDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.ledger.createAdjustment(ctx, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('reconciliations')
   async createReconciliation(
     @CurrentSession() session: AuthenticatedSession,
     @Body() dto: CreateReconciliationDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.ledger.createReconciliation(ctx, dto);
   }
 
@@ -179,14 +179,14 @@ export class FinanceController {
     return this.finance.clearCheque(ctx, id, dto);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier')
+  @Roles('clinic_manager')
   @Post('cheques/:id/bounce')
   async bounceCheque(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: BounceChequeDto,
   ) {
-    const ctx = await this.clinicContext.resolveFinance(session);
+    const ctx = await this.clinicContext.resolve(session);
     return this.finance.bounceCheque(ctx, id, dto);
   }
 

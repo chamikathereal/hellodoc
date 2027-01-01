@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/table';
 import { DoctorPayoutDialog } from '@/features/finance/doctor-payout-dialog';
 import {
+  formatAmount,
   formatLkr,
   formatLkrCompact,
   useInvalidateAllFinance,
@@ -151,9 +152,9 @@ export function FinanceOutstandingPage() {
                 <TableHead className="text-[11px]">INVOICE #</TableHead>
                 <TableHead className="text-[11px]">PATIENT</TableHead>
                 <TableHead className="text-[11px]">STATUS</TableHead>
-                <TableHead className="text-right text-[11px]">TOTAL</TableHead>
-                <TableHead className="text-right text-[11px]">PAID (NET)</TableHead>
-                <TableHead className="text-right text-[11px]">BALANCE</TableHead>
+                <TableHead className="text-right text-[11px]">TOTAL (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">PAID (NET) (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">BALANCE (LKR)</TableHead>
                 <TableHead className="text-right text-[11px]">ACTION</TableHead>
               </TableRow>
             </TableHeader>
@@ -177,14 +178,14 @@ export function FinanceOutstandingPage() {
                     <TableCell>
                       <Badge variant="outline" className="text-[10px]">{inv.status}</Badge>
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(inv.invoiceTotal)}>
-                      {formatLkrCompact(inv.invoiceTotal)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(inv.invoiceTotal)}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(inv.paidNet)}>
-                      {formatLkrCompact(inv.paidNet)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(inv.paidNet)}
                     </TableCell>
-                    <TableCell className="text-right text-xs font-semibold text-emerald-600 tabular-nums" title={formatLkr(inv.balance)}>
-                      {formatLkrCompact(inv.balance)}
+                    <TableCell className="whitespace-nowrap text-right text-xs font-semibold text-emerald-600 tabular-nums">
+                      {formatAmount(inv.balance)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
@@ -207,9 +208,9 @@ export function FinanceOutstandingPage() {
                 <TableHead className="text-[11px]">GRN #</TableHead>
                 <TableHead className="text-[11px]">SUPPLIER</TableHead>
                 <TableHead className="text-[11px]">DATE</TableHead>
-                <TableHead className="text-right text-[11px]">TOTAL</TableHead>
-                <TableHead className="text-right text-[11px]">PAID</TableHead>
-                <TableHead className="text-right text-[11px]">BALANCE</TableHead>
+                <TableHead className="text-right text-[11px]">TOTAL (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">PAID (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">BALANCE (LKR)</TableHead>
                 <TableHead className="text-right text-[11px]">ACTION</TableHead>
               </TableRow>
             </TableHeader>
@@ -228,14 +229,14 @@ export function FinanceOutstandingPage() {
                     <TableCell className="text-xs text-muted-foreground tabular-nums">
                       {g.createdAt.slice(0, 10)}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(g.totalAmount)}>
-                      {formatLkrCompact(g.totalAmount)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(g.totalAmount)}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(g.paidAmount)}>
-                      {formatLkrCompact(g.paidAmount)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(g.paidAmount)}
                     </TableCell>
-                    <TableCell className="text-right text-xs font-semibold text-rose-600 tabular-nums" title={formatLkr(g.balance)}>
-                      {formatLkrCompact(g.balance)}
+                    <TableCell className="whitespace-nowrap text-right text-xs font-semibold text-rose-600 tabular-nums">
+                      {formatAmount(g.balance)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Link
@@ -257,9 +258,9 @@ export function FinanceOutstandingPage() {
               <TableRow className="bg-muted/40">
                 <TableHead className="text-[11px]">DOCTOR</TableHead>
                 <TableHead className="text-[11px]">SPECIALIZATION</TableHead>
-                <TableHead className="text-right text-[11px]">EARNED</TableHead>
-                <TableHead className="text-right text-[11px]">PAID</TableHead>
-                <TableHead className="text-right text-[11px]">OUTSTANDING</TableHead>
+                <TableHead className="text-right text-[11px]">EARNED (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">PAID (LKR)</TableHead>
+                <TableHead className="text-right text-[11px]">OUTSTANDING (LKR)</TableHead>
                 <TableHead className="text-right text-[11px]">ACTION</TableHead>
               </TableRow>
             </TableHeader>
@@ -284,14 +285,14 @@ export function FinanceOutstandingPage() {
                     <TableCell className="text-xs text-muted-foreground">
                       {d.specialization || '—'}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(d.earnedFee)}>
-                      {formatLkrCompact(d.earnedFee)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(d.earnedFee)}
                     </TableCell>
-                    <TableCell className="text-right text-xs tabular-nums" title={formatLkr(d.paidAmount)}>
-                      {formatLkrCompact(d.paidAmount)}
+                    <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                      {formatAmount(d.paidAmount)}
                     </TableCell>
-                    <TableCell className="text-right text-xs font-semibold text-rose-600 tabular-nums" title={formatLkr(d.balance)}>
-                      {formatLkrCompact(d.balance)}
+                    <TableCell className="whitespace-nowrap text-right text-xs font-semibold text-rose-600 tabular-nums">
+                      {formatAmount(d.balance)}
                     </TableCell>
                     <TableCell className="text-right">
                       <Button
@@ -325,7 +326,7 @@ export function FinanceOutstandingPage() {
                 <TableHead className="text-[11px]">TYPE</TableHead>
                 <TableHead className="text-[11px]">VENDOR</TableHead>
                 <TableHead className="text-[11px]">REF #</TableHead>
-                <TableHead className="text-right text-[11px]">AMOUNT</TableHead>
+                <TableHead className="text-right text-[11px]">AMOUNT (LKR)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -347,8 +348,8 @@ export function FinanceOutstandingPage() {
                       {l.vendorName || '—'}
                     </TableCell>
                     <TableCell className="font-mono text-xs">{l.invoiceRefNo || '—'}</TableCell>
-                    <TableCell className="text-right text-xs font-semibold text-rose-600 tabular-nums" title={formatLkr(l.amount)}>
-                      {formatLkrCompact(l.amount)}
+                    <TableCell className="whitespace-nowrap text-right text-xs font-semibold text-rose-600 tabular-nums">
+                      {formatAmount(l.amount)}
                     </TableCell>
                   </TableRow>
                 ))

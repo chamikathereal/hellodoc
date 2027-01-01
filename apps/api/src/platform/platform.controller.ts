@@ -4,7 +4,12 @@ import type { AuthenticatedSession } from '../auth/session.service.js';
 import { AuditService } from '../audit/audit.service.js';
 import { ClinicRegistrationService } from '../clinic-registration/clinic-registration.service.js';
 import { TenantProvisioningService } from '../tenant-provisioning/tenant-provisioning.service.js';
-import { ListClinicsQueryDto, ListRegistrationsQueryDto } from './dto/list-query.dto.js';
+import {
+  ListClinicsQueryDto,
+  ListRegistrationsQueryDto,
+  RejectRegistrationDto,
+  ToggleTenantSmsDto,
+} from './dto/list-query.dto.js';
 import { PrismaPlatformService } from './prisma-platform.service.js';
 
 @Controller('platform')
@@ -97,10 +102,10 @@ export class PlatformController {
   @Post('clinics/:id/toggle-sms')
   async toggleSms(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: { enabled?: boolean },
+    @Body() body: ToggleTenantSmsDto,
     @CurrentSession() session: AuthenticatedSession,
   ) {
-    const enabled = Boolean(body?.enabled);
+    const enabled = body.enabled;
     const updated = await this.prisma.tenant.update({
       where: { id },
       data: { smsEnabled: enabled },
@@ -135,9 +140,9 @@ export class PlatformController {
   reject(
     @Param('id', ParseUUIDPipe) id: string,
     @CurrentSession() session: AuthenticatedSession,
-    @Body() body: { reason?: string },
+    @Body() body: RejectRegistrationDto,
   ) {
-    return this.registrations.reject(id, session.userId, body?.reason);
+    return this.registrations.reject(id, session.userId, body.reason);
   }
 
   @Roles('platform_admin')

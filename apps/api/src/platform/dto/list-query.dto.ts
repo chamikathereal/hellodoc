@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 
 export class ListRegistrationsQueryDto {
   @IsOptional()
@@ -37,4 +37,16 @@ export class ListClinicsQueryDto {
   @IsInt()
   @Min(0)
   offset?: number;
+}
+
+export class ToggleTenantSmsDto {
+  @IsBoolean()
+  enabled!: boolean;
+}
+
+export class RejectRegistrationDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  reason?: string;
 }

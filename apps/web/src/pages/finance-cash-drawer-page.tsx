@@ -23,9 +23,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ApiError } from '@/lib/api';
+import { useClinicAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import {
   createReconciliation,
+  formatAmount,
   formatLkr,
   formatLkrCompact,
   startOfMonthStr,
@@ -52,6 +54,8 @@ const CATEGORY_PILLS: Array<{ label: string; value?: FinanceTxCategory }> = [
 ];
 
 export function FinanceCashDrawerPage() {
+  const { user } = useClinicAuth();
+  const isManager = user?.role === 'clinic_manager';
   const { data: accountsData, isLoading: loadingAccounts } = useFinanceAccounts();
   const invalidateAll = useInvalidateAllFinance();
 
@@ -235,9 +239,8 @@ export function FinanceCashDrawerPage() {
                       <>
                         {' · '}Variance:{' '}
                         <span
-                          className={`font-medium tabular-nums ${
-                            reconData.latest.variance !== 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-600'
-                          }`}
+                          className={`font-medium tabular-nums ${reconData.latest.variance !== 0 ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-600'
+                            }`}
                           title={formatLkr(reconData.latest.variance)}
                         >
                           {formatLkrCompact(reconData.latest.variance)}
@@ -264,17 +267,19 @@ export function FinanceCashDrawerPage() {
                   <History className="mr-1.5 size-3.5" />
                   Count History
                 </Button>
-                <Button
-                  type="button"
-                  variant={reconData?.reconciliationRequired ? 'default' : 'outline'}
-                  size="sm"
-                  onClick={() => {
-                    setCountedAmount(String(activeAccount.currentBalance));
-                    setReconOpen(true);
-                  }}
-                >
-                  {reconData?.reconciliationRequired ? 'Reconcile Now' : 'Record Cash Count'}
-                </Button>
+                {isManager ? (
+                  <Button
+                    type="button"
+                    variant={reconData?.reconciliationRequired ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => {
+                      setCountedAmount(String(activeAccount.currentBalance));
+                      setReconOpen(true);
+                    }}
+                  >
+                    {reconData?.reconciliationRequired ? 'Reconcile Now' : 'Record Cash Count'}
+                  </Button>
+                ) : null}
               </div>
             </CardContent>
           </Card>
@@ -428,9 +433,9 @@ export function FinanceCashDrawerPage() {
                   <TableHeader>
                     <TableRow className="bg-muted/40">
                       <TableHead className="whitespace-nowrap text-[11px]">DATE &amp; TIME</TableHead>
-                      <TableHead className="whitespace-nowrap text-right text-[11px]">ERP BOOK</TableHead>
-                      <TableHead className="whitespace-nowrap text-right text-[11px]">COUNTED</TableHead>
-                      <TableHead className="whitespace-nowrap text-right text-[11px]">VARIANCE</TableHead>
+                      <TableHead className="whitespace-nowrap text-right text-[11px]">ERP BOOK (LKR)</TableHead>
+                      <TableHead className="whitespace-nowrap text-right text-[11px]">COUNTED (LKR)</TableHead>
+                      <TableHead className="whitespace-nowrap text-right text-[11px]">VARIANCE (LKR)</TableHead>
                       <TableHead className="whitespace-nowrap text-[11px]">STATUS</TableHead>
                       <TableHead className="text-[11px]">NOTES</TableHead>
                     </TableRow>
@@ -455,21 +460,19 @@ export function FinanceCashDrawerPage() {
                           <TableCell className="whitespace-nowrap text-xs text-muted-foreground">
                             {formatCountTime(item.countedAt)}
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-right text-xs tabular-nums" title={formatLkr(item.bookBalance)}>
-                            {formatLkrCompact(item.bookBalance)}
+                          <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
+                            {formatAmount(item.bookBalance)}
                           </TableCell>
-                          <TableCell className="whitespace-nowrap text-right text-xs font-medium tabular-nums" title={formatLkr(item.countedAmount)}>
-                            {formatLkrCompact(item.countedAmount)}
+                          <TableCell className="whitespace-nowrap text-right text-xs font-medium tabular-nums">
+                            {formatAmount(item.countedAmount)}
                           </TableCell>
                           <TableCell
-                            className={`whitespace-nowrap text-right text-xs font-semibold tabular-nums ${
-                              item.variance !== 0
-                                ? 'text-amber-700 dark:text-amber-400'
-                                : 'text-emerald-600 dark:text-emerald-400'
-                            }`}
-                            title={formatLkr(item.variance)}
+                            className={`whitespace-nowrap text-right text-xs font-semibold tabular-nums ${item.variance !== 0
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                              }`}
                           >
-                            {formatLkrCompact(item.variance)}
+                            {formatAmount(item.variance)}
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
                             {item.variance === 0 ? (

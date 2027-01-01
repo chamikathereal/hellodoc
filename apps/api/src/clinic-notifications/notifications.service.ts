@@ -347,6 +347,8 @@ export class NotificationsService {
       return {
         id: r.id,
         appointmentId: r.appointment_id,
+        sessionId: r.session_id,
+        patientId: r.patient_id,
         eventType: r.event_type,
         recipientMasked: r.recipient_masked,
         status: r.status,
@@ -359,6 +361,8 @@ export class NotificationsService {
         estimatedCost: r.estimated_cost != null ? Number(r.estimated_cost) : null,
         createdAt: r.created_at?.toISOString?.() ?? r.created_at,
         updatedAt: r.updated_at?.toISOString?.() ?? r.updated_at,
+        submittedAt: r.submitted_at?.toISOString?.() ?? r.submitted_at,
+        finalizedAt: r.finalized_at?.toISOString?.() ?? r.finalized_at,
         deliveryEvents: events.rows.map((e) => ({
           id: e.id,
           providerReference: e.provider_reference,

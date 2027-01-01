@@ -31,6 +31,7 @@ import {
   CreditNoteDto,
   InviteCashierDto,
   ListQueryDto,
+  MarkDoctorFeePaidDto,
   PendingPrescriptionsQueryDto,
   RecordPaymentDto,
   RefundDto,
@@ -308,19 +309,7 @@ export class BillingController {
   async markDoctorFeePaid(
     @CurrentSession() session: AuthenticatedSession,
     @Param('doctorId', ParseUUIDPipe) doctorId: string,
-    @Body()
-    body: {
-      from?: string;
-      to?: string;
-      amount?: string;
-      paymentMethod?: 'CASH' | 'BANK_TRANSFER' | 'CHEQUE';
-      accountId?: string;
-      referenceNo?: string;
-      paidAt?: string;
-      notes?: string;
-      bankName?: string;
-      payableDate?: string;
-    },
+    @Body() body: MarkDoctorFeePaidDto,
   ) {
     const ctx = await this.clinicContext.resolve(session);
     return this.billing.markDoctorFeePaid(ctx, doctorId, body);

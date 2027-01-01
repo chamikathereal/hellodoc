@@ -15,7 +15,7 @@
     "backup:check": "node --env-file=.env scripts/restore-check.mjs",
     "inventory:classify": "node --env-file=.env scripts/classify-local-inventory.mjs",
     "mfa:check": "node --env-file=.env scripts/mfa-enforcement-check.mjs",
-    "test:integration": "node --env-file=.env --import tsx --test ./test/integration/phase1-flow.test.ts ./test/integration/saas-flow.test.ts ./test/integration/patients-flow.test.ts ./test/integration/appointments-flow.test.ts ./test/integration/queue-flow.test.ts ./test/integration/notifications-flow.test.ts ./test/integration/two-clinic-http.test.ts ./test/integration/clinical-flow.test.ts ./test/integration/billing-flow.test.ts ./test/integration/clinical-access.test.ts ./test/integration/batch-expiry-fefo.test.ts",
+    "test:integration": "node --env-file=.env --import tsx --test ./test/integration/phase1-flow.test.ts ./test/integration/saas-flow.test.ts ./test/integration/patients-flow.test.ts ./test/integration/appointments-flow.test.ts ./test/integration/queue-flow.test.ts ./test/integration/notifications-flow.test.ts ./test/integration/two-clinic-http.test.ts ./test/integration/clinical-flow.test.ts ./test/integration/billing-flow.test.ts ./test/integration/clinical-access.test.ts ./test/integration/batch-expiry-fefo.test.ts ./test/integration/finance-flow.test.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev --name phase1_platform",
     "prisma:deploy": "prisma migrate deploy",

@@ -411,7 +411,10 @@ export function SupplierCashbookPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold tracking-wider text-white/80 uppercase">Total Outstanding</p>
-                  <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                  <p
+                    className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums"
+                    title={`LKR ${formatMoney(summary?.totalOutstanding ?? 0)}`}
+                  >
                     LKR {formatCompactMoney(Number(summary?.totalOutstanding ?? 0))}
                   </p>
                 </div>
@@ -448,7 +451,10 @@ export function SupplierCashbookPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-semibold tracking-wider text-emerald-700/80 uppercase dark:text-emerald-300/80">Available Credit Pool</p>
-                  <p className="mt-0.5 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300">
+                  <p
+                    className="mt-0.5 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300"
+                    title={`LKR ${formatMoney(summary?.availableCreditPool ?? 0)}`}
+                  >
                     LKR {formatCompactMoney(Number(summary?.availableCreditPool ?? 0))}
                   </p>
                 </div>

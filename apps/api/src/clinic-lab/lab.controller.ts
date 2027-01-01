@@ -67,6 +67,14 @@ export class LabController {
     return this.lab.updateLabService(ctx, id, dto);
   }
 
+  private async resolveLabClinical(session: AuthenticatedSession) {
+    try {
+      return await this.clinicContext.resolveDoctor(session);
+    } catch {
+      return this.clinicContext.resolve(session);
+    }
+  }
+
   @Roles('clinic_doctor', 'clinic_manager')
   @Get('encounters/:encounterId/requests')
   @Header('Cache-Control', 'no-store')
@@ -74,7 +82,7 @@ export class LabController {
     @CurrentSession() session: AuthenticatedSession,
     @Param('encounterId', ParseUUIDPipe) encounterId: string,
   ) {
-    const ctx = await this.clinicContext.resolvePatientDirectory(session);
+    const ctx = await this.resolveLabClinical(session);
     return this.lab.listEncounterLabRequests(ctx, encounterId);
   }
 
@@ -85,7 +93,7 @@ export class LabController {
     @Param('encounterId', ParseUUIDPipe) encounterId: string,
     @Body() dto: SetEncounterLabRequestsDto,
   ) {
-    const ctx = await this.clinicContext.resolvePatientDirectory(session);
+    const ctx = await this.resolveLabClinical(session);
     return this.lab.setEncounterLabRequests(ctx, encounterId, dto);
   }
 
@@ -111,14 +119,14 @@ export class LabController {
     return this.lab.listLabOrders(ctx, query);
   }
 
-  @Roles('clinic_manager', 'clinic_cashier', 'clinic_doctor')
+  @Roles('clinic_manager', 'clinic_doctor')
   @Patch('orders/:id/result')
   async saveLabOrderResult(
     @CurrentSession() session: AuthenticatedSession,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: SaveLabOrderResultDto,
   ) {
-    const ctx = await this.clinicContext.resolvePatientDirectory(session);
+    const ctx = await this.resolveLabClinical(session);
     return this.lab.saveLabOrderResult(ctx, id, dto);
   }
 

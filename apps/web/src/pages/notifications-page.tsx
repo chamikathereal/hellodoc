@@ -18,6 +18,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -36,6 +44,7 @@ import {
 import { TablePagination } from '@/components/ui/table-pagination';
 import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { api, ApiError } from '@/lib/api';
+import { notify } from '@/lib/notify';
 import { cn } from '@/lib/utils';
 
 type NotificationRow = {
@@ -46,12 +55,57 @@ type NotificationRow = {
   recipientMasked: string;
   status: string;
   attempts: number;
+  providerMessageId: string | null;
   providerName: string | null;
   errorCategory: string | null;
   estimatedCost: number;
   createdAt: string;
   updatedAt: string;
+  submittedAt: string | null;
+  finalizedAt: string | null;
 };
+
+type NotificationDetail = NotificationRow & {
+  patientId: string | null;
+  maxAttempts: number;
+  errorMessage: string | null;
+  deliveryEvents: Array<{
+    id: string;
+    providerReference: string | null;
+    reportedStatus: string;
+    occurredAt: string | null;
+    recordedAt: string;
+  }>;
+};
+
+const FRIENDLY_ERROR_REASONS: Record<string, string> = {
+  GATEWAY_DISABLED: 'Platform SMS gateway is disabled.',
+  MISSING_API_KEY: 'SMS gateway API key is not configured.',
+  SMS_DISABLED: 'SMS notifications are disabled for this clinic.',
+  CLINIC_SMS_DISABLED: 'SMS notifications are disabled for this clinic.',
+  EVENT_DISABLED: 'This notification event type is turned off in SMS settings.',
+  DECRYPT_FAILED: 'Unable to decrypt the saved SMS payload.',
+  SEND_FAILED: 'SMS provider rejected or failed to send this message.',
+  INVALID_RECIPIENT: 'Recipient phone number is invalid.',
+  AUTH_FAILED: 'SMS provider authentication failed (check API key).',
+  RATE_LIMITED: 'SMS provider rate limit was reached.',
+};
+
+function formatColomboTime(value: string | null | undefined): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleString('en-US', {
+    timeZone: 'Asia/Colombo',
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+}
 
 type NotificationSummary = {
   totalMessages: number;
@@ -161,6 +215,28 @@ export function NotificationsPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Details dialog state
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<NotificationDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+
+  const openDetails = useCallback(async (id: string) => {
+    setSelectedId(id);
+    setDetail(null);
+    setDetailError(null);
+    setDetailLoading(true);
+    try {
+      const data = await api<NotificationDetail>(`/clinic/notifications/${id}`, { toast: false });
+      setDetail(data);
+    } catch (err) {
+      setDetailError(err instanceof ApiError ? err.message : 'Failed to load SMS details');
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
+
   const handleResetFilters = () => {
     setFromDate('');
     setToDate('');
@@ -229,6 +305,24 @@ export function NotificationsPage() {
       void loadSummary();
     }
   }, [status, loadSummary]);
+
+  const handleRetry = useCallback(async () => {
+    if (!selectedId) return;
+    setRetrying(true);
+    try {
+      const updated = await api<NotificationDetail>(`/clinic/notifications/${selectedId}/retry`, {
+        method: 'POST',
+        json: {},
+      });
+      setDetail(updated);
+      notify.success('SMS queued for retry');
+      void load(true);
+    } catch (err) {
+      notify.error(err instanceof ApiError ? err.message : 'Failed to retry SMS');
+    } finally {
+      setRetrying(false);
+    }
+  }, [selectedId, load]);
 
   return (
     <div className="space-y-6">
@@ -631,7 +725,8 @@ export function NotificationsPage() {
                   items.map((row) => (
                     <TableRow
                       key={row.id}
-                      className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                      onClick={() => void openDetails(row.id)}
+                      className="cursor-pointer border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
                     >
                       <TableCell className="py-3 pl-6 text-sm">
                         <div className="font-medium text-foreground">
@@ -639,6 +734,7 @@ export function NotificationsPage() {
                         </div>
                         {row.appointmentId ? (
                           <Link
+                            onClick={(e) => e.stopPropagation()}
                             className="mt-1 inline-flex items-center gap-1 rounded-full border border-[#2563EB]/20 bg-[#2563EB]/10 px-2 py-0.5 text-[11px] font-medium text-[#2563EB] transition-colors hover:bg-[#2563EB]/15 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300"
                             to={`/appointments/${row.appointmentId}`}
                           >
@@ -709,6 +805,210 @@ export function NotificationsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* SMS Details Dialog */}
+      <Dialog
+        open={Boolean(selectedId)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedId(null);
+            setDetail(null);
+            setDetailError(null);
+          }
+        }}
+      >
+        <DialogContent className="gap-5 p-6 sm:max-w-xl">
+          <DialogHeader className="space-y-1.5 pr-8">
+            <DialogTitle className="flex flex-wrap items-center gap-2.5">
+              <span>{detail ? (EVENT_LABELS[detail.eventType] ?? detail.eventType) : 'SMS details'}</span>
+              {detail ? getStatusBadge(detail.status) : null}
+            </DialogTitle>
+            <DialogDescription>
+              Delivery metadata, provider references, and troubleshooting details.
+            </DialogDescription>
+          </DialogHeader>
+
+          {detailLoading ? (
+            <div className="flex items-center justify-center gap-2 py-8 text-sm text-muted-foreground">
+              <RefreshCw className="size-4 animate-spin text-primary" />
+              Loading SMS details…
+            </div>
+          ) : detailError ? (
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-destructive">
+              {detailError}
+            </div>
+          ) : detail ? (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/60 bg-muted/30 p-4 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Recipient
+                  </p>
+                  <p className="font-mono text-xs text-foreground">{detail.recipientMasked}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Attempts
+                  </p>
+                  <p className="font-mono text-xs tabular-nums text-foreground">
+                    {detail.attempts} / {detail.maxAttempts}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Provider
+                  </p>
+                  <p className="text-xs text-foreground">{detail.providerName ?? '—'}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Provider Message ID
+                  </p>
+                  <p className="break-all font-mono text-xs text-foreground">
+                    {detail.providerMessageId ?? '—'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-border/60 bg-muted/20 p-4 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Created
+                  </p>
+                  <p className="text-xs leading-relaxed tabular-nums text-foreground">
+                    {formatColomboTime(detail.createdAt)}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Submitted
+                  </p>
+                  <p className="text-xs leading-relaxed tabular-nums text-foreground">
+                    {formatColomboTime(detail.submittedAt)}
+                  </p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    Finalized
+                  </p>
+                  <p className="text-xs leading-relaxed tabular-nums text-foreground">
+                    {formatColomboTime(detail.finalizedAt)}
+                  </p>
+                </div>
+              </div>
+
+              {detail.errorCategory || detail.errorMessage ? (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs">
+                  <p className="font-semibold text-amber-800 dark:text-amber-300">
+                    {detail.status === 'SKIPPED' ? 'Skip reason' : 'Error reason'}
+                  </p>
+                  <p className="mt-1 text-foreground">
+                    {detail.errorMessage ||
+                      (detail.errorCategory
+                        ? FRIENDLY_ERROR_REASONS[detail.errorCategory]
+                        : null) ||
+                      'See error code below.'}
+                  </p>
+                  {detail.errorCategory ? (
+                    <p className="mt-1 font-mono text-[11px] text-muted-foreground">
+                      Code: {detail.errorCategory}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {detail.appointmentId ||
+              detail.sessionId ||
+              detail.patientId ||
+              detail.eventType === 'INVOICE_COMPLETED' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {detail.appointmentId ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3.5 text-xs">
+                      <Link to={`/appointments/${detail.appointmentId}`}>
+                        View appointment
+                        <ArrowUpRight className="ml-1 size-3" />
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {detail.sessionId ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3.5 text-xs">
+                      <Link to={`/sessions/${detail.sessionId}`}>
+                        View session
+                        <ArrowUpRight className="ml-1 size-3" />
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {detail.patientId ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3.5 text-xs">
+                      <Link to={`/patients/${detail.patientId}`}>
+                        View patient
+                        <ArrowUpRight className="ml-1 size-3" />
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {detail.eventType === 'INVOICE_COMPLETED' ? (
+                    <Button asChild variant="outline" size="sm" className="h-8 rounded-full px-3.5 text-xs">
+                      <Link to="/billing/invoices">
+                        View invoices
+                        <ArrowUpRight className="ml-1 size-3" />
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {detail.deliveryEvents.length > 0 ? (
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Delivery events
+                  </p>
+                  <div className="max-h-36 divide-y divide-border/50 overflow-y-auto rounded-xl border border-border/60 bg-muted/20">
+                    {detail.deliveryEvents.map((ev) => (
+                      <div
+                        key={ev.id}
+                        className="flex items-center justify-between gap-4 px-4 py-2.5 text-xs"
+                      >
+                        <span className="font-medium text-foreground">{ev.reportedStatus}</span>
+                        <span className="whitespace-nowrap text-muted-foreground tabular-nums">
+                          {formatColomboTime(ev.occurredAt ?? ev.recordedAt)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          <DialogFooter className="gap-2 pt-1">
+            {detail?.status === 'FAILED' && detail.attempts < detail.maxAttempts ? (
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-full px-4"
+                disabled={retrying}
+                onClick={() => void handleRetry()}
+              >
+                <RefreshCw className={cn('mr-1.5 size-3.5', retrying && 'animate-spin')} />
+                {retrying ? 'Retrying…' : 'Retry SMS'}
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full px-5"
+              onClick={() => {
+                setSelectedId(null);
+                setDetail(null);
+                setDetailError(null);
+              }}
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

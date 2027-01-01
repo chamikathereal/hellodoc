@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { ApiError } from '@/lib/api';
+import { useClinicAuth } from '@/lib/auth';
 import { notify } from '@/lib/notify';
 import { CashFlowChart } from '@/features/finance/cash-flow-chart';
 import {
@@ -57,6 +58,8 @@ const EMPTY_FORM: BankForm = {
 };
 
 export function FinanceBanksPage() {
+  const { user } = useClinicAuth();
+  const isManager = user?.role === 'clinic_manager';
   const { data: accountsData, isLoading: loadingAccounts } = useFinanceAccounts();
   const invalidateAll = useInvalidateAllFinance();
 
@@ -153,18 +156,20 @@ export function FinanceBanksPage() {
             Monitor bank balances, overdraft availability, daily cash flow, and pending cheques.
           </p>
         </div>
-        <div className="flex gap-2">
-          {activeBank ? (
-            <Button type="button" variant="outline" size="sm" onClick={() => openEdit(activeBank)}>
-              <Pencil className="mr-1.5 size-3.5" />
-              Edit Balance / Bank
+        {isManager ? (
+          <div className="flex gap-2">
+            {activeBank ? (
+              <Button type="button" variant="outline" size="sm" onClick={() => openEdit(activeBank)}>
+                <Pencil className="mr-1.5 size-3.5" />
+                Edit Balance / Bank
+              </Button>
+            ) : null}
+            <Button type="button" size="sm" onClick={openAdd}>
+              <Plus className="mr-1.5 size-3.5" />
+              Add Bank
             </Button>
-          ) : null}
-          <Button type="button" size="sm" onClick={openAdd}>
-            <Plus className="mr-1.5 size-3.5" />
-            Add Bank
-          </Button>
-        </div>
+          </div>
+        ) : null}
       </div>
 
       {loadingAccounts ? (
@@ -179,10 +184,12 @@ export function FinanceBanksPage() {
             <p className="text-sm text-muted-foreground">
               No bank accounts added yet. Add your first clinic bank account to track transfers and cheques.
             </p>
-            <Button type="button" size="sm" onClick={openAdd}>
-              <Plus className="mr-1.5 size-3.5" />
-              Add Bank
-            </Button>
+            {isManager ? (
+              <Button type="button" size="sm" onClick={openAdd}>
+                <Plus className="mr-1.5 size-3.5" />
+                Add Bank
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       ) : (
