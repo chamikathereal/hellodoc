@@ -47,10 +47,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import type { LabService } from '@/features/lab/types';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
+import { cn } from '@/lib/utils';
 
 type Patient = {
   id: string;
@@ -1054,29 +1056,30 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
   return (
     <div className="space-y-4">
       {/* Top Strip: 1-Click Pending Prescriptions */}
-      <Card>
-        <CardHeader className="py-3 px-4 flex flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Pill className="size-4 text-primary" />
+      <Card className={LIQUID_GLASS_CARD}>
+        <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 py-3.5">
+          <div className="flex items-center gap-2.5">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
+              <Pill className="size-4 text-[#2563EB] dark:text-sky-400" />
+            </div>
             <CardTitle className="text-sm font-semibold">
-              Pending Prescriptions & Lab Orders
+              Pending Prescriptions &amp; Lab Orders
             </CardTitle>
-            <Badge tone="info" className="text-xs">
+            <Badge tone="info" className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
               {pendingList.length} waiting
             </Badge>
           </div>
           <Button
             type="button"
-            variant="ghost"
             size="sm"
-            className="h-7 gap-1.5 text-xs"
+            className="h-8 cursor-pointer gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
             onClick={() => void loadPending()}
           >
             <RefreshCw className="size-3.5" />
             Refresh
           </Button>
         </CardHeader>
-        <CardContent className="px-4 pb-3 pt-0">
+        <CardContent className="px-5 pt-0 pb-4">
           {pendingList.length === 0 ? (
             <p className="text-xs text-muted-foreground">
               No pending prescriptions or doctor-ordered lab requests right now. Search a patient below for walk-in Pharmacy/Lab billing.
@@ -1093,21 +1096,25 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     key={p.appointmentId}
                     type="button"
                     onClick={() => handleSelectPendingChip(p)}
-                    className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-left text-xs transition-colors ${
+                    className={cn(
+                      'inline-flex cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-left text-xs backdrop-blur-sm transition-all',
                       isSelected
-                        ? 'border-primary bg-primary/10 text-primary font-semibold'
-                        : 'border-border bg-card hover:bg-muted/60 text-foreground'
-                    }`}
+                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 font-semibold text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        : 'border-white/80 bg-white/65 text-foreground hover:bg-white dark:border-white/15 dark:bg-white/[0.06]',
+                    )}
                   >
                     <span className="font-medium">{p.patientName}</span>
                     <span className="text-muted-foreground">· {formatTimeShort(p.signedAt)}</span>
-                    <Badge tone={isSelected ? 'default' : 'suspended'} className="text-[10px] px-1.5 py-0">
+                    <Badge
+                      tone={isSelected ? 'default' : 'suspended'}
+                      className="rounded-full px-2 py-0 text-[10px]"
+                    >
                       {parts.join(', ') || 'Order'}
                     </Badge>
                     {p.receptionPaymentPending ? (
                       <Badge
                         tone={settings?.requireReceptionPaymentBeforePos ? 'pending' : 'default'}
-                        className="text-[10px] px-1.5 py-0"
+                        className="rounded-full px-2 py-0 text-[10px]"
                       >
                         Reception pending
                       </Badge>
@@ -1121,14 +1128,14 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
       </Card>
 
       {/* Main Split Layout: Left (Patient + Catalog) | Right (Order Slip + Payment) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
         {/* LEFT PANEL */}
-        <div className="lg:col-span-7 space-y-4">
+        <div className="space-y-4 lg:col-span-7">
           {/* Patient Picker */}
-          <Card>
-            <CardContent className="p-4 space-y-3">
+          <Card className={LIQUID_GLASS_CARD}>
+            <CardContent className="space-y-3 p-5">
               <div className="flex items-center justify-between gap-2">
-                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Customer / Patient
                 </Label>
                 {selectedPatient || isOtcWalkIn ? (
@@ -1136,10 +1143,10 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-7 cursor-pointer rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/70 hover:text-foreground"
                     onClick={handleClearPatient}
                   >
-                    <X className="size-3.5 mr-1" />
+                    <X className="mr-1 size-3.5" />
                     Change
                   </Button>
                 ) : (
@@ -1147,7 +1154,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 px-2.5 text-xs gap-1.5"
+                    className="h-8 cursor-pointer gap-1.5 rounded-full border-white/80 bg-white/70 px-3.5 text-xs font-semibold shadow-2xs backdrop-blur-sm hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                     onClick={() => {
                       setIsOtcWalkIn(true);
                       setSelectedPatient(null);
@@ -1164,7 +1171,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               </div>
 
               {selectedPatient ? (
-                <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
+                <div className="flex items-center justify-between rounded-2xl border border-white/75 bg-white/55 px-3.5 py-2.5 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.05]">
                   <div className="flex items-center gap-2.5">
                     <PatientAvatar
                       patientId={selectedPatient.id}
@@ -1179,12 +1186,12 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                       </div>
                     </div>
                   </div>
-                  <Badge tone={selectedPending ? 'default' : 'suspended'} className="text-xs">
+                  <Badge tone={selectedPending ? 'default' : 'suspended'} className="rounded-full text-xs">
                     {selectedPending ? 'PRESCRIPTION' : 'WALK-IN'}
                   </Badge>
                 </div>
               ) : isOtcWalkIn ? (
-                <div className="space-y-2 rounded-lg border bg-muted/30 px-3 py-2.5">
+                <div className="space-y-2 rounded-2xl border border-white/75 bg-white/55 px-3.5 py-3 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.05]">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <div className="text-sm font-semibold">Walk-in / OTC Customer</div>
@@ -1192,7 +1199,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                         Unregistered pharmacy counter sale
                       </div>
                     </div>
-                    <Badge tone="suspended" className="text-xs">
+                    <Badge tone="suspended" className="rounded-full text-xs">
                       OTC WALK-IN
                     </Badge>
                   </div>
@@ -1201,7 +1208,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     onChange={(e) => setWalkInCustomerName(e.target.value)}
                     placeholder="Customer name (optional, defaults to Walk-in Customer)"
                     maxLength={120}
-                    className="h-8 text-xs bg-background"
+                    className="h-9 rounded-full border-white/80 bg-white/80 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                   />
                   {hasLabItems ? (
                     <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
@@ -1212,7 +1219,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 </div>
               ) : (
                 <div ref={patientPickerRef} className="relative">
-                  <Search className="size-4 text-muted-foreground absolute left-3 top-2.5" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={patientSearch}
                     onChange={(e) => {
@@ -1221,10 +1228,10 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     }}
                     onFocus={() => setPatientDropdownOpen(true)}
                     placeholder="Search patient by name, patient ID, or phone..."
-                    className="pl-9 h-9 text-sm"
+                    className="h-9 rounded-full border-white/80 bg-white/75 pl-9.5 text-sm shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                   />
                   {patientDropdownOpen ? (
-                    <div className="absolute z-20 mt-1 w-full rounded-md border bg-popover shadow-md max-h-60 overflow-auto">
+                    <div className="absolute z-20 mt-1.5 max-h-60 w-full overflow-auto rounded-2xl border border-white/80 bg-white/95 shadow-lg backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                       {filteredPatients.length === 0 ? (
                         <div className="px-3 py-2.5 text-xs text-muted-foreground">
                           No matching patients found.
@@ -1300,21 +1307,27 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
           </Card>
 
           {/* POS Catalog: Medicines (Stock) + Lab Tests ONLY */}
-          <Card>
-            <CardHeader className="py-3 px-4 space-y-3">
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="space-y-3 border-b border-white/60 px-5 py-4 dark:border-white/10">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle className="text-sm font-semibold">POS Catalog</CardTitle>
-                <div className="flex items-center gap-1 rounded-lg bg-muted p-1">
+                <div className="flex items-center gap-2.5">
+                  <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
+                    <Package className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  </div>
+                  <CardTitle className="text-sm font-semibold">POS Catalog</CardTitle>
+                </div>
+                <div className="flex items-center gap-1.5">
                   {(['ALL', 'STOCK', 'LAB'] as const).map((tab) => (
                     <button
                       key={tab}
                       type="button"
                       onClick={() => setCatalogTab(tab)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                      className={cn(
+                        'h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-all',
                         catalogTab === tab
-                          ? 'bg-background text-foreground shadow-xs'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
+                          ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                          : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                      )}
                     >
                       {tab === 'ALL'
                         ? 'All'
@@ -1326,33 +1339,41 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 </div>
               </div>
               <div className="relative">
-                <Search className="size-4 text-muted-foreground absolute left-3 top-2.5" />
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={catalogSearch}
                   onChange={(e) => setCatalogSearch(e.target.value)}
                   placeholder="Search medicines, brands, or lab tests..."
-                  className="pl-9 h-9 text-sm"
+                  className="h-9 rounded-full border-white/80 bg-white/75 pl-9.5 text-sm shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                 />
               </div>
             </CardHeader>
             <CardContent className="p-0">
               {loading ? (
-                <div className="p-6 text-center text-xs text-muted-foreground">
-                  Loading pharmacy & lab catalog...
+                <div className="p-8 text-center text-xs text-muted-foreground">
+                  Loading pharmacy &amp; lab catalog...
                 </div>
               ) : catalogPagination.pagedItems.length === 0 ? (
-                <div className="p-6 text-center text-xs text-muted-foreground">
+                <div className="p-8 text-center text-xs text-muted-foreground">
                   No matching medicines or lab tests found.
                 </div>
               ) : (
                 <>
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead className="text-xs">Item</TableHead>
-                        <TableHead className="text-xs">Type / Stock</TableHead>
-                        <TableHead className="text-xs text-right">Price (LKR)</TableHead>
-                        <TableHead className="text-xs text-right w-20">Add</TableHead>
+                      <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-5 last:pr-5">
+                          Item
+                        </TableHead>
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-5 last:pr-5">
+                          Type / Stock
+                        </TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-5 last:pr-5">
+                          Price (LKR)
+                        </TableHead>
+                        <TableHead className="h-10 w-20 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-5 last:pr-5">
+                          Add
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -1362,9 +1383,12 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                           const sellable = s.sellableStock ?? s.currentStock;
                           const outOfStock = sellable <= 0;
                           return (
-                            <TableRow key={entry.id}>
-                              <TableCell className="py-2">
-                                <div className="font-medium text-xs">{s.name}</div>
+                            <TableRow
+                              key={entry.id}
+                              className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                            >
+                              <TableCell className="py-2.5 first:pl-5 last:pr-5">
+                                <div className="text-xs font-medium">{s.name}</div>
                                 <div className="text-[11px] text-muted-foreground">
                                   {s.brandName} · {s.measurementType}
                                   {s.packUnit && (s.unitsPerPack ?? 1) > 1
@@ -1372,25 +1396,25 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                                     : ''}
                                 </div>
                               </TableCell>
-                              <TableCell className="py-2">
+                              <TableCell className="py-2.5 first:pl-5 last:pr-5">
                                 <Badge
                                   tone={outOfStock ? 'failed' : 'active'}
-                                  className="text-[10px]"
+                                  className="rounded-full text-[10px]"
                                 >
                                   {outOfStock
                                     ? 'Out of stock'
                                     : `${sellable} ${s.measurementType}`}
                                 </Badge>
                               </TableCell>
-                              <TableCell className="py-2 text-right font-mono text-xs">
+                              <TableCell className="py-2.5 text-right text-xs tabular-nums first:pl-5 last:pr-5">
                                 {Number(s.sellingPrice).toFixed(2)}
                               </TableCell>
-                              <TableCell className="py-2 text-right">
+                              <TableCell className="py-2.5 text-right first:pl-5 last:pr-5">
                                 <Button
                                   type="button"
                                   size="sm"
                                   variant="outline"
-                                  className="h-7 px-2 text-xs gap-1"
+                                  className="h-7 cursor-pointer gap-1 rounded-full border-white/80 bg-white/75 px-3 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                                   disabled={outOfStock}
                                   onClick={() => addStockToCart(s)}
                                 >
@@ -1408,39 +1432,42 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                           .map((s) => `${s.itemName}: ${s.available}/${s.required}`)
                           .join(', ');
                         return (
-                          <TableRow key={entry.id}>
-                            <TableCell className="py-2">
-                              <div className="font-medium text-xs">{l.name}</div>
+                          <TableRow
+                            key={entry.id}
+                            className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                          >
+                            <TableCell className="py-2.5 first:pl-5 last:pr-5">
+                              <div className="text-xs font-medium">{l.name}</div>
                               <div className="text-[11px] text-muted-foreground">
                                 {l.serviceCode}
                               </div>
                             </TableCell>
-                            <TableCell className="py-2">
+                            <TableCell className="py-2.5 first:pl-5 last:pr-5">
                               {labOutOfStock ? (
                                 <div className="space-y-0.5" title={`Missing consumables: ${shortageText}`}>
-                                  <Badge tone="failed" className="text-[10px]">
+                                  <Badge tone="failed" className="rounded-full text-[10px]">
                                     Out of stock
                                   </Badge>
-                                  <div className="text-[10px] text-destructive leading-tight truncate max-w-[170px]">
+                                  <div className="max-w-[170px] truncate text-[10px] leading-tight text-destructive">
                                     {shortageText}
                                   </div>
                                 </div>
                               ) : (
-                                <Badge tone="violet" className="text-[10px] gap-1">
+                                <Badge tone="violet" className="gap-1 rounded-full text-[10px]">
                                   <FlaskConical className="size-2.5" />
                                   Lab Test
                                 </Badge>
                               )}
                             </TableCell>
-                            <TableCell className="py-2 text-right font-mono text-xs">
+                            <TableCell className="py-2.5 text-right text-xs tabular-nums first:pl-5 last:pr-5">
                               {Number(l.sellingPrice).toFixed(2)}
                             </TableCell>
-                            <TableCell className="py-2 text-right">
+                            <TableCell className="py-2.5 text-right first:pl-5 last:pr-5">
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                className="h-7 px-2 text-xs gap-1"
+                                className="h-7 cursor-pointer gap-1 rounded-full border-white/80 bg-white/75 px-3 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                                 disabled={labOutOfStock}
                                 title={labOutOfStock ? `Out of stock: ${shortageText}` : undefined}
                                 onClick={() => addLabToCart(l)}
@@ -1454,8 +1481,9 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                       })}
                     </TableBody>
                   </Table>
-                  <div className="p-3 border-t">
+                  <div className="border-t border-white/50 bg-white/30 px-5 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                     <TablePagination
+                      variant="compact"
                       total={catalogPagination.total}
                       limit={catalogPagination.limit}
                       offset={catalogPagination.offset}
@@ -1470,11 +1498,13 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
         </div>
 
         {/* RIGHT PANEL: Order Slip & Payment */}
-        <div className="lg:col-span-5 space-y-4">
-          <Card>
-            <CardHeader className="py-3 px-4 flex flex-row items-center justify-between border-b">
-              <div className="flex items-center gap-2">
-                <ShoppingCart className="size-4 text-primary" />
+        <div className="space-y-4 lg:col-span-5">
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="flex flex-row items-center justify-between border-b border-white/60 px-5 py-3.5 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className={cn(GLASS_ICON_CIRCLE, 'size-8')}>
+                  <ShoppingCart className="size-4 text-[#2563EB] dark:text-sky-400" />
+                </div>
                 <CardTitle className="text-sm font-semibold">POS Order Slip</CardTitle>
               </div>
               {cart.length > 0 ? (
@@ -1482,15 +1512,15 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 px-2 text-xs text-muted-foreground"
+                  className="h-7 cursor-pointer rounded-full px-2.5 text-xs text-muted-foreground hover:bg-white/70"
                   onClick={() => setCart([])}
                 >
-                  <RotateCcw className="size-3 mr-1" />
+                  <RotateCcw className="mr-1 size-3" />
                   Clear Cart
                 </Button>
               ) : null}
             </CardHeader>
-            <CardContent className="p-4 space-y-4">
+            <CardContent className="space-y-4 p-5">
               {error ? (
                 <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
                   <AlertCircle className="size-4 shrink-0 mt-0.5" />
@@ -1500,11 +1530,17 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
 
               {/* Cart Items */}
               {cart.length === 0 ? (
-                <div className="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">
-                  Cart is empty. Select a pending prescription above or add items from the catalog.
+                <div className="rounded-2xl border border-dashed border-slate-300/80 bg-white/45 px-4 py-7 text-center backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.03]">
+                  <div className={cn(GLASS_ICON_CIRCLE, 'mx-auto mb-2.5 size-10')}>
+                    <ShoppingCart className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  </div>
+                  <p className="text-xs font-semibold text-foreground">Your cart is empty</p>
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Select a pending prescription above or add items from the catalog.
+                  </p>
                 </div>
               ) : (
-                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                <div className="max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
                   {cart.map((item) => {
                     const activeUnit = getActiveUnit(item);
                     const multiplier = activeUnit.conversionFactor;
@@ -1518,11 +1554,12 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                     return (
                       <div
                         key={item.clientId}
-                        className={`rounded-lg border p-2.5 space-y-2 text-xs ${
+                        className={cn(
+                          'space-y-2 rounded-2xl border p-3 text-xs backdrop-blur-sm',
                           isUnavailable
                             ? 'border-destructive/30 bg-muted/40 opacity-80'
-                            : 'bg-card'
-                        }`}
+                            : 'border-white/75 bg-white/60 shadow-2xs dark:border-white/12 dark:bg-white/[0.05]',
+                        )}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1573,7 +1610,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                               const splitsBatch = batchQty > 0 && neededBase > batchQty;
                               return (
                                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px]">
-                                  <span className="inline-flex items-center rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono font-medium text-emerald-700 dark:text-emerald-300">
+                                  <span className="inline-flex items-center rounded bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-700 tabular-nums dark:text-emerald-300">
                                     Pick: {stockInfo.nearestBatchNumber}
                                     {stockInfo.nearestExpiryDate ? ` · Exp ${stockInfo.nearestExpiryDate}` : ''}
                                   </span>
@@ -1602,7 +1639,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="h-6 w-6 p-0"
+                              className="h-6 w-6 cursor-pointer rounded-full border-white/80 bg-white/75 p-0 hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                               disabled={isUnavailable}
                               onClick={() => updateQty(item.clientId, item.quantity - 1)}
                             >
@@ -1617,13 +1654,13 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                               onChange={(e) =>
                                 updateQty(item.clientId, Number.parseInt(e.target.value, 10) || 1)
                               }
-                              className="h-6 w-14 text-center text-xs px-1"
+                              className="h-6 w-14 rounded-full border-white/80 bg-white/80 px-1 text-center text-xs dark:border-white/15 dark:bg-white/[0.06]"
                             />
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
-                              className="h-6 w-6 p-0"
+                              className="h-6 w-6 cursor-pointer rounded-full border-white/80 bg-white/75 p-0 hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                               disabled={isUnavailable}
                               onClick={() => updateQty(item.clientId, item.quantity + 1)}
                             >
@@ -1638,7 +1675,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                                 onChange={(e) =>
                                   selectUnitIndex(item.clientId, Number.parseInt(e.target.value, 10) || 0)
                                 }
-                                className="h-6 rounded-md border border-input bg-background px-1.5 text-[11px] font-medium focus:ring-1 focus:ring-primary cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-6 cursor-pointer rounded-full border border-white/80 bg-white/80 px-2 text-[11px] font-medium focus:ring-1 focus:ring-primary disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-white/[0.06]"
                               >
                                 {item.unitOptions.map((opt, idx) => (
                                   <option key={opt.unitName} value={idx}>
@@ -1655,7 +1692,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                           </div>
 
                           <div
-                            className={`text-right font-mono font-semibold ${
+                            className={`text-right font-semibold tabular-nums ${
                               isUnavailable ? 'text-[11px] font-normal text-muted-foreground' : ''
                             }`}
                           >
@@ -1707,25 +1744,26 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               ) : null}
 
               {/* Totals */}
-              <div className="border-t pt-3 space-y-1.5 text-xs">
+              <div className="space-y-1.5 rounded-2xl border border-white/75 bg-white/50 p-3.5 text-xs backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
-                  <span className="font-mono">LKR {subtotal.toFixed(2)}</span>
+                  <span className="tabular-nums">LKR {subtotal.toFixed(2)}</span>
                 </div>
                 {totalDiscount > 0 ? (
                   <div className="flex justify-between text-amber-600">
                     <span>Discount</span>
-                    <span className="font-mono">- LKR {totalDiscount.toFixed(2)}</span>
+                    <span className="tabular-nums">- LKR {totalDiscount.toFixed(2)}</span>
                   </div>
                 ) : null}
-                <div className="flex justify-between text-base font-bold pt-1 border-t">
+                <div className="flex justify-between border-t border-white/60 pt-2 text-base font-bold dark:border-white/10">
                   <span>Grand Total</span>
-                  <span className="font-mono">LKR {grandTotal.toFixed(2)}</span>
+                  <span className="tabular-nums">LKR {grandTotal.toFixed(2)}</span>
                 </div>
               </div>
 
               {/* Payment Method */}
               <CheckoutPaymentPanel
+                glass
                 grandTotal={grandTotal}
                 allowedMethods={allowedMethods}
                 paymentMethod={paymentMethod}
@@ -1758,11 +1796,11 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
               ) : null}
 
               {/* Action Buttons */}
-              <div className="flex gap-2 pt-1">
+              <div className="flex gap-2.5 pt-1">
                 <Button
                   type="button"
                   variant="outline"
-                  className="flex-1 text-xs"
+                  className="h-10 flex-1 cursor-pointer rounded-full border-white/80 bg-white/75 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                   disabled={
                     processing || billableCart.length === 0 || !hasCustomerTarget || receptionBlocked
                   }
@@ -1772,7 +1810,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 </Button>
                 <Button
                   type="button"
-                  className="flex-[2] text-xs font-semibold"
+                  className="h-10 flex-[2] cursor-pointer rounded-full bg-emerald-600 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
                   disabled={
                     processing ||
                     billableCart.length === 0 ||
@@ -1793,7 +1831,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
       {/* Completed Sale Modal */}
       {completedSale ? (
         <Dialog open onOpenChange={(open) => !open && handleNextPatient()}>
-          <DialogContent className="sm:max-w-md">
+          <DialogContent className="rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:max-w-md dark:border-white/15 dark:bg-slate-900/90">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-emerald-600">
                 <CheckCircle2 className="size-5" />
@@ -1803,35 +1841,35 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 Invoice {completedSale.invoiceNumber} issued for {completedSale.patientName}.
               </DialogDescription>
             </DialogHeader>
-            <div className="rounded-lg border bg-muted/30 p-3 space-y-1.5 text-xs">
+            <div className="space-y-1.5 rounded-2xl border border-white/75 bg-white/60 p-3.5 text-xs dark:border-white/10 dark:bg-white/[0.04]">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Invoice:</span>
-                <span className="font-mono font-semibold">{completedSale.invoiceNumber}</span>
+                <span className="font-semibold tabular-nums">{completedSale.invoiceNumber}</span>
               </div>
               {completedSale.receiptNumber ? (
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Receipt:</span>
-                  <span className="font-mono font-semibold">{completedSale.receiptNumber}</span>
+                  <span className="font-semibold tabular-nums">{completedSale.receiptNumber}</span>
                 </div>
               ) : null}
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Paid ({completedSale.method}):</span>
-                <span className="font-mono font-semibold">LKR {completedSale.paidAmount}</span>
+                <span className="font-semibold tabular-nums">LKR {completedSale.paidAmount}</span>
               </div>
               {Number(completedSale.changeAmount) > 0 ? (
-                <div className="flex justify-between text-emerald-600 font-semibold">
+                <div className="flex justify-between font-semibold text-emerald-600">
                   <span>Change Given:</span>
-                  <span className="font-mono">LKR {completedSale.changeAmount}</span>
+                  <span className="tabular-nums">LKR {completedSale.changeAmount}</span>
                 </div>
               ) : null}
             </div>
-            <DialogFooter className="flex flex-col sm:flex-row gap-2">
+            <DialogFooter className="flex flex-col gap-2 sm:flex-row">
               {completedSale.receiptId ? (
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="gap-1.5"
+                  className="cursor-pointer gap-1.5 rounded-full"
                   onClick={() =>
                     setPrintPreview({
                       path: `/clinic/payments/${completedSale.receiptId}/receipt`,
@@ -1847,7 +1885,7 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 type="button"
                 variant="outline"
                 size="sm"
-                className="gap-1.5"
+                className="cursor-pointer gap-1.5 rounded-full"
                 onClick={() =>
                   setPrintPreview({
                     path: `/clinic/invoices/${completedSale.invoiceId}/print`,
@@ -1858,7 +1896,12 @@ export function PharmacyLabPos({ onInvoiceCreated }: { onInvoiceCreated?: () => 
                 <FileText className="size-3.5" />
                 Print Bill
               </Button>
-              <Button type="button" size="sm" onClick={handleNextPatient}>
+              <Button
+                type="button"
+                size="sm"
+                className="cursor-pointer rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                onClick={handleNextPatient}
+              >
                 Next Patient
               </Button>
             </DialogFooter>

@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import {
   RecordSupplierPaymentDialog,
   type PayGrnTarget,
@@ -57,7 +58,7 @@ import { SuppliersPage } from '@/pages/suppliers-page';
 import { clinicTodayIso } from '@/features/sessions/utils/session-formatters';
 import { api, ApiError } from '@/lib/api';
 import { notify } from '@/lib/notify';
-import { formatCompactMoney } from '@/lib/utils';
+import { cn, formatCompactMoney } from '@/lib/utils';
 
 function formatMoney(value: string | number) {
   return Number(value || 0).toLocaleString('en-LK', {
@@ -340,41 +341,58 @@ export function SupplierCashbookPage({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Supplier Management</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage medicine &amp; stock suppliers, track outstanding balances, settle GRNs, and review payment history.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
+            <Building2 className="size-5 text-[#2563EB] dark:text-sky-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Supplier Management</h1>
+            <p className="text-xs text-muted-foreground">
+              Manage medicine &amp; stock suppliers, track outstanding balances, settle GRNs, and review payment history.
+            </p>
+          </div>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as SupplierManagementTab)}>
-        <TabsList className="grid w-full grid-cols-2 sm:w-auto sm:inline-grid sm:grid-cols-4">
-          <TabsTrigger value="suppliers" className="gap-1.5">
-            <Building2 className="h-4 w-4" />
+        <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
+          <TabsTrigger
+            value="suppliers"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <Building2 className="h-3.5 w-3.5" />
             Suppliers
           </TabsTrigger>
-          <TabsTrigger value="outstanding" className="gap-1.5">
-            <Receipt className="h-4 w-4" />
+          <TabsTrigger
+            value="outstanding"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <Receipt className="h-3.5 w-3.5" />
             Outstanding
           </TabsTrigger>
-          <TabsTrigger value="make-payment" className="gap-1.5">
-            <Banknote className="h-4 w-4" />
+          <TabsTrigger
+            value="make-payment"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <Banknote className="h-3.5 w-3.5" />
             Make Payment
           </TabsTrigger>
-          <TabsTrigger value="history" className="gap-1.5">
-            <History className="h-4 w-4" />
+          <TabsTrigger
+            value="history"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <History className="h-3.5 w-3.5" />
             Payment History
           </TabsTrigger>
         </TabsList>
 
         {/* SUPPLIERS TAB */}
-        <TabsContent value="suppliers" className="space-y-4 mt-4">
+        <TabsContent value="suppliers" className="mt-4 space-y-4">
           <SuppliersPage embedded />
         </TabsContent>
 
         {/* OUTSTANDING TAB */}
-        <TabsContent value="outstanding" className="space-y-4 mt-4">
+        <TabsContent value="outstanding" className="mt-4 space-y-4">
           {outstandingError && (
             <Alert variant="destructive">
               <AlertDescription>
@@ -386,137 +404,159 @@ export function SupplierCashbookPage({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Total Outstanding</p>
-                  <p className="text-xl font-bold text-destructive tabular-nums">
+            <div className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 p-5 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+              <div className="flex items-center gap-3.5">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                  <Wallet className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-white/80 uppercase">Total Outstanding</p>
+                  <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                     LKR {formatCompactMoney(Number(summary?.totalOutstanding ?? 0))}
                   </p>
                 </div>
-                <Wallet className="h-5 w-5 text-destructive/70" />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Suppliers with Outstanding</p>
-                  <p className="text-xl font-bold tabular-nums">
+              </div>
+            </div>
+            <Card className={cn(LIQUID_GLASS_CARD, 'p-5')}>
+              <div className="flex items-center gap-3.5">
+                <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
+                  <Users className="h-5 w-5 text-[#2563EB] dark:text-sky-400" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Suppliers with Outstanding</p>
+                  <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                     {summary?.suppliersWithOutstanding ?? 0}
                   </p>
                 </div>
-                <Users className="h-5 w-5 text-muted-foreground" />
-              </CardContent>
+              </div>
             </Card>
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Unpaid Orders (GRNs)</p>
-                  <p className="text-xl font-bold tabular-nums">{summary?.unpaidOrdersCount ?? 0}</p>
+            <Card className={cn(LIQUID_GLASS_CARD, 'border-amber-200/80 bg-amber-50/70 p-5 dark:border-amber-500/25 dark:bg-amber-950/25')}>
+              <div className="flex items-center gap-3.5">
+                <div className={cn(GLASS_ICON_CIRCLE, 'size-10 border-amber-200/80 bg-amber-500/15 text-amber-700 dark:border-amber-400/25 dark:bg-amber-500/20 dark:text-amber-300')}>
+                  <Receipt className="h-5 w-5" />
                 </div>
-                <Receipt className="h-5 w-5 text-amber-500" />
-              </CardContent>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-amber-700/80 uppercase dark:text-amber-300/80">Unpaid Orders (GRNs)</p>
+                  <p className="mt-0.5 text-2xl font-bold tracking-tight text-amber-700 tabular-nums dark:text-amber-300">{summary?.unpaidOrdersCount ?? 0}</p>
+                </div>
+              </div>
             </Card>
-            <Card>
-              <CardContent className="p-4 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted-foreground">Available Credit Pool</p>
-                  <p className="text-xl font-bold text-emerald-600 tabular-nums">
+            <Card className={cn(LIQUID_GLASS_CARD, 'border-emerald-200/75 bg-emerald-50/65 p-5 dark:border-emerald-500/20 dark:bg-emerald-950/25')}>
+              <div className="flex items-center gap-3.5">
+                <div className={cn(GLASS_ICON_CIRCLE, 'size-10 border-emerald-200/80 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-300')}>
+                  <CreditCard className="h-5 w-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold tracking-wider text-emerald-700/80 uppercase dark:text-emerald-300/80">Available Credit Pool</p>
+                  <p className="mt-0.5 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300">
                     LKR {formatCompactMoney(Number(summary?.availableCreditPool ?? 0))}
                   </p>
                 </div>
-                <CreditCard className="h-5 w-5 text-emerald-600/70" />
-              </CardContent>
+              </div>
             </Card>
           </div>
 
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
               <div className="relative w-full sm:w-72">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  className="pl-8"
+                  className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                   placeholder="Search GRN no, supplier..."
                   value={outstandingSearch}
                   onChange={(e) => setOutstandingSearch(e.target.value)}
                 />
               </div>
               <div className="flex items-center gap-2">
-                <Button
-                  size="sm"
-                  variant={outstandingView === 'by_supplier' ? 'default' : 'outline'}
+                <button
+                  type="button"
                   onClick={() => setOutstandingView('by_supplier')}
+                  className={cn(
+                    'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
+                    outstandingView === 'by_supplier'
+                      ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                      : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
+                  )}
                 >
                   By Supplier
-                </Button>
-                <Button
-                  size="sm"
-                  variant={outstandingView === 'unpaid_grns' ? 'default' : 'outline'}
+                </button>
+                <button
+                  type="button"
                   onClick={() => setOutstandingView('unpaid_grns')}
+                  className={cn(
+                    'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
+                    outstandingView === 'unpaid_grns'
+                      ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                      : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
+                  )}
                 >
                   Unpaid Orders
-                </Button>
+                </button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               {outstandingView === 'unpaid_grns' ? (
-                <div className="rounded-md border">
+                <>
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>GRN No</TableHead>
-                        <TableHead>Supplier</TableHead>
-                        <TableHead>Date</TableHead>
-                        <TableHead className="text-right">Invoice Total (LKR)</TableHead>
-                        <TableHead className="text-right">Paid (LKR)</TableHead>
-                        <TableHead className="text-right">Outstanding (LKR)</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                      <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">GRN No</TableHead>
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Supplier</TableHead>
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Date</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Invoice Total (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Paid (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Outstanding (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Status</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {outstandingLoading ? (
-                        <TableRow>
-                          <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        <TableRow className="border-white/50 dark:border-white/10">
+                          <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                             Loading unpaid GRNs...
                           </TableCell>
                         </TableRow>
                       ) : unpaidGrnsPager.pagedItems.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        <TableRow className="border-white/50 dark:border-white/10">
+                          <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                             No unpaid GRNs found.
                           </TableCell>
                         </TableRow>
                       ) : (
                         unpaidGrnsPager.pagedItems.map((grn) => (
-                          <TableRow key={grn.id}>
-                            <TableCell className="font-medium">{grn.grnNumber}</TableCell>
-                            <TableCell>
+                          <TableRow key={grn.id} className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]">
+                            <TableCell className="py-3 font-medium first:pl-6 last:pr-6">{grn.grnNumber}</TableCell>
+                            <TableCell className="py-3 first:pl-6 last:pr-6">
                               <button
                                 type="button"
-                                className="hover:underline text-left font-medium"
+                                className="cursor-pointer text-left font-medium hover:underline"
                                 onClick={() => navigate(`/suppliers/${grn.supplierId}`)}
                               >
                                 {grn.supplierName}
                               </button>
                             </TableCell>
-                            <TableCell>{formatDate(grn.createdAt)}</TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className="py-3 first:pl-6 last:pr-6">{formatDate(grn.createdAt)}</TableCell>
+                            <TableCell className="py-3 text-right tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(grn.totalAmount)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums text-emerald-600">
+                            <TableCell className="py-3 text-right text-emerald-600 tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(grn.paidAmount)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums font-semibold text-destructive">
+                            <TableCell className="py-3 text-right font-semibold text-destructive tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(grn.outstandingAmount)}
                             </TableCell>
-                            <TableCell>
-                              <Badge tone={grn.status === 'PARTIAL' ? 'pending' : 'failed'}>
+                            <TableCell className="py-3 first:pl-6 last:pr-6">
+                              <Badge tone={grn.status === 'PARTIAL' ? 'pending' : 'failed'} className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
                                 {grn.status}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right">
-                              <Button size="sm" onClick={() => openPayGrnModal(grn)}>
+                            <TableCell className="py-3 text-right first:pl-6 last:pr-6">
+                              <Button
+                                size="sm"
+                                className="h-8 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+                                onClick={() => openPayGrnModal(grn)}
+                              >
                                 Pay GRN
                               </Button>
                             </TableCell>
@@ -525,8 +565,9 @@ export function SupplierCashbookPage({
                       )}
                     </TableBody>
                   </Table>
-                  <div className="p-3 border-t">
+                  <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                     <TablePagination
+                      variant="compact"
                       total={unpaidGrnsPager.total}
                       limit={unpaidGrnsPager.limit}
                       offset={unpaidGrnsPager.offset}
@@ -534,63 +575,64 @@ export function SupplierCashbookPage({
                       onLimitChange={unpaidGrnsPager.onLimitChange}
                     />
                   </div>
-                </div>
+                </>
               ) : (
-                <div className="rounded-md border">
+                <>
                   <Table>
                     <TableHeader>
-                      <TableRow>
-                        <TableHead>Supplier</TableHead>
-                        <TableHead className="text-right">Total Billed (LKR)</TableHead>
-                        <TableHead className="text-right">Total Paid (LKR)</TableHead>
-                        <TableHead className="text-right">Outstanding (LKR)</TableHead>
-                        <TableHead className="text-right">Credit Pool (LKR)</TableHead>
-                        <TableHead className="text-center">Unpaid GRNs</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
+                      <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                        <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Supplier</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Total Billed (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Total Paid (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Outstanding (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Credit Pool (LKR)</TableHead>
+                        <TableHead className="h-10 py-2 text-center text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Unpaid GRNs</TableHead>
+                        <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {outstandingLoading ? (
-                        <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                        <TableRow className="border-white/50 dark:border-white/10">
+                          <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                             Loading supplier balances...
                           </TableCell>
                         </TableRow>
                       ) : bySupplierPager.pagedItems.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                        <TableRow className="border-white/50 dark:border-white/10">
+                          <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
                             No suppliers with outstanding balances or credit.
                           </TableCell>
                         </TableRow>
                       ) : (
                         bySupplierPager.pagedItems.map((sup) => (
-                          <TableRow key={sup.supplierId}>
-                            <TableCell className="font-medium">
+                          <TableRow key={sup.supplierId} className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]">
+                            <TableCell className="py-3 font-medium first:pl-6 last:pr-6">
                               <button
                                 type="button"
-                                className="hover:underline text-left"
+                                className="cursor-pointer text-left hover:underline"
                                 onClick={() => navigate(`/suppliers/${sup.supplierId}`)}
                               >
                                 {sup.supplierName}
                               </button>
                             </TableCell>
-                            <TableCell className="text-right tabular-nums">
+                            <TableCell className="py-3 text-right tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(sup.totalBilled)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums text-emerald-600">
+                            <TableCell className="py-3 text-right text-emerald-600 tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(sup.totalPaid)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums font-semibold text-destructive">
+                            <TableCell className="py-3 text-right font-semibold text-destructive tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(sup.outstanding)}
                             </TableCell>
-                            <TableCell className="text-right tabular-nums text-emerald-600">
+                            <TableCell className="py-3 text-right text-emerald-600 tabular-nums first:pl-6 last:pr-6">
                               {formatMoney(sup.availableCredit)}
                             </TableCell>
-                            <TableCell className="text-center">{sup.unpaidGrnsCount}</TableCell>
-                            <TableCell className="text-right">
+                            <TableCell className="py-3 text-center first:pl-6 last:pr-6">{sup.unpaidGrnsCount}</TableCell>
+                            <TableCell className="py-3 text-right first:pl-6 last:pr-6">
                               <Button
                                 size="sm"
                                 variant="outline"
+                                className="h-8 cursor-pointer rounded-full border-white/80 bg-white/75 px-3.5 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                                 onClick={() => {
                                   setMpSupplierId(sup.supplierId);
                                   setMpSelectedGrnIds([]);
@@ -605,8 +647,9 @@ export function SupplierCashbookPage({
                       )}
                     </TableBody>
                   </Table>
-                  <div className="p-3 border-t">
+                  <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                     <TablePagination
+                      variant="compact"
                       total={bySupplierPager.total}
                       limit={bySupplierPager.limit}
                       offset={bySupplierPager.offset}
@@ -614,23 +657,30 @@ export function SupplierCashbookPage({
                       onLimitChange={bySupplierPager.onLimitChange}
                     />
                   </div>
-                </div>
+                </>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
         {/* MAKE PAYMENT TAB */}
-        <TabsContent value="make-payment" className="space-y-4 mt-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Record Supplier / Multi-GRN Payment</CardTitle>
+        <TabsContent value="make-payment" className="mt-4 space-y-4">
+          <Card className={LIQUID_GLASS_CARD}>
+            <CardHeader className="border-b border-white/60 pb-4 dark:border-white/10">
+              <CardTitle className="flex items-center gap-2.5 text-base">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Banknote className="size-4 text-[#2563EB] dark:text-sky-400" />
+                </div>
+                Record Supplier / Multi-GRN Payment
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="pt-5">
               <form onSubmit={handleMpSubmit} className="space-y-6">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label>Select Supplier</Label>
+                    <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      Select Supplier
+                    </Label>
                     <Select
                       value={mpSupplierId}
                       onValueChange={(val) => {
@@ -641,10 +691,10 @@ export function SupplierCashbookPage({
                         );
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="h-9 rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]">
                         <SelectValue placeholder="Choose a supplier..." />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                         {suppliers.map((s) => (
                           <SelectItem key={s.id} value={s.id}>
                             {s.name} ({s.mobileNumber})
@@ -655,24 +705,27 @@ export function SupplierCashbookPage({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label>Notes (Optional)</Label>
+                    <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                      Notes (Optional)
+                    </Label>
                     <Input
                       placeholder="e.g. Monthly settlement or advance"
                       value={mpNotes}
                       onChange={(e) => setMpNotes(e.target.value)}
+                      className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                     />
                   </div>
                 </div>
 
                 {mpSupplierId && (
-                  <div className="space-y-2">
-                    <Label>
+                  <div className="space-y-2.5">
+                    <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                       Unpaid GRNs for Selected Supplier (leave unchecked for Advance / Credit)
                     </Label>
-                    <div className="rounded-md border max-h-56 overflow-y-auto">
+                    <div className="max-h-56 overflow-y-auto rounded-2xl border border-white/75 bg-white/55 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
                       <Table>
                         <TableHeader>
-                          <TableRow>
+                          <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
                             <TableHead className="w-10">
                               {mpSupplierUnpaidGrns.length > 0 && (
                                 <Checkbox
@@ -685,11 +738,11 @@ export function SupplierCashbookPage({
                                 />
                               )}
                             </TableHead>
-                            <TableHead>GRN No</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead className="text-right">Total</TableHead>
-                            <TableHead className="text-right">Paid</TableHead>
-                            <TableHead className="text-right">Remaining</TableHead>
+                            <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">GRN No</TableHead>
+                            <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Date</TableHead>
+                            <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Total</TableHead>
+                            <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Paid</TableHead>
+                            <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Remaining</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -732,7 +785,7 @@ export function SupplierCashbookPage({
                       </Table>
                     </div>
                     {mpSupplierUnpaidGrns.length > 0 && (
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/75 bg-white/55 px-4 py-2.5 text-sm backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]">
                         <div>
                           <span className="text-muted-foreground">Selected: </span>
                           <span className="font-medium">{mpSelectedGrnIds.length} GRN(s)</span>
@@ -747,6 +800,7 @@ export function SupplierCashbookPage({
                             type="button"
                             variant="outline"
                             size="sm"
+                            className="h-8 cursor-pointer rounded-full border-white/80 bg-white/75 px-3.5 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                             onClick={() =>
                               setMpLines([
                                 {
@@ -769,11 +823,11 @@ export function SupplierCashbookPage({
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                         Payment Methods
                       </Label>
                       {mpSupplierCredit > 0 && (
-                        <Badge tone="active">
+                        <Badge tone="active" className="rounded-full">
                           Available Credit: LKR {formatMoney(mpSupplierCredit)}
                         </Badge>
                       )}
@@ -782,6 +836,7 @@ export function SupplierCashbookPage({
                       type="button"
                       variant="outline"
                       size="sm"
+                      className="h-8 cursor-pointer rounded-full border-white/80 bg-white/75 px-3.5 text-xs font-semibold shadow-2xs backdrop-blur-sm hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                       onClick={() =>
                         setMpLines((prev) => [
                           ...prev,
@@ -795,9 +850,14 @@ export function SupplierCashbookPage({
                   </div>
 
                   {mpLines.map((line, idx) => (
-                    <div key={idx} className="grid grid-cols-12 gap-3 rounded-md border p-3">
-                      <div className="col-span-12 sm:col-span-4 space-y-1">
-                        <Label className="text-xs">Method</Label>
+                    <div
+                      key={idx}
+                      className="grid grid-cols-12 gap-3 rounded-2xl border border-white/75 bg-white/55 p-4 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]"
+                    >
+                      <div className="col-span-12 space-y-1.5 sm:col-span-4">
+                        <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          Method
+                        </Label>
                         <Select
                           value={line.paymentMethod}
                           onValueChange={(val) =>
@@ -808,10 +868,10 @@ export function SupplierCashbookPage({
                             )
                           }
                         >
-                          <SelectTrigger>
+                          <SelectTrigger className="h-9 rounded-full border-white/80 bg-white/85 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.08]">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                             {SUPPLIER_PAYMENT_METHODS.map((m) => (
                               <SelectItem key={m.value} value={m.value}>
                                 {m.label}
@@ -825,8 +885,10 @@ export function SupplierCashbookPage({
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="col-span-10 sm:col-span-3 space-y-1">
-                        <Label className="text-xs">Amount (LKR)</Label>
+                      <div className="col-span-10 space-y-1.5 sm:col-span-3">
+                        <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          Amount (LKR)
+                        </Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -838,10 +900,13 @@ export function SupplierCashbookPage({
                               prev.map((l, i) => (i === idx ? { ...l, amount: e.target.value } : l)),
                             )
                           }
+                          className="h-9 rounded-full border-white/80 bg-white/85 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.08]"
                         />
                       </div>
-                      <div className="col-span-10 sm:col-span-4 space-y-1">
-                        <Label className="text-xs">Reference No</Label>
+                      <div className="col-span-10 space-y-1.5 sm:col-span-4">
+                        <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                          Reference No
+                        </Label>
                         <Input
                           placeholder="Cheque / Bank ref"
                           value={line.referenceNo}
@@ -852,15 +917,16 @@ export function SupplierCashbookPage({
                               ),
                             )
                           }
+                          className="h-9 rounded-full border-white/80 bg-white/85 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.08]"
                         />
                       </div>
-                      <div className="col-span-2 sm:col-span-1 flex items-end justify-end">
+                      <div className="col-span-2 flex items-end justify-end sm:col-span-1">
                         {mpLines.length > 1 && (
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            className="text-destructive"
+                            className="cursor-pointer rounded-full text-destructive hover:bg-destructive/10"
                             onClick={() =>
                               setMpLines((prev) => prev.filter((_, i) => i !== idx))
                             }
@@ -870,8 +936,8 @@ export function SupplierCashbookPage({
                         )}
                       </div>
                       {line.paymentMethod !== 'CREDIT_POOL' && (
-                        <div className="col-span-12 space-y-1">
-                          <Label className="text-xs">
+                        <div className="col-span-12 space-y-1.5">
+                          <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                             {line.paymentMethod === 'CASH' ? 'Cash Drawer' : 'Bank Account'}
                           </Label>
                           <FinanceAccountSelect
@@ -888,6 +954,7 @@ export function SupplierCashbookPage({
                                 prev.map((l, i) => (i === idx ? { ...l, accountId } : l)),
                               )
                             }
+                            className="h-9 w-full rounded-full border border-white/80 bg-white/85 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.08]"
                           />
                         </div>
                       )}
@@ -895,7 +962,7 @@ export function SupplierCashbookPage({
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between border-t pt-4">
+                <div className="flex items-center justify-between border-t border-white/60 pt-4 dark:border-white/10">
                   <div className="text-sm">
                     <span className="text-muted-foreground">Total Paying: </span>
                     <span className="text-base font-bold tabular-nums">
@@ -905,6 +972,7 @@ export function SupplierCashbookPage({
                   <Button
                     type="submit"
                     disabled={mpSubmitting || !mpSupplierId || mpTotalSettling <= 0 || hasMpInsufficientBalance}
+                    className="h-10 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                   >
                     {mpSubmitting ? 'Recording...' : `Pay LKR ${formatMoney(mpTotalSettling)}`}
                   </Button>
@@ -926,19 +994,24 @@ export function SupplierCashbookPage({
             </Alert>
           )}
 
-          <Card>
-            <CardHeader className="space-y-3">
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="space-y-3 border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <CardTitle className="text-base">
-                  Cash Book Ledger — Total Paid:{' '}
-                  <span className="text-emerald-600 tabular-nums">
-                    LKR {formatMoney(paymentsData?.totalPaid ?? 0)}
+                <CardTitle className="flex items-center gap-2.5 text-base">
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <History className="size-4 text-[#2563EB] dark:text-sky-400" />
+                  </div>
+                  <span>
+                    Cash Book Ledger — Total Paid:{' '}
+                    <span className="text-emerald-600 tabular-nums">
+                      LKR {formatMoney(paymentsData?.totalPaid ?? 0)}
+                    </span>
                   </span>
                 </CardTitle>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant="outline"
                     size="sm"
+                    className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
                     onClick={() => {
                       setHistorySearch('');
                       setHistorySupplierId('ALL');
@@ -950,28 +1023,33 @@ export function SupplierCashbookPage({
                     <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
                     Reset
                   </Button>
-                  <Button variant="outline" size="sm" onClick={exportHistoryCsv}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-3.5 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+                    onClick={exportHistoryCsv}
+                  >
                     <Download className="mr-1.5 h-3.5 w-3.5" />
                     Export CSV
                   </Button>
                 </div>
               </div>
 
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="relative">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    className="pl-8"
+                    className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                     placeholder="Search supplier, GRN, ref..."
                     value={historySearch}
                     onChange={(e) => setHistorySearch(e.target.value)}
                   />
                 </div>
                 <Select value={historySupplierId} onValueChange={setHistorySupplierId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-9 rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]">
                     <SelectValue placeholder="All suppliers" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                     <SelectItem value="ALL">All Suppliers</SelectItem>
                     {suppliers.map((s) => (
                       <SelectItem key={s.id} value={s.id}>
@@ -981,10 +1059,10 @@ export function SupplierCashbookPage({
                   </SelectContent>
                 </Select>
                 <Select value={historyMethod} onValueChange={setHistoryMethod}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-9 rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]">
                     <SelectValue placeholder="All methods" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                     <SelectItem value="ALL">All Methods</SelectItem>
                     {SUPPLIER_PAYMENT_METHODS.map((m) => (
                       <SelectItem key={m.value} value={m.value}>
@@ -995,6 +1073,7 @@ export function SupplierCashbookPage({
                 </Select>
                 <DateRangePicker
                   value={{ from: historyFrom, to: historyTo }}
+                  triggerClassName="rounded-full border-white/80 bg-white/75 shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                   onChange={({ from, to }) => {
                     setHistoryFrom(from);
                     setHistoryTo(to);
@@ -1002,27 +1081,26 @@ export function SupplierCashbookPage({
                 />
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="rounded-md border">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Supplier</TableHead>
-                      <TableHead>GRN No</TableHead>
-                      <TableHead>Method</TableHead>
-                      <TableHead>Reference No</TableHead>
-                      <TableHead>Notes</TableHead>
-                      <TableHead className="text-right">Amount (LKR)</TableHead>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Date</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Supplier</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">GRN No</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Method</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Reference No</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Notes</TableHead>
+                    <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Amount (LKR)</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paymentsLoading ? (
+                    <TableRow className="border-white/50 dark:border-white/10">
+                      <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
+                        Loading payment history...
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paymentsLoading ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                          Loading payment history...
-                        </TableCell>
-                      </TableRow>
                     ) : historyPager.pagedItems.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
@@ -1076,8 +1154,9 @@ export function SupplierCashbookPage({
                     )}
                   </TableBody>
                 </Table>
-                <div className="p-3 border-t">
+                <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                   <TablePagination
+                    variant="compact"
                     total={historyPager.total}
                     limit={historyPager.limit}
                     offset={historyPager.offset}
@@ -1085,7 +1164,6 @@ export function SupplierCashbookPage({
                     onLimitChange={historyPager.onLimitChange}
                   />
                 </div>
-              </div>
             </CardContent>
           </Card>
         </TabsContent>

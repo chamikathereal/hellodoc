@@ -28,23 +28,23 @@ export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 xl:min-h-[310px]">
-      {/* LEFT HALF OF CLUSTER: Collections Hero Blue Frosted Card */}
+      {/* LEFT HALF OF CLUSTER: Collections Translucent Soft Azure Glass Card */}
       <Card
         className={cn(
-          'flex flex-col rounded-3xl border border-blue-400/40 bg-linear-to-br from-blue-600 via-blue-600 to-sky-500 text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_18px_40px_rgba(37,99,235,0.32)] sm:col-span-7',
+          'flex flex-col rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)] sm:col-span-7',
         )}
       >
         <CardContent className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/18 text-white backdrop-blur-md">
                 <DollarSign className="size-4" />
               </div>
               <span className="text-xs font-semibold tracking-wide text-white/95">
                 Collections (LKR)
               </span>
             </div>
-            <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium text-white/90 tabular-nums backdrop-blur-md">
+            <span className="rounded-full border border-white/25 bg-white/18 px-2.5 py-0.5 text-[11px] font-medium text-white/95 tabular-nums backdrop-blur-md">
               {invoicedPct}% Invoiced
             </span>
           </div>
@@ -56,11 +56,11 @@ export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
               <path
                 d="M 28 104 A 82 82 0 0 1 192 104"
                 fill="none"
-                stroke="rgba(255,255,255,0.2)"
+                stroke="rgba(255,255,255,0.22)"
                 strokeWidth="18"
                 strokeLinecap="round"
               />
-              {/* Invoiced Segment (Crisp White) */}
+              {/* Invoiced Segment (Crisp Solid White) */}
               {invoicedLen > 0 ? (
                 <path
                   d="M 28 104 A 82 82 0 0 1 192 104"
@@ -73,12 +73,12 @@ export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
                   className="transition-all duration-700"
                 />
               ) : null}
-              {/* Due Segment (Luminous Sky Blue) */}
+              {/* Due Segment (Crisp Solid Ice Cyan) */}
               {dueLen > 0 ? (
                 <path
                   d="M 28 104 A 82 82 0 0 1 192 104"
                   fill="none"
-                  stroke="#7DD3FC"
+                  stroke="#A5F3FC"
                   strokeWidth="18"
                   strokeLinecap="round"
                   strokeDasharray={`${dueLen} ${arcLength}`}
@@ -89,7 +89,7 @@ export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
             </svg>
 
             <div className="-mt-11 flex flex-col items-center text-center">
-              <span className="text-[10px] font-semibold tracking-wider text-white/75 uppercase">
+              <span className="text-[10px] font-semibold tracking-wider text-white/80 uppercase">
                 Total
               </span>
               <span
@@ -102,29 +102,29 @@ export function DashboardKpiGrid({ kpis }: DashboardKpiGridProps) {
           </div>
 
           {/* Clean Borderless Legends */}
-          <div className="mt-1 flex items-center justify-around gap-3 border-t border-white/15 pt-2.5 text-xs">
+          <div className="mt-1 flex items-center justify-around gap-3 border-t border-white/20 pt-2.5 text-xs">
             <div className="flex items-center gap-1.5">
               <span className="size-2.5 shrink-0 rounded-full bg-white" />
-              <span className="text-white/80">Invoiced</span>
+              <span className="text-white/85">Invoiced</span>
               <span
                 className="font-bold text-white tabular-nums"
                 title={`LKR ${kpis.totalInvoiced}`}
               >
                 {formatCompactMoney(kpis.totalInvoiced)}
               </span>
-              <span className="text-[11px] text-white/75 tabular-nums">({invoicedPct}%)</span>
+              <span className="text-[11px] text-white/80 tabular-nums">({invoicedPct}%)</span>
             </div>
 
             <div className="flex items-center gap-1.5">
-              <span className="size-2.5 shrink-0 rounded-full bg-[#7DD3FC]" />
-              <span className="text-white/80">Due</span>
+              <span className="size-2.5 shrink-0 rounded-full bg-[#A5F3FC]" />
+              <span className="text-white/85">Due</span>
               <span
                 className="font-bold text-white tabular-nums"
                 title={`LKR ${kpis.outstandingBalance}`}
               >
                 {formatCompactMoney(kpis.outstandingBalance)}
               </span>
-              <span className="text-[11px] text-white/75 tabular-nums">({duePct}%)</span>
+              <span className="text-[11px] text-white/80 tabular-nums">({duePct}%)</span>
             </div>
           </div>
         </CardContent>

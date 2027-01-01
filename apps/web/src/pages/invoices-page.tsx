@@ -22,6 +22,13 @@ import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Table,
   TableBody,
   TableCell,
@@ -31,8 +38,10 @@ import {
 } from '@/components/ui/table';
 import { TablePagination } from '@/components/ui/table-pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { PosRegister } from '@/features/billing/components/PosRegister';
 import { api, ApiError } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 type InvoiceRow = {
   id: string;
@@ -179,22 +188,38 @@ export function InvoicesPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
+            <Receipt className="size-5 text-[#2563EB] dark:text-sky-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              Invoices &amp; Reception Billing
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Create reception bills, collect visit fees, and manage clinic invoices
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Tabs Container */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="inline-flex h-auto gap-1 bg-muted/60 p-1">
+        <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
           <TabsTrigger
             value="pos"
-            className="gap-1.5 cursor-pointer text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
           >
-            <Store className="size-4" />
+            <Store className="size-3.5" />
             <span>Reception Billing</span>
           </TabsTrigger>
           <TabsTrigger
             value="invoices"
-            className="gap-1.5 cursor-pointer text-xs sm:text-sm data-[state=active]:border-primary/35 data-[state=active]:border-b-2 data-[state=active]:border-b-primary data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
           >
-            <FileText className="size-4" />
+            <FileText className="size-3.5" />
             <span>Invoices</span>
           </TabsTrigger>
         </TabsList>
@@ -213,12 +238,12 @@ export function InvoicesPage() {
         {/* TAB 2: Invoices Historical Table                         */}
         {/* ======================================================== */}
         <TabsContent value="invoices" className="space-y-4 outline-none">
-          <Card className="overflow-hidden border-border shadow-none">
-            <CardHeader className="gap-4 border-b border-border/70 pb-4">
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="gap-4 border-b border-white/60 pb-4 dark:border-white/10">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Receipt className="size-4" />
+                  <div className={GLASS_ICON_CIRCLE}>
+                    <Receipt className="size-4 text-[#2563EB] dark:text-sky-400" />
                   </div>
                   <div className="space-y-0.5">
                     <CardTitle className="text-base font-semibold">Invoice list</CardTitle>
@@ -228,7 +253,7 @@ export function InvoicesPage() {
                   </div>
                 </div>
                 <div className="relative sm:w-72">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={q}
                     onChange={(event) => {
@@ -236,15 +261,18 @@ export function InvoicesPage() {
                       setPage(1);
                     }}
                     placeholder="Invoice, patient name, or ID"
-                    className="h-9 pl-8 text-xs"
+                    className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                   />
                 </div>
               </div>
 
               {/* Date range, Payment Method, and Status filters */}
-              <div className="grid grid-cols-1 gap-3 border-t border-border/60 pt-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end">
+              <div className="grid grid-cols-1 gap-3 border-t border-white/50 pt-3 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end dark:border-white/10">
                 <div className="space-y-1">
-                  <Label htmlFor="inv-date-range" className="text-xs text-muted-foreground">
+                  <Label
+                    htmlFor="inv-date-range"
+                    className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+                  >
                     Date Range
                   </Label>
                   <DateRangePicker
@@ -252,6 +280,7 @@ export function InvoicesPage() {
                     value={{ from: fromDate, to: toDate }}
                     align="start"
                     className="w-full"
+                    triggerClassName="rounded-full border-white/80 bg-white/75 shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                     onChange={(next) => {
                       setFromDate(next.from);
                       setToDate(next.to);
@@ -260,102 +289,122 @@ export function InvoicesPage() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="inv-payment-method" className="text-xs text-muted-foreground">
+                  <Label
+                    htmlFor="inv-payment-method"
+                    className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+                  >
                     Payment Method
                   </Label>
-                  <select
-                    id="inv-payment-method"
+                  <Select
                     value={paymentMethod}
-                    onChange={(e) => {
-                      setPaymentMethod(e.target.value);
+                    onValueChange={(val) => {
+                      setPaymentMethod(val);
                       setPage(1);
                     }}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
                   >
-                    <option value="ALL">All methods</option>
-                    <option value="CASH">Cash</option>
-                    <option value="CARD_EXTERNAL">Card</option>
-                    <option value="BANK_TRANSFER">Bank Transfer</option>
-                  </select>
+                    <SelectTrigger
+                      id="inv-payment-method"
+                      className="h-9 w-full rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
+                    >
+                      <SelectValue placeholder="All methods" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
+                      <SelectItem value="ALL">All methods</SelectItem>
+                      <SelectItem value="CASH">Cash</SelectItem>
+                      <SelectItem value="CARD_EXTERNAL">Card</SelectItem>
+                      <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-1">
-                  <Label htmlFor="inv-status" className="text-xs text-muted-foreground">
+                  <Label
+                    htmlFor="inv-status"
+                    className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase"
+                  >
                     Invoice Status
                   </Label>
-                  <select
-                    id="inv-status"
+                  <Select
                     value={invoiceStatus}
-                    onChange={(e) => {
-                      setInvoiceStatus(e.target.value);
+                    onValueChange={(val) => {
+                      setInvoiceStatus(val);
                       setPage(1);
                     }}
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-xs text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
                   >
-                    <option value="ALL">All statuses</option>
-                    <option value="DRAFT">Draft</option>
-                    <option value="PAID">Paid</option>
-                  </select>
+                    <SelectTrigger
+                      id="inv-status"
+                      className="h-9 w-full rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
+                    >
+                      <SelectValue placeholder="All statuses" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
+                      <SelectItem value="ALL">All statuses</SelectItem>
+                      <SelectItem value="DRAFT">Draft</SelectItem>
+                      <SelectItem value="PAID">Paid</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="flex items-end gap-2">
                   <ResetButton
                     onClick={handleResetFilters}
-                    className="h-9"
+                    className="h-9 rounded-full border-transparent bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8] hover:text-white"
                     title="Reset filters to today"
                   />
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="p-3 sm:p-4">
-              {error ? <p className="px-2 py-3 text-sm text-destructive">{error}</p> : null}
-              <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
-                <Table>
-                  <TableHeader className="border-b border-border/70 bg-muted/60">
-                    <TableRow className="border-b-0 hover:bg-transparent">
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Invoice
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Patient
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Total (LKR)
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Paid (LKR)
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Balance (LKR)
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Payment Method
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Status
-                      </TableHead>
-                      <TableHead className="h-10 px-4 text-right text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
-                        Actions
-                      </TableHead>
+            <CardContent className="p-0">
+              {error ? <p className="px-6 py-3 text-sm text-destructive">{error}</p> : null}
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Invoice
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Patient
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Total (LKR)
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Paid (LKR)
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Balance (LKR)
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Payment Method
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Status
+                    </TableHead>
+                    <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {items.length === 0 ? (
+                    <TableRow className="border-white/50 dark:border-white/10">
+                      <TableCell colSpan={8} className="py-12 text-center text-muted-foreground">
+                        <FileText className="mx-auto mb-2 size-6 opacity-30" />
+                        <p className="text-sm font-medium">No invoices found</p>
+                        <p className="text-xs">Try adjusting the date or status filters, or switch to POS to record a checkout.</p>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {items.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={8} className="py-12 text-center text-muted-foreground">
-                          <FileText className="size-6 opacity-30 mx-auto mb-2" />
-                          <p className="font-medium text-sm">No invoices found</p>
-                          <p className="text-xs">Try adjusting the date or status filters, or switch to POS to record a checkout.</p>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      items.map((item) => {
-                        const isDraft = item.status === 'DRAFT';
-                        const label = item.status === 'ISSUED' ? item.settlement : item.status;
-                        return (
-                          <TableRow key={item.id} className="border-b border-border/50 last:border-b-0 hover:bg-muted/35">
-                          <TableCell className="py-3 font-mono text-xs font-medium text-foreground">
+                  ) : (
+                    items.map((item) => {
+                      const isDraft = item.status === 'DRAFT';
+                      const label = item.status === 'ISSUED' ? item.settlement : item.status;
+                      return (
+                        <TableRow
+                          key={item.id}
+                          className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                        >
+                          <TableCell className="py-3 text-xs font-medium text-foreground tabular-nums first:pl-6 last:pr-6">
                             {item.invoiceNumber ?? 'Draft'}
                           </TableCell>
-                          <TableCell className="py-3 text-foreground">
+                          <TableCell className="py-3 text-foreground first:pl-6 last:pr-6">
                             <div className="flex items-center gap-2.5">
                               <PatientAvatar
                                 patientId={item.patientNumber || item.id}
@@ -365,20 +414,20 @@ export function InvoicesPage() {
                               />
                               <div className="min-w-0">
                                 <div className="truncate text-sm font-medium">{item.patientName}</div>
-                                <span className="font-mono text-xs text-muted-foreground">
+                                <span className="text-xs text-muted-foreground tabular-nums">
                                   {item.patientNumber}
                                 </span>
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="py-3 font-mono text-xs font-semibold tabular-nums text-foreground">
+                          <TableCell className="py-3 text-xs font-semibold text-foreground tabular-nums first:pl-6 last:pr-6">
                             {item.invoiceTotal}
                           </TableCell>
-                          <TableCell className="py-3 font-mono text-xs tabular-nums text-muted-foreground">
+                          <TableCell className="py-3 text-xs text-muted-foreground tabular-nums first:pl-6 last:pr-6">
                             {item.paid}
                           </TableCell>
                           <TableCell
-                            className={`py-3 font-mono text-xs tabular-nums ${
+                            className={`py-3 text-xs tabular-nums first:pl-6 last:pr-6 ${
                               item.balance !== '0.00'
                                 ? 'font-semibold text-amber-700 dark:text-amber-300'
                                 : 'text-muted-foreground'
@@ -386,27 +435,33 @@ export function InvoicesPage() {
                           >
                             {item.balance}
                           </TableCell>
-                          <TableCell className="py-3 text-sm text-foreground">
+                          <TableCell className="py-3 text-sm text-foreground first:pl-6 last:pr-6">
                             {paymentMethodLabel(item.paymentMethods)}
                           </TableCell>
-                          <TableCell className="py-3">
+                          <TableCell className="py-3 first:pl-6 last:pr-6">
                             {isDraft ? (
                               <Link
                                 to={`/billing/invoices/${item.id}`}
                                 title="Open draft invoice"
-                                className="inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase text-sky-700 transition-colors hover:bg-sky-500/25 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30"
+                                className="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-sky-700 uppercase transition-colors hover:bg-sky-500/25 dark:bg-sky-500/20 dark:text-sky-300 dark:hover:bg-sky-500/30"
                               >
                                 Draft
                               </Link>
                             ) : (
-                              <Badge tone={statusTone(item.status, item.settlement)}>{label}</Badge>
+                              <Badge
+                                tone={statusTone(item.status, item.settlement)}
+                                className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                              >
+                                {label}
+                              </Badge>
                             )}
                           </TableCell>
-                          <TableCell className="py-3 text-right">
+                          <TableCell className="py-3 text-right first:pl-6 last:pr-6">
                             <div className="flex items-center justify-end gap-1.5">
                               <TableActionButton
                                 asChild
                                 label={`View / Print ${item.invoiceNumber ?? 'draft invoice'}`}
+                                className="rounded-full"
                               >
                                 <Link to={`/billing/invoices/${item.id}`}>
                                   <Eye className="size-3.5" />
@@ -420,12 +475,11 @@ export function InvoicesPage() {
                   )}
                 </TableBody>
               </Table>
-              </div>
 
               {/* Pagination Footer */}
-              <div className="mt-3">
+              <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                 <TablePagination
-                  variant="pill"
+                  variant="compact"
                   total={total}
                   limit={pageSize}
                   offset={(page - 1) * pageSize}

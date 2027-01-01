@@ -3,7 +3,6 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import {
   CalendarDays,
   CheckCircle2,
-  ChevronDown,
   Eye,
   LayoutGrid,
   List,
@@ -14,7 +13,6 @@ import {
   Search,
   Users,
   UserX,
-  X,
 } from 'lucide-react';
 import { TableActionButton } from '@/components/action-buttons';
 import { HelloDocPatternOverlay } from '@/components/hellodoc-pattern-overlay';
@@ -23,10 +21,9 @@ import { PatientAvatar } from '@/components/patient-avatar';
 import { useClinicAuth } from '@/lib/auth';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
@@ -76,8 +73,10 @@ function PatientsDirectory() {
   const [q, setQ] = useState('');
   const [phone, setPhone] = useState('');
   const [status, setStatus] = useState<'ALL' | 'ACTIVE' | 'INACTIVE'>('ACTIVE');
-  const [registeredDate, setRegisteredDate] = useState('');
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [registeredRange, setRegisteredRange] = useState<{ from: string; to: string }>({
+    from: '',
+    to: '',
+  });
   const [limit, setLimit] = useState(10);
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -229,11 +228,13 @@ function PatientsDirectory() {
   useEffect(() => {
     setOffset(0);
     setApplied((prev) =>
-      prev.status === status && prev.from === registeredDate && prev.to === registeredDate
+      prev.status === status &&
+      prev.from === registeredRange.from &&
+      prev.to === registeredRange.to
         ? prev
-        : { ...prev, status, from: registeredDate, to: registeredDate },
+        : { ...prev, status, from: registeredRange.from, to: registeredRange.to },
     );
-  }, [status, registeredDate]);
+  }, [status, registeredRange]);
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
@@ -340,7 +341,7 @@ function PatientsDirectory() {
               }
               className={cn(
                 card.hero
-                  ? 'rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200'
+                  ? 'rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]'
                   : LIQUID_GLASS_CARD,
                 isClickable && 'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 isActive && !card.hero && 'border-[#2563EB]/45 ring-2 ring-[#2563EB]/25',
@@ -455,100 +456,17 @@ function PatientsDirectory() {
                   <SelectItem value="ALL" className="rounded-xl">All Statuses</SelectItem>
                 </SelectContent>
               </Select>
-              <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className={cn(
-                      'h-9 w-full shrink-0 cursor-pointer justify-between gap-2 rounded-full border-white/80 bg-white/70 px-3 font-normal shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-slate-900/55 sm:w-44',
-                      !registeredDate && 'text-muted-foreground',
-                    )}
-                  >
-                    <span className="inline-flex min-w-0 items-center gap-2 truncate">
-                      <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
-                      <span className="truncate">
-                        {registeredDate
-                          ? formatRegisteredDate(`${registeredDate}T12:00:00`)
-                          : 'Registered date'}
-                      </span>
-                    </span>
-                    {registeredDate ? (
-                      <span
-                        role="button"
-                        aria-label="Clear registered date"
-                        className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setRegisteredDate('');
-                          setOffset(0);
-                        }}
-                      >
-                        <X className="size-3.5" />
-                      </span>
-                    ) : (
-                      <span className="flex size-5 shrink-0 items-center justify-center">
-                        <ChevronDown className="size-3.5 text-muted-foreground" />
-                      </span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent
-                  className="w-auto rounded-2xl border-white/80 bg-white/90 p-0 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/90"
-                  align="start"
-                >
-                  <Calendar
-                    mode="single"
-                    captionLayout="dropdown"
-                    selected={
-                      registeredDate ? new Date(`${registeredDate}T12:00:00`) : undefined
-                    }
-                    onSelect={(date) => {
-                      if (!date) {
-                        setRegisteredDate('');
-                      } else {
-                        const y = date.getFullYear();
-                        const m = String(date.getMonth() + 1).padStart(2, '0');
-                        const d = String(date.getDate()).padStart(2, '0');
-                        setRegisteredDate(`${y}-${m}-${d}`);
-                      }
-                      setOffset(0);
-                      setDatePickerOpen(false);
-                    }}
-                  />
-                  <div className="flex items-center justify-between border-t border-border/70 px-3 py-2 text-xs">
-                    <button
-                      type="button"
-                      className="cursor-pointer font-medium text-foreground hover:text-primary"
-                      onClick={() => {
-                        const now = new Date();
-                        const y = now.getFullYear();
-                        const m = String(now.getMonth() + 1).padStart(2, '0');
-                        const d = String(now.getDate()).padStart(2, '0');
-                        setRegisteredDate(`${y}-${m}-${d}`);
-                        setOffset(0);
-                        setDatePickerOpen(false);
-                      }}
-                    >
-                      Today
-                    </button>
-                    {registeredDate ? (
-                      <button
-                        type="button"
-                        className="cursor-pointer font-medium text-muted-foreground hover:text-foreground"
-                        onClick={() => {
-                          setRegisteredDate('');
-                          setOffset(0);
-                          setDatePickerOpen(false);
-                        }}
-                      >
-                        Clear
-                      </button>
-                    ) : null}
-                  </div>
-                </PopoverContent>
-              </Popover>
+              <DateRangePicker
+                allowClear
+                value={registeredRange}
+                onChange={(next) => {
+                  setRegisteredRange(next);
+                  setOffset(0);
+                }}
+                placeholder="Registered date"
+                className="w-full sm:w-56"
+                triggerClassName="rounded-full border-white/80 bg-white/70 shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-slate-900/55"
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -559,7 +477,7 @@ function PatientsDirectory() {
                   setPhone('');
                   setPhoneError(null);
                   setStatus('ACTIVE');
-                  setRegisteredDate('');
+                  setRegisteredRange({ from: '', to: '' });
                   setOffset(0);
                   setApplied({ q: '', phone: '', status: 'ACTIVE', from: '', to: '' });
                 }}
@@ -637,12 +555,12 @@ function PatientsDirectory() {
               </div>
               <p className="text-sm font-medium text-foreground">No patients found</p>
               <p className="text-xs text-muted-foreground">
-                {q || phone || registeredDate || status !== 'ACTIVE'
+                {q || phone || registeredRange.from || registeredRange.to || status !== 'ACTIVE'
                   ? 'Try adjusting your search or filter criteria.'
                   : 'Register your first patient to get started.'}
               </p>
               <div className="mt-1 flex items-center gap-2">
-                {q || phone || registeredDate || status !== 'ACTIVE' ? (
+                {q || phone || registeredRange.from || registeredRange.to || status !== 'ACTIVE' ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -653,7 +571,7 @@ function PatientsDirectory() {
                       setPhone('');
                       setPhoneError(null);
                       setStatus('ACTIVE');
-                      setRegisteredDate('');
+                      setRegisteredRange({ from: '', to: '' });
                       setOffset(0);
                       setApplied({ q: '', phone: '', status: 'ACTIVE', from: '', to: '' });
                     }}

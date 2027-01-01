@@ -383,7 +383,7 @@ export function DateRangePicker({
           <Input
             type="text"
             value={fromDraft}
-            placeholder="MMM d, yyyy"
+            placeholder="Select date"
             aria-label={single ? 'Date' : 'Start date'}
             onFocus={() => setActiveField('from')}
             onChange={(e) => setFromDraft(e.target.value)}
@@ -403,7 +403,7 @@ export function DateRangePicker({
             <Input
               type="text"
               value={toDraft}
-              placeholder="MMM d, yyyy"
+              placeholder="Select date"
               aria-label="End date"
               onFocus={() => setActiveField('to')}
               onChange={(e) => setToDraft(e.target.value)}
@@ -532,7 +532,7 @@ export function DateRangePicker({
                     'relative flex h-7 w-full cursor-pointer items-center justify-center text-xs tabular-nums transition-colors select-none touch-none focus:outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring',
                     !inCurrentMonth && !isInRange && 'text-muted-foreground/45',
                     inCurrentMonth && !isInRange && 'text-foreground hover:rounded-full hover:bg-accent',
-                    isToday && !isInRange && 'font-semibold underline decoration-primary underline-offset-4',
+                    isToday && !isInRange && 'rounded-full bg-[#2563EB]/12 font-semibold text-[#2563EB] ring-1 ring-[#2563EB]/30 dark:bg-sky-400/15 dark:text-sky-300 dark:ring-sky-400/35',
                     // Continuous range pill styling
                     isInRange && !isPendingPreview && 'bg-primary text-primary-foreground',
                     isPendingPreview && 'bg-primary/20 text-foreground',
@@ -556,7 +556,7 @@ export function DateRangePicker({
               type="button"
               variant="ghost"
               size="xs"
-              className="h-6 px-2 text-[11px]"
+              className="h-6 rounded-full bg-[#2563EB]/12 px-2.5 text-[11px] font-semibold text-[#2563EB] hover:bg-[#2563EB]/20 dark:bg-sky-400/15 dark:text-sky-300"
               onClick={() => applyPreset(today, today)}
             >
               Today

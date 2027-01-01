@@ -214,7 +214,7 @@ export function RecordSupplierPaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:w-fit sm:min-w-[560px] sm:max-w-[660px] dark:border-white/15 dark:bg-slate-900/90">
         <DialogHeader>
           <DialogTitle>{grnTarget ? `Pay ${grnTarget.grnNumber}` : 'Record Supplier Payment'}</DialogTitle>
           <DialogDescription>
@@ -226,25 +226,25 @@ export function RecordSupplierPaymentDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {grnTarget ? (
-            <div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/40 p-3 text-sm sm:grid-cols-4">
-              <div>
-                <p className="text-xs text-muted-foreground">Supplier</p>
-                <p className="font-medium truncate">{grnTarget.supplierName || '—'}</p>
+            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/75 bg-white/55 px-4 py-3.5 text-sm backdrop-blur-sm sm:grid-cols-4 dark:border-white/12 dark:bg-white/[0.04]">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-muted-foreground">Supplier</p>
+                <p className="truncate font-semibold">{grnTarget.supplierName || '—'}</p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Invoice total</p>
-                <p className="font-medium tabular-nums">
+              <div className="whitespace-nowrap">
+                <p className="text-[11px] font-medium text-muted-foreground">Invoice total</p>
+                <p className="font-semibold tabular-nums">
                   LKR {Number(grnTarget.totalAmount).toLocaleString('en-LK', { minimumFractionDigits: 2 })}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Already paid</p>
-                <p className="font-medium text-emerald-600 tabular-nums">
+              <div className="whitespace-nowrap">
+                <p className="text-[11px] font-medium text-muted-foreground">Already paid</p>
+                <p className="font-semibold text-emerald-600 tabular-nums">
                   LKR {Number(grnTarget.paidAmount).toLocaleString('en-LK', { minimumFractionDigits: 2 })}
                 </p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Remaining</p>
+              <div className="whitespace-nowrap">
+                <p className="text-[11px] font-medium text-muted-foreground">Remaining</p>
                 <p className="font-semibold text-destructive tabular-nums">
                   LKR {Number(grnTarget.outstandingAmount).toLocaleString('en-LK', { minimumFractionDigits: 2 })}
                 </p>
@@ -252,12 +252,12 @@ export function RecordSupplierPaymentDialog({
             </div>
           ) : (
             <div className="space-y-1.5">
-              <Label>Against GRN (Optional)</Label>
+              <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Against GRN (Optional)</Label>
               <Select value={selectedGrnId} onValueChange={setSelectedGrnId}>
-                <SelectTrigger>
+                <SelectTrigger className="h-9 rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]">
                   <SelectValue placeholder="General / Advance payment" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                   <SelectItem value="NONE">General / Advance payment</SelectItem>
                   {bills.map((bill) => (
                     <SelectItem key={bill.id} value={bill.id}>
@@ -271,62 +271,72 @@ export function RecordSupplierPaymentDialog({
 
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Label className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 Payment Methods
               </Label>
-              <Button type="button" variant="outline" size="sm" onClick={addLine}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addLine}
+                className="h-8 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+              >
                 <Plus className="mr-1 h-3.5 w-3.5" />
                 Add another method
               </Button>
             </div>
 
-            <div className="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <div className="max-h-60 space-y-2.5 overflow-y-auto pr-1">
               {lines.map((line, index) => (
-                <div key={index} className="grid grid-cols-12 gap-2 rounded-md border p-2.5">
-                  <div className="col-span-12 sm:col-span-5 space-y-1">
-                    <Label className="text-xs">Method</Label>
-                    <Select
-                      value={line.paymentMethod}
-                      onValueChange={(val) => updateLine(index, { paymentMethod: val })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SUPPLIER_PAYMENT_METHODS.map((m) => (
-                          <SelectItem key={m.value} value={m.value}>
-                            {m.label}
-                          </SelectItem>
-                        ))}
-                        {availableCredit > 0 && (grnTarget || selectedGrnId !== 'NONE') && (
-                          <SelectItem value="CREDIT_POOL">
-                            Available Credit (LKR{' '}
-                            {availableCredit.toLocaleString('en-LK', { minimumFractionDigits: 2 })})
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div
+                  key={index}
+                  className="grid grid-cols-12 gap-2.5 rounded-2xl border border-white/75 bg-white/55 p-3 backdrop-blur-sm dark:border-white/12 dark:bg-white/[0.04]"
+                >
+                  <div className="col-span-12 flex flex-col gap-2.5 sm:flex-row sm:items-end">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <Label className="text-xs">Method</Label>
+                      <Select
+                        value={line.paymentMethod}
+                        onValueChange={(val) => updateLine(index, { paymentMethod: val })}
+                      >
+                        <SelectTrigger className="h-9 w-full rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
+                          {SUPPLIER_PAYMENT_METHODS.map((m) => (
+                            <SelectItem key={m.value} value={m.value}>
+                              {m.label}
+                            </SelectItem>
+                          ))}
+                          {availableCredit > 0 && (grnTarget || selectedGrnId !== 'NONE') && (
+                            <SelectItem value="CREDIT_POOL">
+                              Available Credit (LKR{' '}
+                              {availableCredit.toLocaleString('en-LK', { minimumFractionDigits: 2 })})
+                            </SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                  <div className="col-span-10 sm:col-span-4 space-y-1">
-                    <Label className="text-xs">Amount (LKR)</Label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      placeholder="0.00"
-                      value={line.amount}
-                      onChange={(e) => updateLine(index, { amount: e.target.value })}
-                    />
-                  </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <Label className="text-xs">Amount (LKR)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="0.00"
+                        value={line.amount}
+                        onChange={(e) => updateLine(index, { amount: e.target.value })}
+                        className="h-9 w-full rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
+                      />
+                    </div>
 
-                  <div className="col-span-2 sm:col-span-3 flex items-end justify-end">
                     {lines.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:text-destructive"
+                        className="shrink-0 cursor-pointer self-end rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => removeLine(index)}
                         title="Remove method"
                       >
@@ -350,26 +360,29 @@ export function RecordSupplierPaymentDialog({
                         }
                         value={line.accountId}
                         onChange={(accountId) => updateLine(index, { accountId })}
+                        className="h-9 w-full rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                       />
                     </div>
                   )}
 
                   {line.paymentMethod === 'CHEQUE' && (
                     <>
-                      <div className="col-span-12 sm:col-span-6 space-y-1">
+                      <div className="col-span-12 space-y-1 sm:col-span-6">
                         <Label className="text-xs">Cheque Bank Name</Label>
                         <Input
                           placeholder="e.g. Commercial Bank"
                           value={line.bankName}
                           onChange={(e) => updateLine(index, { bankName: e.target.value })}
+                          className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                         />
                       </div>
-                      <div className="col-span-12 sm:col-span-6 space-y-1">
+                      <div className="col-span-12 space-y-1 sm:col-span-6">
                         <Label className="text-xs">Payable Date</Label>
                         <Input
                           type="date"
                           value={line.payableDate}
                           onChange={(e) => updateLine(index, { payableDate: e.target.value })}
+                          className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                         />
                       </div>
                     </>
@@ -381,6 +394,7 @@ export function RecordSupplierPaymentDialog({
                       placeholder="Optional reference number"
                       value={line.referenceNo}
                       onChange={(e) => updateLine(index, { referenceNo: e.target.value })}
+                      className="h-9 rounded-full border-white/80 bg-white/80 px-3.5 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
                     />
                   </div>
                 </div>
@@ -389,29 +403,36 @@ export function RecordSupplierPaymentDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pay-notes">Notes (Optional)</Label>
+            <Label htmlFor="pay-notes" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Notes (Optional)</Label>
             <Input
               id="pay-notes"
               placeholder="Optional payment note"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
             />
           </div>
 
-          <DialogFooter className="flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-t pt-3">
-            <div className="text-sm">
+          <DialogFooter className="flex-col gap-3 border-t border-white/60 pt-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+            <div className="text-sm whitespace-nowrap">
               <span className="text-muted-foreground">Total settling: </span>
               <span className="font-semibold tabular-nums">
                 LKR {totalSettling.toLocaleString('en-LK', { minimumFractionDigits: 2 })}
               </span>
             </div>
-            <div className="flex gap-2 justify-end">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <div className="flex shrink-0 justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="h-9 shrink-0 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold whitespace-nowrap shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+              >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={isSubmitting || totalSettling <= 0 || hasInsufficientBalance}
+                className="h-9 shrink-0 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold whitespace-nowrap text-white shadow-sm hover:bg-[#1D4ED8]"
               >
                 {isSubmitting
                   ? 'Saving...'

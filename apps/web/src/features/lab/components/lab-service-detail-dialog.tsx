@@ -80,7 +80,7 @@ export function LabServiceDetailDialog({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Consumables Cost
                 </p>
-                <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
+                <p className="mt-1 text-sm font-semibold tabular-nums">
                   LKR {service.itemsCost}
                 </p>
               </div>
@@ -88,7 +88,7 @@ export function LabServiceDetailDialog({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Additional Costs
                 </p>
-                <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
+                <p className="mt-1 text-sm font-semibold tabular-nums">
                   LKR {service.additionalCostTotal}
                 </p>
               </div>
@@ -96,7 +96,7 @@ export function LabServiceDetailDialog({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Selling Price
                 </p>
-                <p className="mt-1 font-mono text-sm font-semibold tabular-nums">
+                <p className="mt-1 text-sm font-semibold tabular-nums">
                   LKR {service.sellingPrice}
                 </p>
               </div>
@@ -106,7 +106,7 @@ export function LabServiceDetailDialog({
                 </p>
                 <p
                   className={cn(
-                    'mt-1 font-mono text-sm font-semibold tabular-nums',
+                    'mt-1 text-sm font-semibold tabular-nums',
                     profitNum >= 0
                       ? 'text-emerald-600 dark:text-emerald-400'
                       : 'text-destructive',
@@ -170,13 +170,13 @@ export function LabServiceDetailDialog({
                               </Badge>
                             )}
                           </TableCell>
-                          <TableCell className="py-2.5 whitespace-nowrap text-right font-mono tabular-nums">
+                          <TableCell className="py-2.5 whitespace-nowrap text-right tabular-nums">
                             {item.quantity}
                           </TableCell>
-                          <TableCell className="py-2.5 whitespace-nowrap text-right font-mono tabular-nums">
+                          <TableCell className="py-2.5 whitespace-nowrap text-right tabular-nums">
                             {item.stockItemId ? `LKR ${item.unitBuyingPrice}` : '—'}
                           </TableCell>
-                          <TableCell className="py-2.5 pr-4 whitespace-nowrap text-right font-mono font-medium tabular-nums">
+                          <TableCell className="py-2.5 pr-4 whitespace-nowrap text-right font-medium tabular-nums">
                             {item.stockItemId ? `LKR ${item.lineCost}` : '—'}
                           </TableCell>
                         </TableRow>
@@ -225,7 +225,7 @@ export function LabServiceDetailDialog({
                           <TableCell className="py-2.5 text-muted-foreground">
                             {cost.label || '—'}
                           </TableCell>
-                          <TableCell className="py-2.5 pr-4 text-right font-mono font-medium tabular-nums">
+                          <TableCell className="py-2.5 pr-4 text-right font-medium tabular-nums">
                             {cost.amount}
                           </TableCell>
                         </TableRow>
@@ -238,7 +238,7 @@ export function LabServiceDetailDialog({
 
             <div className={cn(LIQUID_GLASS_SUBCARD, 'flex items-center justify-between px-4 py-3 text-sm hover:bg-white/45 dark:hover:bg-white/[0.04]')}>
               <span className="font-medium text-muted-foreground">Total Service Cost</span>
-              <span className="font-mono font-semibold text-foreground tabular-nums">
+              <span className="font-semibold text-foreground tabular-nums">
                 LKR {service.totalServiceCost}
               </span>
             </div>

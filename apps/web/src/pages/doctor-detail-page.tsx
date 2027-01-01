@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
+  Banknote,
   CalendarDays,
   CalendarPlus,
   Check,
   CheckCircle2,
+  Clock,
   GraduationCap,
   Hash,
   Layers,
@@ -359,12 +361,18 @@ export function DoctorDetailPage() {
         className="space-y-4"
       >
         {isManager ? (
-          <TabsList className="h-auto rounded-full border border-white/70 bg-white/55 p-1 backdrop-blur-md dark:border-white/12 dark:bg-white/[0.05]">
-            <TabsTrigger value="schedule" className="gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold">
+          <TabsList className="h-auto gap-2 bg-transparent p-0">
+            <TabsTrigger
+              value="schedule"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            >
               <CalendarDays className="size-3.5" />
               Schedule
             </TabsTrigger>
-            <TabsTrigger value="payouts" className="gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold">
+            <TabsTrigger
+              value="payouts"
+              className="h-9 cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+            >
               <Wallet className="size-3.5" />
               Payouts
               {payoutSummary && payoutSummary.outstanding > 0 ? (
@@ -405,7 +413,7 @@ export function DoctorDetailPage() {
                 <span
                   className={cn(
                     'truncate font-medium text-foreground',
-                    mono && 'font-mono text-xs',
+                    mono && 'text-xs tabular-nums',
                   )}
                   title={value}
                 >
@@ -722,8 +730,99 @@ export function DoctorDetailPage() {
 
         {isManager ? (
           <TabsContent value="payouts" className="mt-0 space-y-4">
-            <Card className={LIQUID_GLASS_CARD}>
-              <CardHeader className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Top-level KPI Summary Cards */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 p-5 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
+                    <Banknote className="size-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold tracking-wider text-white/80 uppercase">
+                      Total Earned
+                    </p>
+                    <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.totalEarned ?? 0)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <Card
+                className={cn(
+                  LIQUID_GLASS_CARD,
+                  'border-emerald-200/75 bg-emerald-50/65 p-5 hover:bg-emerald-50/80 dark:border-emerald-500/20 dark:bg-emerald-950/25 dark:hover:bg-emerald-950/35',
+                )}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={cn(
+                      GLASS_ICON_CIRCLE,
+                      'size-10 border-emerald-200/80 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-300',
+                    )}
+                  >
+                    <CheckCircle2 className="size-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold tracking-wider text-emerald-700/80 uppercase dark:text-emerald-300/80">
+                      Total Paid
+                    </p>
+                    <p className="mt-0.5 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300">
+                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.totalPaid ?? 0)}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              <Card
+                className={cn(
+                  LIQUID_GLASS_CARD,
+                  'p-5',
+                  (payoutSummary?.outstanding ?? 0) > 0
+                    ? 'border-amber-200/80 bg-amber-50/70 hover:bg-amber-50/85 dark:border-amber-500/25 dark:bg-amber-950/25 dark:hover:bg-amber-950/35'
+                    : '',
+                )}
+              >
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className={cn(
+                      GLASS_ICON_CIRCLE,
+                      'size-10',
+                      (payoutSummary?.outstanding ?? 0) > 0
+                        ? 'border-amber-200/80 bg-amber-500/15 text-amber-700 dark:border-amber-400/25 dark:bg-amber-500/20 dark:text-amber-300'
+                        : 'text-slate-600 dark:text-slate-300',
+                    )}
+                  >
+                    <Clock className="size-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p
+                      className={cn(
+                        'text-[11px] font-semibold tracking-wider uppercase',
+                        (payoutSummary?.outstanding ?? 0) > 0
+                          ? 'text-amber-700/80 dark:text-amber-300/80'
+                          : 'text-muted-foreground',
+                      )}
+                    >
+                      Outstanding
+                    </p>
+                    <p
+                      className={cn(
+                        'mt-0.5 text-2xl font-bold tracking-tight tabular-nums',
+                        (payoutSummary?.outstanding ?? 0) > 0
+                          ? 'text-amber-700 dark:text-amber-300'
+                          : 'text-foreground',
+                      )}
+                    >
+                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.outstanding ?? 0)}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+              <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
                 <div className="flex items-center gap-3">
                   <div className={GLASS_ICON_CIRCLE}>
                     <Wallet className="size-4 text-[#2563EB] dark:text-sky-400" />
@@ -734,8 +833,14 @@ export function DoctorDetailPage() {
                       {payoutSummary ? (
                         <Badge
                           tone={payoutSummary.outstanding > 0 ? 'pending' : 'active'}
-                          className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                          className="gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                         >
+                          <span
+                            className={cn(
+                              'size-1.5 rounded-full',
+                              payoutSummary.outstanding > 0 ? 'bg-amber-500' : 'bg-emerald-500',
+                            )}
+                          />
                           {payoutSummary.outstanding > 0 ? 'Outstanding' : 'Settled'}
                         </Badge>
                       ) : null}
@@ -758,415 +863,387 @@ export function DoctorDetailPage() {
                   Record Payout
                 </Button>
               </CardHeader>
-              <CardContent className="space-y-5">
-                {payoutError ? (
-                  <p className="text-sm text-destructive">{payoutError}</p>
-                ) : null}
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl border border-white/70 bg-white/55 p-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.04]">
-                    <p className="text-xs font-medium text-muted-foreground">Total Earned</p>
-                    <p className="mt-1 text-xl font-bold tracking-tight text-foreground tabular-nums">
-                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.totalEarned ?? 0)}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/8 p-4 backdrop-blur-sm dark:border-emerald-400/20 dark:bg-emerald-500/10">
-                    <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">Total Paid</p>
-                    <p className="mt-1 text-xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300">
-                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.totalPaid ?? 0)}
-                    </p>
-                  </div>
-                  <div
-                    className={cn(
-                      'rounded-2xl border p-4 backdrop-blur-sm',
-                      (payoutSummary?.outstanding ?? 0) > 0
-                        ? 'border-amber-500/30 bg-amber-500/10 dark:border-amber-400/25 dark:bg-amber-500/12'
-                        : 'border-white/70 bg-white/55 dark:border-white/10 dark:bg-white/[0.04]',
-                    )}
-                  >
-                    <p
-                      className={cn(
-                        'text-xs font-medium',
-                        (payoutSummary?.outstanding ?? 0) > 0
-                          ? 'text-amber-700 dark:text-amber-300'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      Outstanding
-                    </p>
-                    <p
-                      className={cn(
-                        'mt-1 text-xl font-bold tracking-tight tabular-nums',
-                        (payoutSummary?.outstanding ?? 0) > 0
-                          ? 'text-amber-700 dark:text-amber-300'
-                          : 'text-foreground',
-                      )}
-                    >
-                      {payoutLoading && !payoutSummary ? '…' : formatLkr(payoutSummary?.outstanding ?? 0)}
-                    </p>
-                  </div>
-                </div>
+              {(() => {
+                const allDays = payoutSummary?.dailyEarnings ?? [];
+                const outstandingDaysCount = allDays.filter((d) => d.status !== 'PAID').length;
+                const paidDaysCount = allDays.filter((d) => d.status === 'PAID').length;
+                const filteredDays = allDays.filter((d) => {
+                  if (earningsStatusFilter === 'OUTSTANDING') return d.status !== 'PAID';
+                  if (earningsStatusFilter === 'PAID') return d.status === 'PAID';
+                  return true;
+                });
+                const pagedDays = filteredDays.slice(earningsOffset, earningsOffset + earningsLimit);
 
-                {(() => {
-                  const allDays = payoutSummary?.dailyEarnings ?? [];
-                  const outstandingDaysCount = allDays.filter((d) => d.status !== 'PAID').length;
-                  const paidDaysCount = allDays.filter((d) => d.status === 'PAID').length;
-                  const filteredDays = allDays.filter((d) => {
-                    if (earningsStatusFilter === 'OUTSTANDING') return d.status !== 'PAID';
-                    if (earningsStatusFilter === 'PAID') return d.status === 'PAID';
-                    return true;
-                  });
-                  const pagedDays = filteredDays.slice(earningsOffset, earningsOffset + earningsLimit);
+                const allHistory = payoutSummary?.history ?? [];
+                const filteredHistory = allHistory.filter((h) => {
+                  if (historyMethodFilter === 'ALL') return true;
+                  return h.paymentMethod === historyMethodFilter;
+                });
+                const pagedHistory = filteredHistory.slice(historyOffset, historyOffset + historyLimit);
 
-                  const allHistory = payoutSummary?.history ?? [];
-                  const filteredHistory = allHistory.filter((h) => {
-                    if (historyMethodFilter === 'ALL') return true;
-                    return h.paymentMethod === historyMethodFilter;
-                  });
-                  const pagedHistory = filteredHistory.slice(historyOffset, historyOffset + historyLimit);
+                return (
+                  <CardContent className="p-0">
+                    {payoutError ? (
+                      <div className="border-b border-white/50 bg-destructive/5 px-6 py-3 dark:border-white/10">
+                        <p className="text-sm text-destructive">{payoutError}</p>
+                      </div>
+                    ) : null}
 
-                  return (
-                    <div className="space-y-4 border-t border-white/50 pt-4 dark:border-white/10">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="inline-flex w-fit rounded-full border border-white/70 bg-white/55 p-1 backdrop-blur-md dark:border-white/12 dark:bg-white/[0.05]">
-                          <button
-                            type="button"
-                            onClick={() => setPayoutView('earnings')}
-                            className={cn(
-                              'cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors',
-                              payoutView === 'earnings'
-                                ? 'bg-[#2563EB] text-white shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                            )}
-                          >
-                            Daily Earnings ({allDays.length})
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPayoutView('history')}
-                            className={cn(
-                              'cursor-pointer rounded-full px-3.5 py-1 text-xs font-semibold transition-colors',
-                              payoutView === 'history'
-                                ? 'bg-[#2563EB] text-white shadow-xs'
-                                : 'text-muted-foreground hover:text-foreground',
-                            )}
-                          >
-                            Payout History ({allHistory.length})
-                          </button>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {payoutView === 'earnings' ? (
-                            <>
-                              {(
-                                [
-                                  { id: 'ALL', label: `All (${allDays.length})` },
-                                  { id: 'OUTSTANDING', label: `Outstanding (${outstandingDaysCount})` },
-                                  { id: 'PAID', label: `Paid (${paidDaysCount})` },
-                                ] as const
-                              ).map((f) => (
-                                <button
-                                  key={f.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setEarningsStatusFilter(f.id);
-                                    setEarningsOffset(0);
-                                  }}
-                                  className={cn(
-                                    'cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
-                                    earningsStatusFilter === f.id
-                                      ? f.id === 'OUTSTANDING'
-                                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
-                                        : 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
-                                      : 'border-white/70 bg-white/50 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
-                                  )}
-                                >
-                                  {f.label}
-                                </button>
-                              ))}
-                            </>
-                          ) : (
-                            <>
-                              {(
-                                [
-                                  { id: 'ALL', label: 'All' },
-                                  { id: 'CASH', label: 'Cash' },
-                                  { id: 'BANK_TRANSFER', label: 'Bank Transfer' },
-                                  { id: 'CHEQUE', label: 'Cheque' },
-                                ] as const
-                              ).map((f) => (
-                                <button
-                                  key={f.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setHistoryMethodFilter(f.id);
-                                    setHistoryOffset(0);
-                                  }}
-                                  className={cn(
-                                    'cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
-                                    historyMethodFilter === f.id
-                                      ? 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
-                                      : 'border-white/70 bg-white/50 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
-                                  )}
-                                >
-                                  {f.label}
-                                </button>
-                              ))}
-                            </>
+                    <div className="flex flex-col gap-3 border-b border-white/50 bg-white/25 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between dark:border-white/10 dark:bg-white/[0.02]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPayoutView('earnings')}
+                          className={cn(
+                            'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
+                            payoutView === 'earnings'
+                              ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                              : 'border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]',
                           )}
-                          {payoutLoading ? (
-                            <Loader2 className="ml-1 size-3.5 animate-spin text-muted-foreground" />
-                          ) : null}
-                        </div>
+                        >
+                          Daily Earnings ({allDays.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPayoutView('history')}
+                          className={cn(
+                            'h-8 cursor-pointer rounded-full border px-3.5 text-xs font-semibold transition-all',
+                            payoutView === 'history'
+                              ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                              : 'border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.05] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                          )}
+                        >
+                          Payout History ({allHistory.length})
+                        </button>
                       </div>
 
-                      {payoutView === 'earnings' ? (
-                        <div className="overflow-hidden rounded-2xl border border-white/65 bg-white/40 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.03]">
-                          <div className="overflow-x-auto">
-                            <Table>
-                              <TableHeader>
-                                <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Date
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Sessions
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Consults
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Earned
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Paid
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Balance
-                                  </TableHead>
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Status
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Action
-                                  </TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {pagedDays.length === 0 ? (
-                                  <TableRow className="border-white/50 dark:border-white/10">
-                                    <TableCell colSpan={8} className="py-10 text-center text-sm text-muted-foreground">
-                                      {payoutLoading
-                                        ? 'Loading earnings…'
-                                        : earningsStatusFilter === 'OUTSTANDING'
-                                          ? 'No outstanding days — all settled.'
-                                          : 'No consultation earnings found.'}
-                                    </TableCell>
-                                  </TableRow>
-                                ) : (
-                                  pagedDays.map((day) => (
-                                    <TableRow
-                                      key={day.date}
-                                      className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
-                                    >
-                                      <TableCell className="whitespace-nowrap text-xs font-medium tabular-nums">
-                                        {day.date}
-                                      </TableCell>
-                                      <TableCell className="text-right text-xs tabular-nums">
-                                        {day.sessionsCount}
-                                      </TableCell>
-                                      <TableCell className="text-right text-xs tabular-nums">
-                                        {day.consultationsCount}
-                                      </TableCell>
-                                      <TableCell className="whitespace-nowrap text-right text-xs tabular-nums">
-                                        {formatLkr(day.earned)}
-                                      </TableCell>
-                                      <TableCell className="whitespace-nowrap text-right text-xs text-emerald-700 tabular-nums dark:text-emerald-300">
-                                        {formatLkr(day.paid)}
-                                      </TableCell>
-                                      <TableCell
-                                        className={cn(
-                                          'whitespace-nowrap text-right text-xs font-semibold tabular-nums',
-                                          day.balance > 0
-                                            ? 'text-amber-700 dark:text-amber-300'
-                                            : 'text-muted-foreground',
-                                        )}
-                                      >
-                                        {formatLkr(day.balance)}
-                                      </TableCell>
-                                      <TableCell>
-                                        <Badge
-                                          tone={
-                                            day.status === 'PAID'
-                                              ? 'active'
-                                              : day.status === 'PARTIAL'
-                                                ? 'info'
-                                                : 'pending'
-                                          }
-                                          className="rounded-full text-[10px]"
-                                        >
-                                          {day.status === 'PAID'
-                                            ? 'Paid'
-                                            : day.status === 'PARTIAL'
-                                              ? 'Partial'
-                                              : 'Unpaid'}
-                                        </Badge>
-                                      </TableCell>
-                                      <TableCell className="text-right">
-                                        {day.balance > 0 ? (
-                                          <Button
-                                            type="button"
-                                            size="xs"
-                                            variant="outline"
-                                            className="cursor-pointer gap-1 rounded-full"
-                                            onClick={() => {
-                                              setPayoutTargetDate({
-                                                date: day.date,
-                                                amount: day.balance.toFixed(2),
-                                              });
-                                              setPayoutDialogOpen(true);
-                                            }}
-                                          >
-                                            <Wallet className="size-3" />
-                                            Pay
-                                          </Button>
-                                        ) : (
-                                          <span className="text-xs text-muted-foreground">—</span>
-                                        )}
-                                      </TableCell>
-                                    </TableRow>
-                                  ))
-                                )}
-                              </TableBody>
-                            </Table>
-                          </div>
-                          {filteredDays.length > 0 ? (
-                            <div className="border-t border-white/50 bg-white/25 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
-                              <TablePagination
-                                total={filteredDays.length}
-                                limit={earningsLimit}
-                                offset={earningsOffset}
-                                pageSizeOptions={[10, 20, 30, 50]}
-                                onPageChange={setEarningsOffset}
-                                onLimitChange={(newLimit) => {
-                                  setEarningsLimit(newLimit);
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {payoutView === 'earnings' ? (
+                          <>
+                            {(
+                              [
+                                { id: 'ALL', label: `All (${allDays.length})` },
+                                { id: 'OUTSTANDING', label: `Outstanding (${outstandingDaysCount})` },
+                                { id: 'PAID', label: `Paid (${paidDaysCount})` },
+                              ] as const
+                            ).map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => {
+                                  setEarningsStatusFilter(f.id);
                                   setEarningsOffset(0);
                                 }}
-                                disabled={payoutLoading}
-                              />
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : (
-                        <div className="overflow-hidden rounded-2xl border border-white/65 bg-white/40 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.03]">
-                          <div className="overflow-x-auto">
-                            <Table>
-                              <TableHeader>
-                                <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Paid Date
-                                  </TableHead>
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Period
-                                  </TableHead>
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Method
-                                  </TableHead>
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Account / Ref
-                                  </TableHead>
-                                  <TableHead className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Notes
-                                  </TableHead>
-                                  <TableHead className="text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-                                    Amount
-                                  </TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {pagedHistory.length === 0 ? (
-                                  <TableRow className="border-white/50 dark:border-white/10">
-                                    <TableCell colSpan={6} className="py-10 text-center text-sm text-muted-foreground">
-                                      {payoutLoading ? 'Loading payout history…' : 'No payouts recorded yet.'}
-                                    </TableCell>
-                                  </TableRow>
-                                ) : (
-                                  pagedHistory.map((item) => (
-                                    <TableRow
-                                      key={item.id}
-                                      className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
-                                    >
-                                      <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                                        {item.paidAt.slice(0, 10)}
-                                      </TableCell>
-                                      <TableCell className="whitespace-nowrap text-xs text-muted-foreground tabular-nums">
-                                        {item.periodFrom === item.periodTo
-                                          ? item.periodFrom
-                                          : `${item.periodFrom} → ${item.periodTo}`}
-                                      </TableCell>
-                                      <TableCell>
-                                        <div className="flex items-center gap-1.5">
-                                          <Badge variant="outline" className="rounded-full text-[10px]">
-                                            {item.paymentMethod}
-                                          </Badge>
-                                          {item.status === 'BOUNCED' ? (
-                                            <Badge variant="destructive" className="rounded-full text-[10px]">
-                                              BOUNCED
-                                            </Badge>
-                                          ) : null}
-                                        </div>
-                                      </TableCell>
-                                      <TableCell className="text-xs">
-                                        <div className="font-medium text-foreground">
-                                          {item.accountName || '—'}
-                                        </div>
-                                        {item.referenceNo ? (
-                                          <div className="font-mono text-[11px] text-muted-foreground">
-                                            {item.referenceNo}
-                                          </div>
-                                        ) : null}
-                                      </TableCell>
-                                      <TableCell className="max-w-[220px] truncate text-xs text-muted-foreground">
-                                        {item.notes || '—'}
-                                      </TableCell>
-                                      <TableCell
-                                        className={cn(
-                                          'whitespace-nowrap text-right text-xs font-semibold tabular-nums',
-                                          item.status === 'BOUNCED'
-                                            ? 'text-muted-foreground line-through'
-                                            : 'text-foreground',
-                                        )}
-                                      >
-                                        {formatLkr(item.amount)}
-                                      </TableCell>
-                                    </TableRow>
-                                  ))
+                                className={cn(
+                                  'cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
+                                  earningsStatusFilter === f.id
+                                    ? f.id === 'OUTSTANDING'
+                                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-300'
+                                      : 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
+                                    : 'border-white/75 bg-white/60 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
                                 )}
-                              </TableBody>
-                            </Table>
-                          </div>
-                          {filteredHistory.length > 0 ? (
-                            <div className="border-t border-white/50 bg-white/25 px-4 py-2.5 dark:border-white/10 dark:bg-white/[0.02]">
-                              <TablePagination
-                                total={filteredHistory.length}
-                                limit={historyLimit}
-                                offset={historyOffset}
-                                pageSizeOptions={[10, 20, 30, 50]}
-                                onPageChange={setHistoryOffset}
-                                onLimitChange={(newLimit) => {
-                                  setHistoryLimit(newLimit);
+                              >
+                                {f.label}
+                              </button>
+                            ))}
+                          </>
+                        ) : (
+                          <>
+                            {(
+                              [
+                                { id: 'ALL', label: 'All' },
+                                { id: 'CASH', label: 'Cash' },
+                                { id: 'BANK_TRANSFER', label: 'Bank Transfer' },
+                                { id: 'CHEQUE', label: 'Cheque' },
+                              ] as const
+                            ).map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => {
+                                  setHistoryMethodFilter(f.id);
                                   setHistoryOffset(0);
                                 }}
-                                disabled={payoutLoading}
-                              />
-                            </div>
-                          ) : null}
-                        </div>
-                      )}
+                                className={cn(
+                                  'cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors',
+                                  historyMethodFilter === f.id
+                                    ? 'border-[#2563EB]/40 bg-[#2563EB]/12 text-[#2563EB] dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300'
+                                    : 'border-white/75 bg-white/60 text-muted-foreground hover:bg-white hover:text-foreground dark:border-white/12 dark:bg-white/[0.04]',
+                                )}
+                              >
+                                {f.label}
+                              </button>
+                            ))}
+                          </>
+                        )}
+                        {payoutLoading ? (
+                          <Loader2 className="ml-1 size-3.5 animate-spin text-muted-foreground" />
+                        ) : null}
+                      </div>
                     </div>
-                  );
-                })()}
-              </CardContent>
+
+                    {payoutView === 'earnings' ? (
+                      <>
+                        <div className="overflow-x-auto">
+                          <Table>
+                            <TableHeader>
+                              <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Date
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Sessions
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Consults
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Earned
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Paid
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Balance
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Status
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Action
+                                </TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {pagedDays.length === 0 ? (
+                                <TableRow className="border-white/50 dark:border-white/10">
+                                  <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
+                                    {payoutLoading
+                                      ? 'Loading earnings…'
+                                      : earningsStatusFilter === 'OUTSTANDING'
+                                        ? 'No outstanding days — all settled.'
+                                        : 'No consultation earnings found.'}
+                                  </TableCell>
+                                </TableRow>
+                              ) : (
+                                pagedDays.map((day) => (
+                                  <TableRow
+                                    key={day.date}
+                                    className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                                  >
+                                    <TableCell className="py-3 whitespace-nowrap text-xs font-medium tabular-nums first:pl-6 last:pr-6">
+                                      {day.date}
+                                    </TableCell>
+                                    <TableCell className="py-3 text-right text-xs tabular-nums first:pl-6 last:pr-6">
+                                      {day.sessionsCount}
+                                    </TableCell>
+                                    <TableCell className="py-3 text-right text-xs tabular-nums first:pl-6 last:pr-6">
+                                      {day.consultationsCount}
+                                    </TableCell>
+                                    <TableCell className="py-3 whitespace-nowrap text-right text-xs font-medium tabular-nums first:pl-6 last:pr-6">
+                                      {formatLkr(day.earned)}
+                                    </TableCell>
+                                    <TableCell className="py-3 whitespace-nowrap text-right text-xs font-medium text-emerald-700 tabular-nums first:pl-6 last:pr-6 dark:text-emerald-300">
+                                      {formatLkr(day.paid)}
+                                    </TableCell>
+                                    <TableCell
+                                      className={cn(
+                                        'py-3 whitespace-nowrap text-right text-xs font-semibold tabular-nums first:pl-6 last:pr-6',
+                                        day.balance > 0
+                                          ? 'text-amber-700 dark:text-amber-300'
+                                          : 'text-muted-foreground',
+                                      )}
+                                    >
+                                      {formatLkr(day.balance)}
+                                    </TableCell>
+                                    <TableCell className="py-3 first:pl-6 last:pr-6">
+                                      <Badge
+                                        tone={
+                                          day.status === 'PAID'
+                                            ? 'active'
+                                            : day.status === 'PARTIAL'
+                                              ? 'info'
+                                              : 'pending'
+                                        }
+                                        className="gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
+                                      >
+                                        <span
+                                          className={cn(
+                                            'size-1.5 rounded-full',
+                                            day.status === 'PAID'
+                                              ? 'bg-emerald-500'
+                                              : day.status === 'PARTIAL'
+                                                ? 'bg-sky-500'
+                                                : 'bg-amber-500',
+                                          )}
+                                        />
+                                        {day.status === 'PAID'
+                                          ? 'Paid'
+                                          : day.status === 'PARTIAL'
+                                            ? 'Partial'
+                                            : 'Unpaid'}
+                                      </Badge>
+                                    </TableCell>
+                                    <TableCell className="py-3 text-right first:pl-6 last:pr-6">
+                                      {day.balance > 0 ? (
+                                        <Button
+                                          type="button"
+                                          size="xs"
+                                          variant="outline"
+                                          className="cursor-pointer gap-1 rounded-full border-white/75 bg-white/70 px-3 text-[11px] font-semibold hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+                                          onClick={() => {
+                                            setPayoutTargetDate({
+                                              date: day.date,
+                                              amount: day.balance.toFixed(2),
+                                            });
+                                            setPayoutDialogOpen(true);
+                                          }}
+                                        >
+                                          <Wallet className="size-3" />
+                                          Pay
+                                        </Button>
+                                      ) : (
+                                        <span className="text-xs text-muted-foreground">—</span>
+                                      )}
+                                    </TableCell>
+                                  </TableRow>
+                                ))
+                              )}
+                            </TableBody>
+                          </Table>
+                        </div>
+                        {filteredDays.length > 0 ? (
+                          <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
+                            <TablePagination
+                              variant="compact"
+                              total={filteredDays.length}
+                              limit={earningsLimit}
+                              offset={earningsOffset}
+                              pageSizeOptions={[10, 20, 30, 50]}
+                              onPageChange={setEarningsOffset}
+                              onLimitChange={(newLimit) => {
+                                setEarningsLimit(newLimit);
+                                setEarningsOffset(0);
+                              }}
+                              disabled={payoutLoading}
+                            />
+                          </div>
+                        ) : null}
+                      </>
+                    ) : (
+                      <>
+                        <div className="overflow-x-auto">
+                          <Table>
+                            <TableHeader>
+                              <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Paid Date
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Period
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Method
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Account / Ref
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Notes
+                                </TableHead>
+                                <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">
+                                  Amount
+                                </TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {pagedHistory.length === 0 ? (
+                                <TableRow className="border-white/50 dark:border-white/10">
+                                  <TableCell colSpan={6} className="py-12 text-center text-sm text-muted-foreground">
+                                    {payoutLoading ? 'Loading payout history…' : 'No payouts recorded yet.'}
+                                  </TableCell>
+                                </TableRow>
+                              ) : (
+                                pagedHistory.map((item) => (
+                                  <TableRow
+                                    key={item.id}
+                                    className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
+                                  >
+                                    <TableCell className="py-3 whitespace-nowrap text-xs font-medium tabular-nums first:pl-6 last:pr-6">
+                                      {item.paidAt.slice(0, 10)}
+                                    </TableCell>
+                                    <TableCell className="py-3 whitespace-nowrap text-xs text-muted-foreground tabular-nums first:pl-6 last:pr-6">
+                                      {item.periodFrom === item.periodTo
+                                        ? item.periodFrom
+                                        : `${item.periodFrom} → ${item.periodTo}`}
+                                    </TableCell>
+                                    <TableCell className="py-3 first:pl-6 last:pr-6">
+                                      <div className="flex items-center gap-1.5">
+                                        <Badge
+                                          variant="outline"
+                                          className="rounded-full border-white/75 bg-white/60 px-2.5 py-0.5 text-[10px] font-semibold dark:border-white/15 dark:bg-white/[0.06]"
+                                        >
+                                          {item.paymentMethod}
+                                        </Badge>
+                                        {item.status === 'BOUNCED' ? (
+                                          <Badge variant="destructive" className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold">
+                                            BOUNCED
+                                          </Badge>
+                                        ) : null}
+                                      </div>
+                                    </TableCell>
+                                    <TableCell className="py-3 text-xs first:pl-6 last:pr-6">
+                                      <div className="font-medium text-foreground">
+                                        {item.accountName || '—'}
+                                      </div>
+                                      {item.referenceNo ? (
+                                        <div className="text-[11px] text-muted-foreground tabular-nums">
+                                          {item.referenceNo}
+                                        </div>
+                                      ) : null}
+                                    </TableCell>
+                                    <TableCell className="max-w-[220px] truncate py-3 text-xs text-muted-foreground first:pl-6 last:pr-6">
+                                      {item.notes || '—'}
+                                    </TableCell>
+                                    <TableCell
+                                      className={cn(
+                                        'py-3 whitespace-nowrap text-right text-xs font-semibold tabular-nums first:pl-6 last:pr-6',
+                                        item.status === 'BOUNCED'
+                                          ? 'text-muted-foreground line-through'
+                                          : 'text-foreground',
+                                      )}
+                                    >
+                                      {formatLkr(item.amount)}
+                                    </TableCell>
+                                  </TableRow>
+                                ))
+                              )}
+                            </TableBody>
+                          </Table>
+                        </div>
+                        {filteredHistory.length > 0 ? (
+                          <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
+                            <TablePagination
+                              variant="compact"
+                              total={filteredHistory.length}
+                              limit={historyLimit}
+                              offset={historyOffset}
+                              pageSizeOptions={[10, 20, 30, 50]}
+                              onPageChange={setHistoryOffset}
+                              onLimitChange={(newLimit) => {
+                                setHistoryLimit(newLimit);
+                                setHistoryOffset(0);
+                              }}
+                              disabled={payoutLoading}
+                            />
+                          </div>
+                        ) : null}
+                      </>
+                    )}
+                  </CardContent>
+                );
+              })()}
             </Card>
           </TabsContent>
         ) : null}

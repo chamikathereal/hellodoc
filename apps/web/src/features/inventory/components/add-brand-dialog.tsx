@@ -63,7 +63,7 @@ export function AddBrandDialog({ open, onOpenChange, onSuccess }: AddBrandDialog
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent className="rounded-3xl border-white/80 bg-white/90 backdrop-blur-xl sm:max-w-sm dark:border-white/15 dark:bg-slate-900/90">
         <DialogHeader>
           <DialogTitle>Add Brand</DialogTitle>
           <DialogDescription>Register a manufacturer or pharmaceutical brand.</DialogDescription>
@@ -71,23 +71,33 @@ export function AddBrandDialog({ open, onOpenChange, onSuccess }: AddBrandDialog
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="brand-name">
+            <Label htmlFor="brand-name" className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               Brand Name <span className="text-destructive">*</span>
             </Label>
-            <Input id="brand-name" placeholder="e.g. GSK / SPC / AstraZeneca" {...register('name')} />
+            <Input
+              id="brand-name"
+              placeholder="e.g. GSK / SPC / AstraZeneca"
+              className="h-9 rounded-full border-white/80 bg-white/75 px-4 text-xs shadow-2xs dark:border-white/15 dark:bg-white/[0.06]"
+              {...register('name')}
+            />
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={isSubmitting}
+              className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-5 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
+            >
               {isSubmitting ? 'Saving...' : 'Save Brand'}
             </Button>
           </DialogFooter>

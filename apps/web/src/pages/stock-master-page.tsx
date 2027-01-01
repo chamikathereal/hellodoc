@@ -28,6 +28,7 @@ import { TablePagination } from '@/components/ui/table-pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AddBrandDialog } from '@/features/inventory/components/add-brand-dialog';
 import { AddStockItemDialog } from '@/features/inventory/components/add-stock-item-dialog';
+import { GLASS_ICON_CIRCLE, LIQUID_GLASS_CARD } from '@/features/dashboard/glass';
 import { useClientPagination } from '@/features/inventory/hooks/use-pagination';
 import {
   STOCK_ITEM_CATEGORIES,
@@ -234,15 +235,24 @@ export function StockMasterPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Stock Master Manager</h1>
-          <p className="text-sm text-muted-foreground">
-            Register brands and stock items. Initial stock starts at 0 and increases via GRNs.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className={cn(GLASS_ICON_CIRCLE, 'size-10')}>
+            <Boxes className="size-5 text-[#2563EB] dark:text-sky-400" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Stock Master Manager</h1>
+            <p className="text-xs text-muted-foreground">
+              Register brands and stock items. Initial stock starts at 0 and increases via GRNs.
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setAddBrandOpen(true)}>
-            <Tag className="mr-2 h-4 w-4" />
+          <Button
+            variant="outline"
+            onClick={() => setAddBrandOpen(true)}
+            className="h-9 cursor-pointer rounded-full border-white/80 bg-white/75 px-4 text-xs font-semibold shadow-2xs backdrop-blur-sm hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
+          >
+            <Tag className="mr-1.5 h-3.5 w-3.5" />
             Add Brand
           </Button>
           <Button
@@ -250,52 +260,55 @@ export function StockMasterPage() {
               setEditingItem(null);
               setAddItemOpen(true);
             }}
+            className="h-9 cursor-pointer rounded-full bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#1D4ED8]"
           >
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="mr-1.5 h-3.5 w-3.5" />
             Add Stock Item
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="shadow-none border-sky-500/25 bg-linear-to-br from-sky-500/10 via-card to-card">
-          <CardContent className="flex items-center gap-3.5 p-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 p-5 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
+          <div className="flex items-center gap-3.5">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm">
               <Boxes className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-muted-foreground">Total Stock Items</p>
-              <p className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
+              <p className="truncate text-[11px] font-semibold tracking-wider text-white/80 uppercase">Total Stock Items</p>
+              <p className="mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
                 {summary.totalItems.toLocaleString()}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+              <p className="mt-0.5 truncate text-[11px] text-white/80">
                 {summary.activeItems} active · {summary.inactiveItems} inactive
               </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         <Card
           className={cn(
-            'shadow-none',
+            LIQUID_GLASS_CARD,
+            'p-5',
             summary.outOfStock > 0 || summary.lowStock > 0
-              ? 'border-amber-500/25 bg-linear-to-br from-amber-500/10 via-card to-card'
-              : 'border-emerald-500/25 bg-linear-to-br from-emerald-500/10 via-card to-card',
+              ? 'border-amber-200/80 bg-amber-50/70 dark:border-amber-500/25 dark:bg-amber-950/25'
+              : 'border-emerald-200/75 bg-emerald-50/65 dark:border-emerald-500/20 dark:bg-emerald-950/25',
           )}
         >
-          <CardContent className="flex items-center gap-3.5 p-4">
+          <div className="flex items-center gap-3.5">
             <div
               className={cn(
-                'flex size-10 shrink-0 items-center justify-center rounded-xl',
+                GLASS_ICON_CIRCLE,
+                'size-10',
                 summary.outOfStock > 0 || summary.lowStock > 0
-                  ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
-                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                  ? 'border-amber-200/80 bg-amber-500/15 text-amber-700 dark:border-amber-400/25 dark:bg-amber-500/20 dark:text-amber-300'
+                  : 'border-emerald-200/80 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-300',
               )}
             >
               <AlertTriangle className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-muted-foreground">Stock Availability</p>
+              <p className="truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Stock Availability</p>
               <p className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {summary.inStock.toLocaleString()}
               </p>
@@ -303,23 +316,23 @@ export function StockMasterPage() {
                 className={cn(
                   'mt-0.5 truncate text-[11px]',
                   summary.outOfStock > 0 || summary.lowStock > 0
-                    ? 'font-medium text-amber-600 dark:text-amber-400'
+                    ? 'font-medium text-amber-700 dark:text-amber-400'
                     : 'text-muted-foreground',
                 )}
               >
                 {summary.lowStock} low stock · {summary.outOfStock} out of stock
               </p>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
-        <Card className="shadow-none border-purple-500/25 bg-linear-to-br from-purple-500/10 via-card to-card">
-          <CardContent className="flex items-center gap-3.5 p-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
+        <Card className={cn(LIQUID_GLASS_CARD, 'border-purple-200/75 bg-purple-50/60 p-5 dark:border-purple-500/20 dark:bg-purple-950/25')}>
+          <div className="flex items-center gap-3.5">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 border-purple-200/80 bg-purple-500/15 text-purple-700 dark:border-purple-400/25 dark:bg-purple-500/20 dark:text-purple-300')}>
               <Tag className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-muted-foreground">Registered Brands</p>
+              <p className="truncate text-[11px] font-semibold tracking-wider text-purple-700/80 uppercase dark:text-purple-300/80">Registered Brands</p>
               <p className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {summary.totalBrands.toLocaleString()}
               </p>
@@ -327,18 +340,18 @@ export function StockMasterPage() {
                 {summary.activeBrands} active · {summary.inactiveBrands} inactive
               </p>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
-        <Card className="shadow-none border-emerald-500/25 bg-linear-to-br from-emerald-500/10 via-card to-card">
-          <CardContent className="flex items-center gap-3.5 p-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+        <Card className={cn(LIQUID_GLASS_CARD, 'border-emerald-200/75 bg-emerald-50/65 p-5 dark:border-emerald-500/20 dark:bg-emerald-950/25')}>
+          <div className="flex items-center gap-3.5">
+            <div className={cn(GLASS_ICON_CIRCLE, 'size-10 border-emerald-200/80 bg-emerald-500/15 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-300')}>
               <Wallet className="size-5" />
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-muted-foreground">Inventory Value</p>
+              <p className="truncate text-[11px] font-semibold tracking-wider text-emerald-700/80 uppercase dark:text-emerald-300/80">Inventory Value</p>
               <p
-                className="mt-0.5 truncate text-2xl font-bold tracking-tight text-foreground tabular-nums"
+                className="mt-0.5 truncate text-2xl font-bold tracking-tight text-emerald-700 tabular-nums dark:text-emerald-300"
                 title={`LKR ${summary.buyingValue}`}
               >
                 LKR {formatCompactMoney(summary.buyingValueRaw)}
@@ -350,7 +363,7 @@ export function StockMasterPage() {
                 Selling: LKR {formatCompactMoney(summary.sellingValueRaw)}
               </p>
             </div>
-          </CardContent>
+          </div>
         </Card>
       </div>
 
@@ -388,7 +401,7 @@ export function StockMasterPage() {
       {expiryData && (expiryData.summary.expiredCount > 0 || expiryData.summary.within30DaysCount > 0) && (
         <Alert
           variant={expiryData.summary.expiredCount > 0 ? 'destructive' : 'default'}
-          className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 rounded-3xl border-rose-200/80 bg-white/70 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between dark:border-rose-500/25 dark:bg-slate-900/60"
         >
           <div className="flex items-center gap-2.5">
             <CalendarClock className="h-4 w-4 shrink-0" />
@@ -411,7 +424,7 @@ export function StockMasterPage() {
             type="button"
             size="sm"
             variant="outline"
-            className="shrink-0 self-start sm:self-auto"
+            className="h-8 shrink-0 cursor-pointer self-start rounded-full border-white/80 bg-white/80 px-3.5 text-xs font-semibold shadow-2xs hover:bg-white sm:self-auto dark:border-white/15 dark:bg-white/[0.06]"
             onClick={() => setActiveTab('expiry')}
           >
             View Expiry Alerts
@@ -424,41 +437,52 @@ export function StockMasterPage() {
         onValueChange={(v) => setActiveTab(v as 'items' | 'expiry' | 'brands')}
         className="space-y-4"
       >
-        <TabsList>
-          <TabsTrigger value="items" className="gap-1.5">
-            <Boxes className="h-4 w-4" />
+        <TabsList className="flex h-auto flex-wrap justify-start gap-2.5 border-0 bg-transparent p-0">
+          <TabsTrigger
+            value="items"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <Boxes className="h-3.5 w-3.5" />
             Stock Items
           </TabsTrigger>
-          <TabsTrigger value="expiry" className="gap-1.5">
-            <CalendarClock className="h-4 w-4" />
+          <TabsTrigger
+            value="expiry"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <CalendarClock className="h-3.5 w-3.5" />
             Expiry Alerts
             {expiryData && expiryData.summary.totalAlertCount > 0 && (
               <Badge
                 tone={expiryData.summary.expiredCount > 0 ? 'failed' : 'pending'}
-                className="ml-1 px-1.5 py-0 text-[10px]"
+                className="ml-1 rounded-full px-1.5 py-0 text-[10px]"
               >
                 {expiryData.summary.totalAlertCount}
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="brands" className="gap-1.5">
-            <Tag className="h-4 w-4" />
+          <TabsTrigger
+            value="brands"
+            className="h-9 flex-none cursor-pointer gap-1.5 rounded-full border border-white/80 bg-white/65 px-4 text-xs font-semibold text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:bg-white/90 hover:text-foreground data-[state=active]:border-[#2563EB]/35! data-[state=active]:bg-[#2563EB]/15! data-[state=active]:text-[#2563EB]! data-[state=active]:shadow-2xs! dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1] dark:data-[state=active]:border-sky-400/40! dark:data-[state=active]:bg-sky-400/22! dark:data-[state=active]:text-sky-300!"
+          >
+            <Tag className="h-3.5 w-3.5" />
             Brands
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="items">
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Boxes className="h-4 w-4 text-muted-foreground" />
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+              <CardTitle className="flex items-center gap-2.5 text-base font-semibold">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Boxes className="size-4 text-[#2563EB] dark:text-sky-400" />
+                </div>
                 Stock Items
               </CardTitle>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:w-64">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    className="pl-8"
+                    className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                     placeholder="Search item, brand, unit..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -468,10 +492,10 @@ export function StockMasterPage() {
                   value={categoryFilter}
                   onValueChange={(v) => setCategoryFilter(v as 'all' | StockItemCategory)}
                 >
-                  <SelectTrigger className="w-full sm:w-44">
+                  <SelectTrigger className="h-9 w-full rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm sm:w-44 dark:border-white/15 dark:bg-white/[0.06]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                     <SelectItem value="all">All Categories</SelectItem>
                     {STOCK_ITEM_CATEGORIES.map((c) => (
                       <SelectItem key={c.value} value={c.value}>
@@ -485,7 +509,12 @@ export function StockMasterPage() {
                   size="sm"
                   variant={lowStockOnly ? 'default' : 'outline'}
                   onClick={() => setLowStockOnly((prev) => !prev)}
-                  className="shrink-0"
+                  className={cn(
+                    'h-9 shrink-0 cursor-pointer rounded-full px-3.5 text-xs font-semibold',
+                    lowStockOnly
+                      ? 'bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]'
+                      : 'border-white/80 bg-white/75 shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]',
+                  )}
                 >
                   <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                   Low Stock ({summary.lowStock})
@@ -493,19 +522,29 @@ export function StockMasterPage() {
               </div>
             </CardHeader>
 
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Brand</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Item Name</TableHead>
-                    <TableHead>Measurement Type</TableHead>
-                    <TableHead className="text-right">Buying Price (LKR)</TableHead>
-                    <TableHead className="text-right">Selling Price (LKR)</TableHead>
-                    <TableHead>Nearest Expiry</TableHead>
-                    <TableHead className="text-right">Stock Amount</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                  <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                    <TableHead className="h-auto py-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6">Brand</TableHead>
+                    <TableHead className="h-auto py-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Category</TableHead>
+                    <TableHead className="h-auto py-2.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">Item Name</TableHead>
+                    <TableHead className="h-auto w-[96px] py-2.5 text-[11px] leading-tight font-semibold tracking-wider whitespace-normal text-muted-foreground uppercase">
+                      Measurement Type
+                    </TableHead>
+                    <TableHead className="h-auto py-2.5 text-right text-[11px] leading-tight font-semibold tracking-wider whitespace-normal text-muted-foreground uppercase">
+                      Buying Price <span className="block text-[10px] font-medium">(LKR)</span>
+                    </TableHead>
+                    <TableHead className="h-auto py-2.5 text-right text-[11px] leading-tight font-semibold tracking-wider whitespace-normal text-muted-foreground uppercase">
+                      Selling Price <span className="block text-[10px] font-medium">(LKR)</span>
+                    </TableHead>
+                    <TableHead className="h-auto py-2.5 text-[11px] leading-tight font-semibold tracking-wider whitespace-normal text-muted-foreground uppercase">
+                      Nearest <span className="block">Expiry</span>
+                    </TableHead>
+                    <TableHead className="h-auto py-2.5 text-right text-[11px] leading-tight font-semibold tracking-wider whitespace-normal text-muted-foreground uppercase">
+                      Stock <span className="block">Amount</span>
+                    </TableHead>
+                    <TableHead className="h-auto py-2.5 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase last:pr-6">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -540,8 +579,8 @@ export function StockMasterPage() {
                           </TableCell>
                           <TableCell className="font-medium">{item.name}</TableCell>
                           <TableCell>{item.measurementType}</TableCell>
-                          <TableCell className="text-right font-mono">{item.buyingPrice}</TableCell>
-                          <TableCell className="text-right font-mono">{item.sellingPrice}</TableCell>
+                          <TableCell className="text-right tabular-nums">{item.buyingPrice}</TableCell>
+                          <TableCell className="text-right tabular-nums">{item.sellingPrice}</TableCell>
                           <TableCell>
                             {item.nearestExpiryDate && days !== null ? (
                               <Badge
@@ -557,7 +596,7 @@ export function StockMasterPage() {
                               <span className="text-xs text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right font-mono font-semibold">
+                          <TableCell className="text-right font-semibold tabular-nums">
                             <div className="flex items-center justify-end gap-1.5">
                               {item.isLowStock && (
                                 <Badge tone="pending" className="text-[10px]">
@@ -611,8 +650,9 @@ export function StockMasterPage() {
                   )}
                 </TableBody>
               </Table>
-              <div className="mt-4 border-t border-border/70 pt-3">
+              <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                 <TablePagination
+                  variant="compact"
                   total={itemsPager.total}
                   limit={itemsPager.limit}
                   offset={itemsPager.offset}
@@ -625,10 +665,12 @@ export function StockMasterPage() {
         </TabsContent>
 
         <TabsContent value="expiry">
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <CalendarClock className="h-4 w-4 text-muted-foreground" />
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+              <CardTitle className="flex items-center gap-2.5 text-base font-semibold">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <CalendarClock className="size-4 text-[#2563EB] dark:text-sky-400" />
+                </div>
                 Expiry Alerts (90-Day Window)
               </CardTitle>
               <div className="flex flex-wrap gap-1.5">
@@ -639,29 +681,33 @@ export function StockMasterPage() {
                   { key: '60', label: `31–60 Days (${expiryData?.summary.within60DaysCount ?? 0})` },
                   { key: '90', label: `61–90 Days (${expiryData?.summary.within90DaysCount ?? 0})` },
                 ].map((opt) => (
-                  <Button
+                  <button
                     key={opt.key}
                     type="button"
-                    size="sm"
-                    variant={expiryFilter === opt.key ? 'default' : 'outline'}
                     onClick={() => setExpiryFilter(opt.key as typeof expiryFilter)}
+                    className={cn(
+                      'h-8 cursor-pointer rounded-full border px-3 text-xs font-semibold transition-all',
+                      expiryFilter === opt.key
+                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200',
+                    )}
                   >
                     {opt.label}
-                  </Button>
+                  </button>
                 ))}
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead>Brand</TableHead>
-                    <TableHead>Batch No</TableHead>
-                    <TableHead>Expiry Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Remaining Qty</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                  <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Item</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Brand</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Batch No</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Expiry Date</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Status</TableHead>
+                    <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Remaining Qty</TableHead>
+                    <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -706,16 +752,16 @@ export function StockMasterPage() {
                             <Badge tone="info">{alert.daysUntilExpiry}d left</Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-right font-mono font-semibold">
+                        <TableCell className="text-right font-semibold tabular-nums">
                           {alert.remainingQty}
                         </TableCell>
                         <TableCell className="text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
+                          <div className="inline-flex items-center justify-end gap-1.5">
                             <Button
                               type="button"
                               size="sm"
                               variant="outline"
-                              className="h-7 px-2 text-xs"
+                              className="h-7 cursor-pointer rounded-full border-white/80 bg-white/75 px-3 text-xs font-semibold shadow-2xs hover:bg-white dark:border-white/15 dark:bg-white/[0.06]"
                               onClick={() => navigate(`/inventory/stock-master/${alert.stockItemId}/batches`)}
                             >
                               Batches
@@ -725,7 +771,7 @@ export function StockMasterPage() {
                                 type="button"
                                 size="sm"
                                 variant="destructive"
-                                className="h-7 px-2 text-xs"
+                                className="h-7 cursor-pointer rounded-full px-3 text-xs font-semibold"
                                 onClick={() => setAlertToWriteOff(alert)}
                               >
                                 Write Off
@@ -738,8 +784,9 @@ export function StockMasterPage() {
                   )}
                 </TableBody>
               </Table>
-              <div className="mt-4 border-t border-border/70 pt-3">
+              <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                 <TablePagination
+                  variant="compact"
                   total={expiryPager.total}
                   limit={expiryPager.limit}
                   offset={expiryPager.offset}
@@ -752,17 +799,19 @@ export function StockMasterPage() {
         </TabsContent>
 
         <TabsContent value="brands">
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Tag className="h-4 w-4 text-muted-foreground" />
+          <Card className={cn(LIQUID_GLASS_CARD, 'overflow-hidden')}>
+            <CardHeader className="flex flex-col gap-3 border-b border-white/60 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
+              <CardTitle className="flex items-center gap-2.5 text-base font-semibold">
+                <div className={GLASS_ICON_CIRCLE}>
+                  <Tag className="size-4 text-[#2563EB] dark:text-sky-400" />
+                </div>
                 Registered Brands
               </CardTitle>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:w-56">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Search className="pointer-events-none absolute top-1/2 left-3 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    className="pl-8"
+                    className="h-9 rounded-full border-white/80 bg-white/75 pl-9 text-xs shadow-2xs backdrop-blur-sm dark:border-white/15 dark:bg-white/[0.06]"
                     placeholder="Search brand..."
                     value={brandSearch}
                     onChange={(e) => setBrandSearch(e.target.value)}
@@ -772,10 +821,10 @@ export function StockMasterPage() {
                   value={brandStatusFilter}
                   onValueChange={(v) => setBrandStatusFilter(v as 'all' | 'active' | 'inactive')}
                 >
-                  <SelectTrigger className="w-full sm:w-36">
+                  <SelectTrigger className="h-9 w-full rounded-full border-white/80 bg-white/75 px-3.5 text-xs shadow-2xs backdrop-blur-sm sm:w-36 dark:border-white/15 dark:bg-white/[0.06]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="rounded-2xl border-white/80 bg-white/95 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/95">
                     <SelectItem value="all">All Statuses</SelectItem>
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="inactive">Inactive</SelectItem>
@@ -783,15 +832,15 @@ export function StockMasterPage() {
                 </Select>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Brand Name</TableHead>
-                    <TableHead className="text-center">Linked Stock Items</TableHead>
-                    <TableHead>Created Date</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                  <TableRow className="border-white/50 bg-white/40 hover:bg-white/40 dark:border-white/10 dark:bg-white/[0.03] dark:hover:bg-white/[0.03]">
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Brand Name</TableHead>
+                    <TableHead className="h-10 py-2 text-center text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Linked Stock Items</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Created Date</TableHead>
+                    <TableHead className="h-10 py-2 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Status</TableHead>
+                    <TableHead className="h-10 py-2 text-right text-[11px] font-semibold tracking-wider text-muted-foreground uppercase first:pl-6 last:pr-6">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -858,8 +907,9 @@ export function StockMasterPage() {
                   )}
                 </TableBody>
               </Table>
-              <div className="mt-4 border-t border-border/70 pt-3">
+              <div className="border-t border-white/50 bg-white/30 px-6 py-3 dark:border-white/10 dark:bg-white/[0.02]">
                 <TablePagination
+                  variant="compact"
                   total={brandsPager.total}
                   limit={brandsPager.limit}
                   offset={brandsPager.offset}

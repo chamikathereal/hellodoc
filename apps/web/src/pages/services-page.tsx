@@ -289,7 +289,7 @@ export function ServicesPage() {
             }
           }}
           className={cn(
-            'cursor-pointer rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+            'cursor-pointer rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             tab === 'ALL' && 'ring-2 ring-white/50',
           )}
         >
@@ -450,10 +450,10 @@ export function ServicesPage() {
                     type="button"
                     onClick={() => setTab(item.value)}
                     className={cn(
-                      'cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all',
+                      'inline-flex h-8 cursor-pointer items-center whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-all',
                       active
-                        ? 'bg-[#2563EB] text-white shadow-xs'
-                        : 'border border-white/75 bg-white/65 text-slate-700 hover:bg-white dark:border-white/12 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
+                        ? 'border-[#2563EB]/35 bg-[#2563EB]/15 text-[#2563EB] shadow-2xs dark:border-sky-400/40 dark:bg-sky-400/22 dark:text-sky-300'
+                        : 'border-white/80 bg-white/65 text-slate-700 hover:bg-white dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]',
                     )}
                   >
                     {item.label}

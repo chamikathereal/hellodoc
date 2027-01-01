@@ -79,7 +79,7 @@ export function LabExpensesPage() {
       )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Card className="rounded-3xl border border-white/30 bg-gradient-to-br from-[#2563EB] via-[#2563EB] to-[#0EA5E9] text-white shadow-[0_14px_34px_rgba(37,99,235,0.25)] ring-1 ring-white/20 backdrop-blur-xl transition-all duration-200">
+        <Card className="rounded-3xl border border-sky-300/45 bg-linear-to-br from-[#3B82F6]/75 via-blue-500/72 to-sky-400/70 text-white shadow-[0_12px_30px_rgba(59,130,246,0.16)] ring-1 ring-white/35 backdrop-blur-xl transition-all duration-200 hover:shadow-[0_16px_36px_rgba(59,130,246,0.22)]">
           <CardContent className="flex items-center gap-3.5 p-4 sm:p-5">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md">
               <TrendingUp className="size-5" />
@@ -282,24 +282,24 @@ export function LabExpensesPage() {
                         key={t.labServiceId}
                         className="border-white/50 transition-colors hover:bg-white/55 dark:border-white/10 dark:hover:bg-white/[0.05]"
                       >
-                        <TableCell className="py-2.5 pl-6 font-mono text-xs">{t.serviceCode}</TableCell>
+                        <TableCell className="py-2.5 pl-6 text-xs font-medium tabular-nums">{t.serviceCode}</TableCell>
                         <TableCell className="py-2.5 font-medium text-foreground">{t.serviceName}</TableCell>
-                        <TableCell className="py-2.5 text-right font-mono tabular-nums">{t.volume}</TableCell>
-                        <TableCell className="py-2.5 text-right font-mono text-muted-foreground tabular-nums">
+                        <TableCell className="py-2.5 text-right tabular-nums">{t.volume}</TableCell>
+                        <TableCell className="py-2.5 text-right text-muted-foreground tabular-nums">
                           {t.itemsCost}
                         </TableCell>
-                        <TableCell className="py-2.5 text-right font-mono text-muted-foreground tabular-nums">
+                        <TableCell className="py-2.5 text-right text-muted-foreground tabular-nums">
                           {t.additionalCost}
                         </TableCell>
-                        <TableCell className="py-2.5 text-right font-mono font-medium tabular-nums">
+                        <TableCell className="py-2.5 text-right font-medium tabular-nums">
                           {t.totalCost}
                         </TableCell>
-                        <TableCell className="py-2.5 text-right font-mono tabular-nums">
+                        <TableCell className="py-2.5 text-right tabular-nums">
                           {t.revenue}
                         </TableCell>
                         <TableCell
                           className={cn(
-                            'py-2.5 pr-6 text-right font-mono font-semibold tabular-nums',
+                            'py-2.5 pr-6 text-right font-semibold tabular-nums',
                             pNum >= 0
                               ? 'text-emerald-600 dark:text-emerald-400'
                               : 'text-destructive',
